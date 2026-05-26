@@ -1,0 +1,30 @@
+{
+  "name": "ymir",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "vercel:bundle-api": "ncc build scripts/vercel-api-handler.js -o api/.bundle --target es2022 --no-cache && node scripts/install-vercel-api-bundle.mjs",
+    "vercel:check": "node --check scripts/vercel-api-handler.js && node --check api/vercel-handler.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "@types/node": "^25.9.1",
+    "@vercel/ncc": "^0.38.4",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "prisma": "^7.8.0",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.1",
+    "vitest": "^3.2.4"
+  }
+}

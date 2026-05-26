@@ -1,0 +1,170 @@
+import { useEffect, useMemo, useState } from "react";
+import type { JSX } from "react";
+
+import { fetchScene } from "../api/scene.js";
+import { selectSelectedObject, selectVisibleObjects, useSceneStore } from "../store/scene-store.js";
+import { FocusCard } from "./FocusCard.js";
+import { SceneViewport } from "./SceneViewport.js";
+import { SidePanel } from "./SidePanel.js";
+import { REFERENCE_BODIES, type ReferenceBodyId } from "./SolarSystemReference.js";
+import { StatusBar } from "./StatusBar.js";
+import { TimelineControls } from "./TimelineControls.js";
+import { projectSceneObjectsAtTime } from "./scene-motion.js";
+
+type FocusSelection =
+  | {
+      readonly id: ReferenceBodyId;
+      readonly kind: "body";
+    }
+  | {
+      readonly id: string;
+      readonly kind: "object";
+    };
+
+export function App(): JSX.Element {
+  const [focusSelection, setFocusSelection] = useState<FocusSelection | null>(null);
+  const [zoomedIn, setZoomedIn] = useState(false);
+  const errorMessage = useSceneStore((state) => state.errorMessage);
+  const educationalMode = useSceneStore((state) => state.educationalMode);
+  const isPlaying = useSceneStore((state) => state.isPlaying);
+  const isLoading = useSceneStore((state) => state.isLoading);
+  const scene = useSceneStore((state) => state.scene);
+  const scientificMode = useSceneStore((state) => state.scientificMode);
+  const sceneState = useSceneStore((state) => state.state);
+  const timeOffsetHours = useSceneStore((state) => state.timeOffsetHours);
+  const advanceSimulationTime = useSceneStore((state) => state.advanceSimulationTime);
+  const setError = useSceneStore((state) => state.setError);
+  const setLoading = useSceneStore((state) => state.setLoading);
+  const setScene = useSceneStore((state) => state.setScene);
+  const selectObject = useSceneStore((state) => state.selectObject);
+  const visibleObjects = useMemo(
+    () => projectSceneObjectsAtTime(selectVisibleObjects(scene, sceneState), sceneState.simulationTime),
+    [scene, sceneState]
+  );
+  const selectedObject =
+    visibleObjects.find((sceneObject) => sceneObject.id === sceneState.selectedObjectId) ??
+    selectSelectedObject(scene, sceneState.selectedObjectId);
+  const selectedBody =
+    focusSelection?.kind === "body"
+      ? REFERENCE_BODIES.find((body) => body.id === focusSelection.id) ?? null
+      : null;
+  const focusTarget =
+    focusSelection?.kind === "body" && selectedBody !== null
+      ? { body: selectedBody, kind: "body" as const }
+      : selectedObject !== null && focusSelection?.kind === "object"
+        ? { kind: "object" as const, object: selectedObject }
+        : null;
+
+  const handleSelectBody = (bodyId: ReferenceBodyId): void => {
+    selectObject(null);
+    setFocusSelection({ id: bodyId, kind: "body" });
+    setZoomedIn(false);
+  };
+
+  const handleSelectObject = (objectId: string): void => {
+    setFocusSelection({ id: objectId, kind: "object" });
+    setZoomedIn(false);
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setLoading(true);
+    fetchScene(sceneState, controller.signal)
+      .then((nextScene) => {
+        setScene(nextScene);
+        setError(null);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+
+        setError(error instanceof Error ? error.message : "Unable to load scene");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    sceneState.mode,
+    sceneState.selectedObjectId,
+    sceneState.showOrbits,
+    sceneState.simulationTime,
+    sceneState.speedMultiplier,
+    setError,
+    setLoading,
+    setScene
+  ]);
+
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      advanceSimulationTime(1_000);
+    }, 1_000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [advanceSimulationTime, isPlaying]);
+
+  return (
+    <main className="app-shell">
+      <section className="scene-stage" aria-label="Ymir 3D scene">
+        <SceneViewport
+          onSelectBody={handleSelectBody}
+          onSelectObject={handleSelectObject}
+          objects={visibleObjects}
+          selectedBodyId={focusSelection?.kind === "body" ? focusSelection.id : null}
+          selectedObjectId={sceneState.selectedObjectId}
+          showOrbits={sceneState.showOrbits}
+          simulationTime={sceneState.simulationTime}
+          zoomedIn={zoomedIn}
+        />
+        {focusTarget === null ? null : (
+          <FocusCard
+            onClose={() => {
+              setFocusSelection(null);
+              setZoomedIn(false);
+            }}
+            onZoom={() => {
+              setZoomedIn((value) => !value);
+            }}
+            target={focusTarget}
+            zoomedIn={zoomedIn}
+          />
+        )}
+        <TimelineControls
+          isPlaying={isPlaying}
+          state={sceneState}
+          timeOffsetHours={timeOffsetHours}
+        />
+        <StatusBar
+          errorMessage={errorMessage}
+          generatedAt={scene?.generatedAt ?? null}
+          isLoading={isLoading}
+          mode={sceneState.mode}
+          objectCount={visibleObjects.length}
+          simulationTime={sceneState.simulationTime}
+          totalObjectCount={scene?.objects.length ?? 0}
+          timeScale={sceneState.speedMultiplier}
+        />
+      </section>
+      <SidePanel
+        errorMessage={errorMessage}
+        educationalMode={educationalMode}
+        isLoading={isLoading}
+        objects={visibleObjects}
+        sceneState={sceneState}
+        scientificMode={scientificMode}
+        selectedObject={selectedObject}
+      />
+    </main>
+  );
+}

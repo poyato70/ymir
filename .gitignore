@@ -1,0 +1,47 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Build
+dist/
+build/
+.cache/
+.temp/
+.turbo/
+.vercel/
+api/.bundle/
+api/vercel-handler.generated.js
+api/scene.js
+api/simulate.js
+api/health.js
+api/metrics.js
+api-assets/
+packages/db/src/generated/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Editor
+.vscode/
+.idea/
+
+# Misc
+*.tmp
+.tmp-*
+*.swp
+coverage/
+
+.vercel

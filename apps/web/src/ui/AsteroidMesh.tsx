@@ -1,0 +1,98 @@
+import type { ThreeEvent } from "@react-three/fiber";
+import type { SceneObject } from "@ymir/domain";
+import type { JSX } from "react";
+import { useMemo } from "react";
+import { IcosahedronGeometry } from "three";
+
+import { OrbitalLabel } from "./OrbitalLabel.js";
+import { useSceneStore } from "../store/scene-store.js";
+
+interface AsteroidMeshProps {
+  readonly isSelected: boolean;
+  readonly onSelect: (objectId: string) => void;
+  readonly sceneObject: SceneObject;
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const hashId = (id: string): number => {
+  let hash = 0;
+
+  for (const char of id) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+
+  return hash;
+};
+
+const createAsteroidGeometry = (id: string): IcosahedronGeometry => {
+  const geometry = new IcosahedronGeometry(1, 2);
+  const positions = geometry.getAttribute("position");
+  const seed = hashId(id);
+
+  if (positions === undefined) {
+    throw new Error("Asteroid geometry is missing position attributes");
+  }
+
+  for (let index = 0; index < positions.count; index += 1) {
+    const wave = Math.sin(index * 12.9898 + seed * 0.0001) * 43758.5453;
+    const noise = wave - Math.floor(wave);
+    const scale = 0.78 + noise * 0.42;
+
+    positions.setXYZ(
+      index,
+      positions.getX(index) * scale,
+      positions.getY(index) * (0.86 + noise * 0.22),
+      positions.getZ(index) * (0.8 + noise * 0.28)
+    );
+  }
+
+  geometry.computeVertexNormals();
+
+  return geometry;
+};
+
+export function AsteroidMesh({ isSelected, onSelect, sceneObject }: AsteroidMeshProps): JSX.Element {
+  const selectObject = useSceneStore((state) => state.selectObject);
+  const geometry = useMemo(() => createAsteroidGeometry(sceneObject.id), [sceneObject.id]);
+  const baseRadius = clamp(sceneObject.visual.radiusKm * 0.055, 0.045, 0.16);
+  const radius = baseRadius * (isSelected ? 1.55 : 1);
+  const labelPosition = [0, radius + 0.15, 0] as const;
+
+  const handleClick = (event: ThreeEvent<MouseEvent>): void => {
+    event.stopPropagation();
+    selectObject(sceneObject.id);
+    onSelect(sceneObject.id);
+  };
+
+  return (
+    <group position={[sceneObject.position.x, sceneObject.position.y, sceneObject.position.z]}>
+      <mesh onClick={handleClick} scale={[radius, radius, radius]}>
+        <primitive attach="geometry" object={geometry} />
+        <meshStandardMaterial
+          color={isSelected ? sceneObject.visual.color : "#8a8178"}
+          emissive={sceneObject.visual.color}
+          emissiveIntensity={isSelected ? 0.24 : 0.04}
+          metalness={0.02}
+          opacity={isSelected ? 0.96 : 0.78}
+          roughness={0.92}
+          transparent
+        />
+      </mesh>
+      {isSelected ? (
+        <mesh>
+          <ringGeometry args={[radius * 1.55, radius * 1.72, 48]} />
+          <meshBasicMaterial color="#e0f2fe" opacity={0.86} transparent />
+        </mesh>
+      ) : null}
+      <OrbitalLabel
+        color={isSelected ? "#f8fafc" : "#cbd5e1"}
+        maxVisibleDistance={isSelected ? 28 : 15}
+        position={labelPosition}
+        size={isSelected ? 0.115 : 0.085}
+        text={sceneObject.label}
+      />
+    </group>
+  );
+}

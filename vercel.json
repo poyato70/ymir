@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build && pnpm vercel:bundle-api",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/vercel-handler.js": {
+      "includeFiles": "api-assets/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/scene",
+      "destination": "/api/vercel-handler"
+    },
+    {
+      "source": "/api/simulate",
+      "destination": "/api/vercel-handler"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/vercel-handler"
+    },
+    {
+      "source": "/api/metrics",
+      "destination": "/api/vercel-handler"
+    },
+    {
+      "source": "/((?!api/.*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

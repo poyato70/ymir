@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum NasaSource {
+  neows
+  cad
+  sentry
+  sbdb
+  scout
+}
+
+enum RiskLevel {
+  unknown
+  low
+  medium
+  high
+}
+
+model Neo {
+  id                 String           @id @default(cuid())
+  internalId         String           @unique @map("internal_id")
+  name               String
+  designation        String?
+  nasaNeoId          String?          @unique @map("nasa_neo_id")
+  diameterMinKm      Float?           @map("diameter_min_km")
+  diameterMaxKm      Float?           @map("diameter_max_km")
+  currentDistanceAu  Float?           @map("current_distance_au")
+  currentVelocityKps Float?           @map("current_velocity_kps")
+  lastObservedAt     DateTime?        @map("last_observed_at")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  approaches         Approach[]
+  rawPayloads        RawNasaPayload[]
+  riskAssessments    RiskAssessment[]
+  orbitalElements    OrbitalElement[]
+
+  @@index([designation])
+  @@index([name])
+  @@index([currentDistanceAu])
+  @@map("neos")
+}
+
+model OrbitalElement {
+  id                            String     @id @default(cuid())
+  neoId                         String     @map("neo_id")
+  source                        NasaSource
+  epoch                         String
+  epochJulianDay                Float?     @map("epoch_julian_day")
+  semiMajorAxisAu               Float      @map("semi_major_axis_au")
+  eccentricity                  Float
+  inclinationDeg                Float      @map("inclination_deg")
+  longitudeAscendingNodeDeg     Float      @map("longitude_ascending_node_deg")
+  argumentOfPeriapsisDeg        Float      @map("argument_of_periapsis_deg")
+  meanAnomalyDeg                Float      @map("mean_anomaly_deg")
+  orbitalPeriodDays             Float?     @map("orbital_period_days")
+  meanMotionDegPerDay           Float?     @map("mean_motion_deg_per_day")
+  perihelionDistanceAu          Float?     @map("perihelion_distance_au")
+  aphelionDistanceAu            Float?     @map("aphelion_distance_au")
+  assessedAt                    DateTime   @default(now()) @map("assessed_at")
+  neo                           Neo        @relation(fields: [neoId], references: [id], onDelete: Cascade)
+
+  @@unique([neoId, source])
+  @@index([semiMajorAxisAu])
+  @@index([eccentricity])
+  @@map("orbital_elements")
+}
+
+model Approach {
+  id                          String     @id @default(cuid())
+  neoId                       String     @map("neo_id")
+  source                      NasaSource
+  approachDate                DateTime?  @map("approach_date")
+  approachDateText            String     @map("approach_date_text")
+  distanceAu                  Float?     @map("distance_au")
+  distanceMinAu               Float?     @map("distance_min_au")
+  distanceMaxAu               Float?     @map("distance_max_au")
+  relativeVelocityKmPerSecond Float?     @map("relative_velocity_kps")
+  createdAt                   DateTime   @default(now()) @map("created_at")
+  neo                         Neo        @relation(fields: [neoId], references: [id], onDelete: Cascade)
+
+  @@unique([neoId, source, approachDateText])
+  @@index([approachDate])
+  @@index([distanceAu])
+  @@map("approaches")
+}
+
+model RiskAssessment {
+  id                String     @id @default(cuid())
+  neoId             String     @map("neo_id")
+  source            NasaSource
+  level             RiskLevel
+  impactProbability Float?     @map("impact_probability")
+  palermoScale      Float?     @map("palermo_scale")
+  torinoScale       Float?     @map("torino_scale")
+  impactRange       String?    @map("impact_range")
+  assessedAt        DateTime   @default(now()) @map("assessed_at")
+  neo               Neo        @relation(fields: [neoId], references: [id], onDelete: Cascade)
+
+  @@unique([neoId, source])
+  @@index([level])
+  @@index([impactProbability])
+  @@map("risk_assessments")
+}
+
+model SceneSnapshot {
+  id              String    @id @default(cuid())
+  snapshotVersion Int       @map("snapshot_version")
+  stateHash       String    @map("state_hash")
+  generatedAt     DateTime  @default(now()) @map("generated_at")
+  validUntil      DateTime? @map("valid_until")
+  objectCount     Int       @map("object_count")
+  payload         Json
+
+  @@unique([snapshotVersion, stateHash])
+  @@index([generatedAt])
+  @@index([validUntil])
+  @@map("scene_snapshots")
+}
+
+model RawNasaPayload {
+  id        String     @id @default(cuid())
+  neoId     String?    @map("neo_id")
+  source    NasaSource
+  sourceKey String     @map("source_key")
+  fetchedAt DateTime   @default(now()) @map("fetched_at")
+  payload   Json
+  neo       Neo?       @relation(fields: [neoId], references: [id], onDelete: SetNull)
+
+  @@unique([source, sourceKey])
+  @@index([fetchedAt])
+  @@map("raw_nasa_payloads")
+}
+
+model IngestionRun {
+  id           String     @id @default(cuid())
+  source       NasaSource
+  status       String
+  startedAt    DateTime   @default(now()) @map("started_at")
+  completedAt  DateTime?  @map("completed_at")
+  errorMessage String?    @map("error_message")
+
+  @@index([source, startedAt])
+  @@map("ingestion_runs")
+}

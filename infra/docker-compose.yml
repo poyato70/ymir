@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ymir-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ymir
+      POSTGRES_USER: ymir
+      POSTGRES_PASSWORD: ymir_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ymir-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ymir -d ymir"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: ymir-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ymir-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ymir-postgres-data:
+  ymir-redis-data:

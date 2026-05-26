@@ -1,0 +1,29 @@
+{
+  "name": "@ymir/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "lint": "eslint . --max-warnings=0",
+    "start": "node dist/server.js",
+    "start:local": "node --env-file=../../.env.local dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ymir/alerts": "workspace:*",
+    "@ymir/cache": "workspace:*",
+    "@ymir/db": "workspace:*",
+    "@ymir/domain": "workspace:*",
+    "@ymir/educational": "workspace:*",
+    "@ymir/ephemeris": "workspace:*",
+    "@ymir/nasa-clients": "workspace:*",
+    "@ymir/observability": "workspace:*",
+    "@ymir/scene-builder": "workspace:*",
+    "@ymir/shared": "workspace:*",
+    "fastify": "^5.8.5",
+    "zod": "^4.1.13"
+  }
+}

@@ -1,0 +1,234 @@
+import Fastify from "fastify";
+import { describe, expect, it } from "vitest";
+
+import { sceneResponseSchema } from "@ymir/domain";
+import { NasaHttpError, NasaTimeoutError } from "@ymir/nasa-clients";
+import type {
+  CadClient,
+  CadCloseApproachResponse,
+  NeowsClient,
+  NeowsFeedResponse,
+  NeowsLookupResponse,
+  SentryClient,
+  SentryObjectResponse,
+  SentrySummaryResponse
+} from "@ymir/nasa-clients";
+
+import { registerSceneRoute } from "../src/scene-route.js";
+
+const neowsObject = {
+  id: "3542519",
+  neo_reference_id: "3542519",
+  name: "(2010 PK9)",
+  is_potentially_hazardous_asteroid: false,
+  is_sentry_object: false,
+  estimated_diameter: {
+    kilometers: {
+      estimated_diameter_min: 0.1,
+      estimated_diameter_max: 0.2
+    }
+  },
+  close_approach_data: [
+    {
+      close_approach_date: "2026-05-26",
+      relative_velocity: {
+        kilometers_per_second: "12.5"
+      },
+      miss_distance: {
+        astronomical: "0.12"
+      }
+    }
+  ]
+};
+
+const createFeed = (): NeowsFeedResponse => ({
+  element_count: 1,
+  near_earth_objects: {
+    "2026-05-26": [neowsObject]
+  }
+});
+
+const createClient = (
+  feed: () => Promise<NeowsFeedResponse>,
+  lookup: () => Promise<NeowsLookupResponse> = () => Promise.resolve(neowsObject)
+): NeowsClient => ({
+  feed,
+  lookup
+});
+
+const createCadClient = (closeApproaches: () => Promise<CadCloseApproachResponse>): CadClient => ({
+  closeApproaches
+});
+
+const createSentryClient = (summary: () => Promise<SentrySummaryResponse>): SentryClient => ({
+  summary,
+  object: () =>
+    Promise.resolve({
+      sourceVersion: "2.0",
+      error: null,
+      removedAt: null,
+      summary: null,
+      virtualImpactors: []
+    } satisfies SentryObjectResponse)
+});
+
+const createTestServer = (
+  client: NeowsClient,
+  cadClient?: CadClient,
+  sentryClient?: SentryClient
+) => {
+  const server = Fastify({
+    logger: false
+  });
+
+  registerSceneRoute(server, {
+    neowsClient: client,
+    ...(cadClient === undefined ? {} : { cadClient }),
+    ...(sentryClient === undefined ? {} : { sentryClient })
+  });
+
+  return server;
+};
+
+describe("GET /api/scene", () => {
+  it("returns a validated scene response built from NeoWs feed data", async () => {
+    const server = createTestServer(createClient(() => Promise.resolve(createFeed())));
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2026-05-26&endDate=2026-05-26&timeScale=100"
+    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.timeScale).toBe(100);
+    expect(payload.state.speedMultiplier).toBe(100);
+    expect(payload.state.mode).toBe("realtime");
+    expect(payload.objects).toHaveLength(1);
+    expect(payload.objects[0]?.neo.sourceIds.neows).toBe("3542519");
+    expect(payload.objects[0]?.position.unit).toBe("au");
+    expect(payload.objects[0]?.trajectory?.points.length).toBeGreaterThan(2);
+    expect(response.headers["x-ymir-latency-ms"]).toBeDefined();
+  });
+
+  it("supports simulation query params and enriches matching NEOs with CAD approaches", async () => {
+    const server = createTestServer(
+      createClient(() => Promise.resolve(createFeed())),
+      createCadClient(() =>
+        Promise.resolve({
+          count: 1,
+          total: null,
+          fields: [],
+          sourceVersion: "1.5",
+          approaches: [
+            {
+              designation: "2010 PK9",
+              orbitId: "1",
+              julianDate: null,
+              closeApproachDate: "2026-May-27 00:00",
+              distanceAu: 0.03,
+              distanceMinAu: 0.029,
+              distanceMaxAu: 0.031,
+              relativeVelocityKmPerSecond: 9.5,
+              infinityVelocityKmPerSecond: null,
+              absoluteMagnitude: null,
+              fullName: "(2010 PK9)"
+            }
+          ]
+        })
+      )
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?mode=simulation&time=2026-05-27T00:00:00.000Z&speedMultiplier=10000&showOrbits=false"
+    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.state.mode).toBe("simulation");
+    expect(payload.state.showOrbits).toBe(false);
+    expect(payload.state.speedMultiplier).toBe(10_000);
+    expect(payload.objects[0]?.neo.sourceIds.cad).toBe("2010 PK9");
+    expect(payload.objects[0]?.neo.distanceAu).toBe(0.03);
+    expect(payload.objects[0]?.neo.velocityKmPerSecond).toBe(9.5);
+  });
+
+  it("enriches matching NEOs with Sentry risk when available", async () => {
+    const server = createTestServer(
+      createClient(() => Promise.resolve(createFeed())),
+      undefined,
+      createSentryClient(() =>
+        Promise.resolve({
+          count: 1,
+          sourceVersion: "2.0",
+          objects: [
+            {
+              designation: "2010 PK9",
+              fullName: "(2010 PK9)",
+              sentryId: "bK10P09K",
+              impactProbability: 0.0002,
+              palermoScaleCumulative: -3.5,
+              palermoScaleMax: -3.8,
+              torinoScaleMax: 0,
+              potentialImpactCount: 2,
+              impactRange: "2050-2070",
+              diameterKm: 0.1,
+              infinityVelocityKmPerSecond: 12,
+              lastObserved: "2026-05-26"
+            }
+          ]
+        })
+      )
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2026-05-26"
+    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects[0]?.neo.sourceIds.sentry).toBe("bK10P09K");
+    expect(payload.objects[0]?.neo.risk.source).toBe("sentry");
+    expect(payload.objects[0]?.neo.risk.impactProbability).toBe(0.0002);
+    expect(payload.objects[0]?.riskLevel).toBe("high");
+  });
+
+  it("maps NASA HTTP failures to a 502 response", async () => {
+    const server = createTestServer(
+      createClient(() =>
+        Promise.reject(
+          new NasaHttpError({
+            status: 429,
+            body: "rate limited",
+            retryable: true
+          })
+        )
+      )
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene"
+    });
+
+    expect(response.statusCode).toBe(502);
+    expect(response.json()).toEqual({
+      error: "SceneApiError",
+      message: "NASA request failed"
+    });
+  });
+
+  it("maps NASA timeouts to a 504 response", async () => {
+    const server = createTestServer(
+      createClient(() => Promise.reject(new NasaTimeoutError(1_300)))
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene"
+    });
+
+    expect(response.statusCode).toBe(504);
+    expect(response.json()).toEqual({
+      error: "SceneApiError",
+      message: "NASA request timed out"
+    });
+  });
+});
