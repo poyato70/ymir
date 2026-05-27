@@ -1,9 +1,12 @@
-import type { JSX } from "react";
-import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import type { JSX, MutableRefObject } from "react";
+import { useMemo, useRef } from "react";
 import { AdditiveBlending, CanvasTexture, Color, DoubleSide, SRGBColorSpace, Vector3 } from "three";
+import type { Group, Mesh } from "three";
 
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import { PlanetOrbitLine } from "./PlanetOrbitLine.js";
+import type { SimulationClockRef } from "./simulation-clock.js";
 
 export type ReferenceBodyId =
   | "sun"
@@ -48,12 +51,15 @@ export interface ReferenceBodySummary {
 }
 
 interface PlanetDefinition extends ReferenceBodySummary {
-  readonly angleDeg: number;
   readonly orbitAu: number;
+  readonly orbitAngle: number;
+  readonly orbitInclination: number;
   readonly inclinationDeg: number;
   readonly orbitRadius: number;
+  readonly orbitSpeed: number;
   readonly orbitalPeriodDays: number;
   readonly radius: number;
+  readonly rotationSpeed: number;
   readonly texture: "earth" | "plain";
 }
 
@@ -61,7 +67,7 @@ interface MoonDefinition extends ReferenceBodySummary {
   readonly angleDeg: number;
   readonly orbitRadius: number;
   readonly orbitalPeriodDays: number;
-  readonly parentId: PlanetDefinition["id"];
+  readonly parentPlanet: PlanetDefinition["id"];
   readonly radius: number;
 }
 
@@ -73,6 +79,13 @@ interface MinorBodyDefinition extends ReferenceBodySummary {
   readonly radius: number;
 }
 
+interface OrbitalRuntime {
+  readonly orbitAngle: number;
+  readonly orbitInclination: number;
+  readonly orbitRadius: number;
+  readonly orbitSpeed: number;
+}
+
 interface RegionDefinition extends ReferenceBodySummary {
   readonly innerAu: number;
   readonly innerRadius: number;
@@ -81,123 +94,150 @@ interface RegionDefinition extends ReferenceBodySummary {
   readonly opacity: number;
 }
 
+const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
+const orbitSpeedFromPeriod = (periodDays: number): number => (Math.PI * 2) / periodDays;
+
 const PLANETS: readonly PlanetDefinition[] = [
   {
-    angleDeg: 34,
     displayColor: "#9ca3af",
     id: "mercury",
     inclinationDeg: 4,
     orbitAu: 0.387,
+    orbitAngle: toRadians(34),
+    orbitInclination: toRadians(4),
     name: "Mercury",
     orbitRadius: 1.55,
+    orbitSpeed: orbitSpeedFromPeriod(88),
     orbitalPeriodDays: 88,
     radius: 0.075,
     radiusKm: 2439.7,
+    rotationSpeed: 0.28,
     shortInfo: "Small rocky planet closest to the Sun.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 112,
     displayColor: "#d6b27c",
     id: "venus",
     inclinationDeg: 3,
     orbitAu: 0.723,
+    orbitAngle: toRadians(112),
+    orbitInclination: toRadians(3),
     name: "Venus",
     orbitRadius: 2.18,
+    orbitSpeed: orbitSpeedFromPeriod(224.7),
     orbitalPeriodDays: 224.7,
     radius: 0.13,
     radiusKm: 6051.8,
+    rotationSpeed: -0.12,
     shortInfo: "Bright inner planet with a dense atmosphere.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 206,
     displayColor: "#38bdf8",
     id: "earth",
     inclinationDeg: 0,
     orbitAu: 1,
+    orbitAngle: toRadians(206),
+    orbitInclination: 0,
     name: "Earth",
     orbitRadius: 3,
+    orbitSpeed: orbitSpeedFromPeriod(365.25),
     orbitalPeriodDays: 365.25,
     radius: 0.2,
     radiusKm: 6371,
+    rotationSpeed: 1.4,
     shortInfo: "Reference planet for near-Earth object approaches.",
     texture: "earth",
     type: "Planet"
   },
   {
-    angleDeg: 284,
     displayColor: "#c26a3a",
     id: "mars",
     inclinationDeg: 2,
     orbitAu: 1.524,
+    orbitAngle: toRadians(284),
+    orbitInclination: toRadians(2),
     name: "Mars",
     orbitRadius: 4.08,
+    orbitSpeed: orbitSpeedFromPeriod(687),
     orbitalPeriodDays: 687,
     radius: 0.14,
     radiusKm: 3389.5,
+    rotationSpeed: 1.2,
     shortInfo: "Rocky outer neighbor used as an orbital scale reference.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 328,
     displayColor: "#d1a26d",
     id: "jupiter",
     inclinationDeg: 1,
     orbitAu: 5.203,
+    orbitAngle: toRadians(328),
+    orbitInclination: toRadians(1),
     name: "Jupiter",
     orbitRadius: 6.7,
+    orbitSpeed: orbitSpeedFromPeriod(4332.6),
     orbitalPeriodDays: 4332.6,
     radius: 0.36,
     radiusKm: 69911,
+    rotationSpeed: 2.4,
     shortInfo: "Largest planet, shown as a distant scale reference.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 78,
     displayColor: "#c9a46a",
     id: "saturn",
     inclinationDeg: 2,
     orbitAu: 9.537,
+    orbitAngle: toRadians(78),
+    orbitInclination: toRadians(2),
     name: "Saturn",
     orbitRadius: 8.65,
+    orbitSpeed: orbitSpeedFromPeriod(10_759),
     orbitalPeriodDays: 10_759,
     radius: 0.32,
     radiusKm: 58_232,
+    rotationSpeed: 2.1,
     shortInfo: "Ringed gas giant and strong visual landmark in the outer system.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 156,
     displayColor: "#7dd3fc",
     id: "uranus",
     inclinationDeg: 1,
     orbitAu: 19.191,
+    orbitAngle: toRadians(156),
+    orbitInclination: toRadians(1),
     name: "Uranus",
     orbitRadius: 10.7,
+    orbitSpeed: orbitSpeedFromPeriod(30_687),
     orbitalPeriodDays: 30_687,
     radius: 0.23,
     radiusKm: 25_362,
+    rotationSpeed: -1.4,
     shortInfo: "Ice giant represented as a pale blue outer reference body.",
     texture: "plain",
     type: "Planet"
   },
   {
-    angleDeg: 238,
     displayColor: "#2563eb",
     id: "neptune",
     inclinationDeg: 2,
     orbitAu: 30.07,
+    orbitAngle: toRadians(238),
+    orbitInclination: toRadians(2),
     name: "Neptune",
     orbitRadius: 12.7,
+    orbitSpeed: orbitSpeedFromPeriod(60_190),
     orbitalPeriodDays: 60_190,
     radius: 0.23,
     radiusKm: 24_622,
+    rotationSpeed: 1.5,
     shortInfo: "Outer ice giant that marks the far planetary boundary in this view.",
     texture: "plain",
     type: "Planet"
@@ -212,7 +252,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Moon",
     orbitRadius: 0.34,
     orbitalPeriodDays: 27.3,
-    parentId: "earth",
+    parentPlanet: "earth",
     radius: 0.055,
     radiusKm: 1737.4,
     shortInfo: "Earth's natural satellite, scaled up for visual legibility.",
@@ -225,7 +265,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Phobos",
     orbitRadius: 0.22,
     orbitalPeriodDays: 0.32,
-    parentId: "mars",
+    parentPlanet: "mars",
     radius: 0.035,
     radiusKm: 11.1,
     shortInfo: "Inner moon of Mars, rendered as a compact orbital marker.",
@@ -238,7 +278,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Deimos",
     orbitRadius: 0.31,
     orbitalPeriodDays: 1.26,
-    parentId: "mars",
+    parentPlanet: "mars",
     radius: 0.032,
     radiusKm: 6.2,
     shortInfo: "Outer moon of Mars, included for local context around the planet.",
@@ -251,7 +291,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Io",
     orbitRadius: 0.52,
     orbitalPeriodDays: 1.77,
-    parentId: "jupiter",
+    parentPlanet: "jupiter",
     radius: 0.052,
     radiusKm: 1821.6,
     shortInfo: "Volcanically active Galilean moon of Jupiter.",
@@ -264,7 +304,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Europa",
     orbitRadius: 0.66,
     orbitalPeriodDays: 3.55,
-    parentId: "jupiter",
+    parentPlanet: "jupiter",
     radius: 0.047,
     radiusKm: 1560.8,
     shortInfo: "Icy Galilean moon, useful as a recognizable outer-system target.",
@@ -277,7 +317,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Ganymede",
     orbitRadius: 0.82,
     orbitalPeriodDays: 7.15,
-    parentId: "jupiter",
+    parentPlanet: "jupiter",
     radius: 0.06,
     radiusKm: 2634.1,
     shortInfo: "Largest moon in the Solar System.",
@@ -290,7 +330,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Callisto",
     orbitRadius: 1,
     orbitalPeriodDays: 16.69,
-    parentId: "jupiter",
+    parentPlanet: "jupiter",
     radius: 0.055,
     radiusKm: 2410.3,
     shortInfo: "Distant Galilean moon, used to show Jupiter's moon system.",
@@ -303,7 +343,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Titan",
     orbitRadius: 0.68,
     orbitalPeriodDays: 15.95,
-    parentId: "saturn",
+    parentPlanet: "saturn",
     radius: 0.058,
     radiusKm: 2574.7,
     shortInfo: "Saturn's largest moon, represented near the ringed planet.",
@@ -316,7 +356,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Enceladus",
     orbitRadius: 0.48,
     orbitalPeriodDays: 1.37,
-    parentId: "saturn",
+    parentPlanet: "saturn",
     radius: 0.036,
     radiusKm: 252.1,
     shortInfo: "Small icy moon of Saturn, included as a scientific exploration cue.",
@@ -329,7 +369,7 @@ const MOONS: readonly MoonDefinition[] = [
     name: "Triton",
     orbitRadius: 0.54,
     orbitalPeriodDays: 5.88,
-    parentId: "neptune",
+    parentPlanet: "neptune",
     radius: 0.048,
     radiusKm: 1353.4,
     shortInfo: "Largest moon of Neptune, placed as an outer-system waypoint.",
@@ -481,7 +521,7 @@ export const getReferenceBodyBreadcrumb = (bodyId: ReferenceBodyId): readonly st
   const moon = MOONS.find((candidate) => candidate.id === bodyId);
 
   if (moon !== undefined) {
-    const parent = PLANETS.find((planet) => planet.id === moon.parentId);
+    const parent = PLANETS.find((planet) => planet.id === moon.parentPlanet);
 
     return ["Solar System", parent?.name ?? "Planet", moon.name];
   }
@@ -515,14 +555,7 @@ export const getReferenceBodyBreadcrumb = (bodyId: ReferenceBodyId): readonly st
   return ["Solar System", "Sun"];
 };
 
-const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
-
-const daysSinceEpoch = (simulationTime: string): number => {
-  const parsed = Date.parse(simulationTime);
-  const timeMs = Number.isFinite(parsed) ? parsed : Date.now();
-
-  return timeMs / 86_400_000;
-};
+const orbitalElapsedSecondsFromTimeMs = (timeMs: number): number => timeMs / 86_400_000;
 
 const getVisualOrbitRadius = (
   orbit: Pick<PlanetDefinition | MinorBodyDefinition, "orbitAu" | "orbitRadius">,
@@ -539,62 +572,99 @@ const getVisualOrbitRadius = (
   return orbit.orbitRadius;
 };
 
-const getPlanetPosition = (
+const getOrbitalPosition = ({
+  orbitAngle,
+  orbitInclination,
+  orbitRadius
+}: OrbitalRuntime): Vector3 => {
+  const y = Math.sin(orbitAngle) * orbitRadius * Math.sin(orbitInclination) * 0.22;
+
+  return new Vector3(Math.cos(orbitAngle) * orbitRadius, y, Math.sin(orbitAngle) * orbitRadius);
+};
+
+const getPlanetRuntime = (
   planet: PlanetDefinition,
-  simulationTime: string,
+  elapsedSeconds: number,
   scaleMode: SolarScaleMode
-): Vector3 => {
-  const days = daysSinceEpoch(simulationTime);
-  const angle = toRadians(planet.angleDeg + (days / planet.orbitalPeriodDays) * 360);
-  const inclination = toRadians(planet.inclinationDeg);
+): OrbitalRuntime => {
   const orbitRadius = getVisualOrbitRadius(planet, scaleMode);
 
-  return new Vector3(
-    Math.cos(angle) * orbitRadius,
-    Math.sin(angle) * orbitRadius * Math.sin(inclination) * 0.22,
-    Math.sin(angle) * orbitRadius * 0.82
-  );
+  return {
+    orbitAngle: planet.orbitAngle + planet.orbitSpeed * elapsedSeconds,
+    orbitInclination: planet.orbitInclination,
+    orbitRadius,
+    orbitSpeed: planet.orbitSpeed
+  };
 };
+
+const getMoonRuntime = (moon: MoonDefinition, elapsedSeconds: number): OrbitalRuntime => ({
+  orbitAngle:
+    toRadians(moon.angleDeg) + orbitSpeedFromPeriod(moon.orbitalPeriodDays) * elapsedSeconds,
+  orbitInclination: 0,
+  orbitRadius: moon.orbitRadius,
+  orbitSpeed: orbitSpeedFromPeriod(moon.orbitalPeriodDays)
+});
+
+const getMinorBodyRuntime = (
+  body: MinorBodyDefinition,
+  elapsedSeconds: number,
+  scaleMode: SolarScaleMode
+): OrbitalRuntime => ({
+  orbitAngle:
+    toRadians(body.angleDeg) + orbitSpeedFromPeriod(body.orbitalPeriodDays) * elapsedSeconds,
+  orbitInclination: 0.035,
+  orbitRadius: getVisualOrbitRadius(body, scaleMode),
+  orbitSpeed: orbitSpeedFromPeriod(body.orbitalPeriodDays)
+});
+
+const getPlanetPosition = (
+  planet: PlanetDefinition,
+  elapsedSeconds: number,
+  scaleMode: SolarScaleMode
+): Vector3 => getOrbitalPosition(getPlanetRuntime(planet, elapsedSeconds, scaleMode));
 
 const getMoonPosition = (
   moon: MoonDefinition,
-  simulationTime: string,
+  elapsedSeconds: number,
   scaleMode: SolarScaleMode
 ): Vector3 => {
-  const parent = PLANETS.find((planet) => planet.id === moon.parentId);
+  const parent = PLANETS.find((planet) => planet.id === moon.parentPlanet);
 
   if (parent === undefined) {
     return new Vector3(0, 0, 0);
   }
 
-  const parentPosition = getPlanetPosition(parent, simulationTime, scaleMode);
-  const days = daysSinceEpoch(simulationTime);
-  const angle = toRadians(moon.angleDeg + (days / moon.orbitalPeriodDays) * 360);
+  const parentPosition = getPlanetPosition(parent, elapsedSeconds, scaleMode);
 
-  return parentPosition.add(
-    new Vector3(Math.cos(angle) * moon.orbitRadius, 0.02, Math.sin(angle) * moon.orbitRadius * 0.72)
-  );
+  return parentPosition.add(getOrbitalPosition(getMoonRuntime(moon, elapsedSeconds)));
 };
 
 const getMinorBodyPosition = (
   body: MinorBodyDefinition,
-  simulationTime: string,
+  elapsedSeconds: number,
   scaleMode: SolarScaleMode
-): Vector3 => {
-  const days = daysSinceEpoch(simulationTime);
-  const angle = toRadians(body.angleDeg + (days / body.orbitalPeriodDays) * 360);
-  const orbitRadius = getVisualOrbitRadius(body, scaleMode);
-
-  return new Vector3(
-    Math.cos(angle) * orbitRadius,
-    Math.sin(angle * 0.7) * 0.18,
-    Math.sin(angle) * orbitRadius * 0.82
-  );
-};
+): Vector3 => getOrbitalPosition(getMinorBodyRuntime(body, elapsedSeconds, scaleMode));
 
 export const getReferenceBodyPosition = (
   bodyId: ReferenceBodyId,
   simulationTime: string,
+  scaleMode: SolarScaleMode = "cognitive"
+): Vector3 => getReferenceBodyPositionAtMs(bodyId, Date.parse(simulationTime), scaleMode);
+
+export const getReferenceBodyPositionAtMs = (
+  bodyId: ReferenceBodyId,
+  timeMs: number,
+  scaleMode: SolarScaleMode = "cognitive"
+): Vector3 => {
+  const safeTimeMs = Number.isFinite(timeMs) ? timeMs : Date.now();
+  const elapsedSeconds = orbitalElapsedSecondsFromTimeMs(safeTimeMs);
+
+  return getReferenceBodyPositionAtElapsedSeconds(bodyId, elapsedSeconds, scaleMode);
+};
+
+export const getReferenceBodyPositionAtElapsedSeconds = (
+  bodyId: ReferenceBodyId,
+  elapsedSeconds: number,
   scaleMode: SolarScaleMode = "cognitive"
 ): Vector3 => {
   if (bodyId === "sun") {
@@ -604,19 +674,19 @@ export const getReferenceBodyPosition = (
   const planet = PLANETS.find((candidate) => candidate.id === bodyId);
 
   if (planet !== undefined) {
-    return getPlanetPosition(planet, simulationTime, scaleMode);
+    return getPlanetPosition(planet, elapsedSeconds, scaleMode);
   }
 
   const moon = MOONS.find((candidate) => candidate.id === bodyId);
 
   if (moon !== undefined) {
-    return getMoonPosition(moon, simulationTime, scaleMode);
+    return getMoonPosition(moon, elapsedSeconds, scaleMode);
   }
 
   const minorBody = MINOR_BODIES.find((candidate) => candidate.id === bodyId);
 
   if (minorBody !== undefined) {
-    return getMinorBodyPosition(minorBody, simulationTime, scaleMode);
+    return getMinorBodyPosition(minorBody, elapsedSeconds, scaleMode);
   }
 
   const region = REGIONS.find((candidate) => candidate.id === bodyId);
@@ -698,29 +768,71 @@ const createEarthTexture = (): CanvasTexture => {
 };
 
 interface PlanetMeshProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly isSelected: boolean;
   readonly labelDensity: LabelDensity;
+  readonly moons: readonly MoonDefinition[];
   readonly onSelect: (bodyId: ReferenceBodyId) => void;
   readonly planet: PlanetDefinition;
   readonly scaleMode: SolarScaleMode;
+  readonly selectedBodyId: ReferenceBodyId | null;
   readonly simulationTime: string;
 }
 
 function PlanetMesh({
+  clockRef,
   isSelected,
   labelDensity,
+  moons,
   onSelect,
   planet,
   scaleMode,
+  selectedBodyId,
   simulationTime
 }: PlanetMeshProps): JSX.Element {
   const earthTexture = useMemo(() => createEarthTexture(), []);
   const position = getReferenceBodyPosition(planet.id, simulationTime, scaleMode);
+  const bodyRef = useRef<Mesh | null>(null);
+  const groupRef = useRef<Group | null>(null);
+  const orbitAngleRef = useRef(
+    getPlanetRuntime(planet, clockRef.current.orbitalElapsedSeconds, scaleMode).orbitAngle
+  );
+  const revisionRef = useRef(clockRef.current.revision);
   const labelPosition = [0, planet.radius + 0.18, 0] as const;
 
+  useFrame(() => {
+    const group = groupRef.current;
+
+    if (group === null) {
+      return;
+    }
+
+    const clock = clockRef.current;
+
+    if (revisionRef.current !== clock.revision) {
+      orbitAngleRef.current = getPlanetRuntime(planet, clock.orbitalElapsedSeconds, scaleMode).orbitAngle;
+      revisionRef.current = clock.revision;
+    } else {
+      orbitAngleRef.current += planet.orbitSpeed * clock.scaledDeltaSeconds;
+    }
+
+    const nextPosition = getOrbitalPosition({
+      orbitAngle: orbitAngleRef.current,
+      orbitInclination: planet.orbitInclination,
+      orbitRadius: getVisualOrbitRadius(planet, scaleMode),
+      orbitSpeed: planet.orbitSpeed
+    });
+    group.position.set(nextPosition.x, nextPosition.y, nextPosition.z);
+
+    if (bodyRef.current !== null) {
+      bodyRef.current.rotation.y += planet.rotationSpeed * clock.scaledDeltaSeconds;
+    }
+  });
+
   return (
-    <group position={position}>
+    <group ref={groupRef} position={position}>
       <mesh
+        ref={bodyRef}
         onClick={(event) => {
           event.stopPropagation();
           onSelect(planet.id);
@@ -761,61 +873,121 @@ function PlanetMesh({
           text={planet.name}
         />
       ) : null}
+      {moons.map((moon) => (
+        <MoonMesh
+          clockRef={clockRef}
+          isSelected={selectedBodyId === moon.id}
+          key={moon.id}
+          labelDensity={labelDensity}
+          moon={moon}
+          onSelect={onSelect}
+        />
+      ))}
     </group>
   );
 }
 
 interface MoonMeshProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly isSelected: boolean;
   readonly labelDensity: LabelDensity;
   readonly moon: MoonDefinition;
   readonly onSelect: (bodyId: ReferenceBodyId) => void;
-  readonly scaleMode: SolarScaleMode;
-  readonly simulationTime: string;
 }
 
 function MoonMesh({
+  clockRef,
   isSelected,
   labelDensity,
   moon,
-  onSelect,
-  scaleMode,
-  simulationTime
+  onSelect
 }: MoonMeshProps): JSX.Element {
-  const position = getReferenceBodyPosition(moon.id, simulationTime, scaleMode);
+  const bodyRef = useRef<Mesh | null>(null);
+  const groupRef = useRef<Group | null>(null);
+  const orbitAngleRef = useRef(
+    getMoonRuntime(moon, clockRef.current.orbitalElapsedSeconds).orbitAngle
+  );
+  const revisionRef = useRef(clockRef.current.revision);
+  const moonOrbitSpeed = orbitSpeedFromPeriod(moon.orbitalPeriodDays);
+
+  useFrame(() => {
+    const group = groupRef.current;
+
+    if (group === null) {
+      return;
+    }
+
+    const clock = clockRef.current;
+
+    if (revisionRef.current !== clock.revision) {
+      orbitAngleRef.current = getMoonRuntime(moon, clock.orbitalElapsedSeconds).orbitAngle;
+      revisionRef.current = clock.revision;
+    } else {
+      orbitAngleRef.current += moonOrbitSpeed * clock.scaledDeltaSeconds;
+    }
+
+    const moonOffset = getOrbitalPosition({
+      orbitAngle: orbitAngleRef.current,
+      orbitInclination: 0,
+      orbitRadius: moon.orbitRadius,
+      orbitSpeed: moonOrbitSpeed
+    });
+    group.position.set(moonOffset.x, moonOffset.y, moonOffset.z);
+
+    if (bodyRef.current !== null) {
+      bodyRef.current.rotation.y += 0.9 * clock.scaledDeltaSeconds;
+    }
+  });
 
   return (
-    <group position={position}>
-      <mesh
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(moon.id);
-        }}
-      >
-        <sphereGeometry args={[moon.radius, 24, 24]} />
-        <meshStandardMaterial color={moon.displayColor} roughness={0.88} />
-      </mesh>
-      {isSelected ? (
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[moon.radius * 1.8, moon.radius * 2.15, 36]} />
-          <meshBasicMaterial color="#e0f2fe" opacity={0.78} transparent />
-        </mesh>
-      ) : null}
-      {labelDensity === "all" || isSelected ? (
-        <OrbitalLabel
+    <group>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[moon.orbitRadius, moon.orbitRadius + 0.006, 72]} />
+        <meshBasicMaterial
           color={moon.displayColor}
-          maxVisibleDistance={12}
-          position={[0, moon.radius + 0.075, 0]}
-          size={0.07}
-          text={moon.name}
+          depthWrite={false}
+          opacity={isSelected ? 0.36 : 0.16}
+          side={DoubleSide}
+          transparent
         />
-      ) : null}
+      </mesh>
+      <group
+        ref={groupRef}
+        position={getOrbitalPosition(getMoonRuntime(moon, clockRef.current.orbitalElapsedSeconds))}
+      >
+        <mesh
+          ref={bodyRef}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect(moon.id);
+          }}
+        >
+          <sphereGeometry args={[moon.radius, 24, 24]} />
+          <meshStandardMaterial color={moon.displayColor} roughness={0.88} />
+        </mesh>
+        {isSelected ? (
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[moon.radius * 1.8, moon.radius * 2.15, 36]} />
+            <meshBasicMaterial color="#e0f2fe" opacity={0.78} transparent />
+          </mesh>
+        ) : null}
+        {labelDensity === "all" || isSelected ? (
+          <OrbitalLabel
+            color={moon.displayColor}
+            maxVisibleDistance={12}
+            position={[0, moon.radius + 0.075, 0]}
+            size={0.07}
+            text={moon.name}
+          />
+        ) : null}
+      </group>
     </group>
   );
 }
 
 interface MinorBodyMeshProps {
   readonly body: MinorBodyDefinition;
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly isSelected: boolean;
   readonly labelDensity: LabelDensity;
   readonly onSelect: (bodyId: ReferenceBodyId) => void;
@@ -825,6 +997,7 @@ interface MinorBodyMeshProps {
 
 function MinorBodyMesh({
   body,
+  clockRef,
   isSelected,
   labelDensity,
   onSelect,
@@ -832,10 +1005,47 @@ function MinorBodyMesh({
   simulationTime
 }: MinorBodyMeshProps): JSX.Element {
   const position = getReferenceBodyPosition(body.id, simulationTime, scaleMode);
+  const bodyRef = useRef<Mesh | null>(null);
+  const groupRef = useRef<Group | null>(null);
+  const orbitSpeed = orbitSpeedFromPeriod(body.orbitalPeriodDays);
+  const orbitAngleRef = useRef(
+    getMinorBodyRuntime(body, clockRef.current.orbitalElapsedSeconds, scaleMode).orbitAngle
+  );
+  const revisionRef = useRef(clockRef.current.revision);
+
+  useFrame(() => {
+    const group = groupRef.current;
+
+    if (group === null) {
+      return;
+    }
+
+    const clock = clockRef.current;
+
+    if (revisionRef.current !== clock.revision) {
+      orbitAngleRef.current = getMinorBodyRuntime(body, clock.orbitalElapsedSeconds, scaleMode).orbitAngle;
+      revisionRef.current = clock.revision;
+    } else {
+      orbitAngleRef.current += orbitSpeed * clock.scaledDeltaSeconds;
+    }
+
+    const nextPosition = getOrbitalPosition({
+      orbitAngle: orbitAngleRef.current,
+      orbitInclination: 0.035,
+      orbitRadius: getVisualOrbitRadius(body, scaleMode),
+      orbitSpeed
+    });
+    group.position.set(nextPosition.x, nextPosition.y, nextPosition.z);
+
+    if (bodyRef.current !== null) {
+      bodyRef.current.rotation.y += 0.45 * clock.scaledDeltaSeconds;
+    }
+  });
 
   return (
-    <group position={position}>
+    <group ref={groupRef} position={position}>
       <mesh
+        ref={bodyRef}
         onClick={(event) => {
           event.stopPropagation();
           onSelect(body.id);
@@ -920,6 +1130,7 @@ function RegionBand({
 }
 
 interface SolarSystemReferenceProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly labelDensity: LabelDensity;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly scaleMode: SolarScaleMode;
@@ -928,6 +1139,7 @@ interface SolarSystemReferenceProps {
 }
 
 export function SolarSystemReference({
+  clockRef,
   labelDensity,
   onSelectBody,
   scaleMode,
@@ -988,29 +1200,22 @@ export function SolarSystemReference({
       ))}
       {PLANETS.map((planet) => (
         <PlanetMesh
+          clockRef={clockRef}
           isSelected={selectedBodyId === planet.id}
           key={planet.id}
           labelDensity={labelDensity}
+          moons={MOONS.filter((moon) => moon.parentPlanet === planet.id)}
           onSelect={onSelectBody}
           planet={planet}
           scaleMode={scaleMode}
-          simulationTime={simulationTime}
-        />
-      ))}
-      {MOONS.map((moon) => (
-        <MoonMesh
-          isSelected={selectedBodyId === moon.id}
-          key={moon.id}
-          labelDensity={labelDensity}
-          moon={moon}
-          onSelect={onSelectBody}
-          scaleMode={scaleMode}
+          selectedBodyId={selectedBodyId}
           simulationTime={simulationTime}
         />
       ))}
       {MINOR_BODIES.map((body) => (
         <MinorBodyMesh
           body={body}
+          clockRef={clockRef}
           isSelected={selectedBodyId === body.id}
           key={body.id}
           labelDensity={labelDensity}

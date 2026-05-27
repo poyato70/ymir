@@ -26,7 +26,7 @@ export function PlanetOrbitLine({
     return Array.from({ length: SEGMENTS + 1 }, (_, index) => {
       const angle = (index / SEGMENTS) * Math.PI * 2;
       const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius * 0.82;
+      const z = Math.sin(angle) * radius;
       const y = Math.sin(angle) * radius * yScale;
 
       return [x, y, z] as const;

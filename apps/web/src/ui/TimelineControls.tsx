@@ -1,33 +1,71 @@
 import type { SceneState } from "@ymir/domain";
+import type { MutableRefObject } from "react";
 import type { JSX } from "react";
+import { useEffect, useRef } from "react";
 
 import { useSceneStore } from "../store/scene-store.js";
+import type { SimulationClockRef } from "./simulation-clock.js";
 
 interface TimelineControlsProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly isPlaying: boolean;
   readonly state: SceneState;
   readonly timeOffsetHours: number;
 }
 
+const HOUR_MS = 60 * 60 * 1_000;
 const speedOptions = [1, 100, 10_000] as const;
 
-const formatSimulationTime = (time: string): string =>
+const formatSimulationTime = (timeMs: number): string =>
   new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "UTC"
-  }).format(new Date(time));
+  }).format(new Date(timeMs));
 
 export function TimelineControls({
+  clockRef,
   isPlaying,
   state,
   timeOffsetHours
 }: TimelineControlsProps): JSX.Element {
+  const timeReadoutRef = useRef<HTMLElement | null>(null);
+  const offsetReadoutRef = useRef<HTMLSpanElement | null>(null);
+  const sliderRef = useRef<HTMLInputElement | null>(null);
   const setIsPlaying = useSceneStore((store) => store.setIsPlaying);
   const setMode = useSceneStore((store) => store.setMode);
   const setShowOrbits = useSceneStore((store) => store.setShowOrbits);
   const setSpeedMultiplier = useSceneStore((store) => store.setSpeedMultiplier);
   const setTimeOffsetHours = useSceneStore((store) => store.setTimeOffsetHours);
+  const timelineCenterTime = useSceneStore((store) => store.timelineCenterTime);
+
+  useEffect(() => {
+    const centerTimeMs = Date.parse(timelineCenterTime);
+    const safeCenterTimeMs = Number.isFinite(centerTimeMs) ? centerTimeMs : Date.now();
+    const syncReadout = (): void => {
+      const currentTimeMs = clockRef.current.currentTimeMs;
+      const offsetHours = (currentTimeMs - safeCenterTimeMs) / HOUR_MS;
+
+      if (timeReadoutRef.current !== null) {
+        timeReadoutRef.current.textContent = formatSimulationTime(currentTimeMs);
+      }
+
+      if (offsetReadoutRef.current !== null) {
+        offsetReadoutRef.current.textContent = `${offsetHours.toFixed(1)}h`;
+      }
+
+      if (sliderRef.current !== null) {
+        sliderRef.current.value = String(Math.max(-72, Math.min(72, offsetHours)));
+      }
+    };
+
+    syncReadout();
+    const intervalId = window.setInterval(syncReadout, 250);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [clockRef, timelineCenterTime]);
 
   return (
     <section className="timeline-panel" aria-label="Temporal scene controls">
@@ -75,8 +113,8 @@ export function TimelineControls({
       </div>
 
       <div className="timeline-readout">
-        <strong>{formatSimulationTime(state.simulationTime)}</strong>
-        <span>{timeOffsetHours.toFixed(1)}h</span>
+        <strong ref={timeReadoutRef}>{formatSimulationTime(Date.parse(state.simulationTime))}</strong>
+        <span ref={offsetReadoutRef}>{timeOffsetHours.toFixed(1)}h</span>
       </div>
 
       <input
@@ -90,8 +128,9 @@ export function TimelineControls({
           setTimeOffsetHours(Number(event.currentTarget.value));
         }}
         step={1}
+        ref={sliderRef}
         type="range"
-        value={Math.max(-72, Math.min(72, timeOffsetHours))}
+        defaultValue={Math.max(-72, Math.min(72, timeOffsetHours))}
       />
 
       <div className="speed-row" aria-label="Simulation speed">

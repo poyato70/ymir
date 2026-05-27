@@ -1,14 +1,23 @@
-import type { ThreeEvent } from "@react-three/fiber";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { SceneObject } from "@ymir/domain";
-import type { JSX } from "react";
-import { useMemo } from "react";
+import type { JSX, MutableRefObject } from "react";
+import { useMemo, useRef } from "react";
+import type { Group } from "three";
 import { IcosahedronGeometry } from "three";
 
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import { useSceneStore } from "../store/scene-store.js";
 import type { LabelDensity } from "./SolarSystemReference.js";
+import {
+  createAsteroidOrbitalElements,
+  getAsteroidPositionAtElapsedDays,
+  getOrbitalSpeed,
+  propagateAsteroidOrbit
+} from "./asteroid-orbit.js";
+import type { SimulationClockRef } from "./simulation-clock.js";
 
 interface AsteroidMeshProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly isSelected: boolean;
   readonly labelDensity: LabelDensity;
   readonly onSelect: (objectId: string) => void;
@@ -56,6 +65,7 @@ const createAsteroidGeometry = (id: string): IcosahedronGeometry => {
 };
 
 export function AsteroidMesh({
+  clockRef,
   isSelected,
   labelDensity,
   onSelect,
@@ -63,9 +73,23 @@ export function AsteroidMesh({
 }: AsteroidMeshProps): JSX.Element {
   const selectObject = useSceneStore((state) => state.selectObject);
   const geometry = useMemo(() => createAsteroidGeometry(sceneObject.id), [sceneObject.id]);
+  const orbitalElements = useMemo(
+    () => createAsteroidOrbitalElements(sceneObject),
+    [sceneObject]
+  );
+  const orbitalSpeed = getOrbitalSpeed(orbitalElements);
+  const groupRef = useRef<Group | null>(null);
+  const meanAnomalyRef = useRef(
+    orbitalElements.meanAnomaly + orbitalSpeed * clockRef.current.orbitalElapsedSeconds
+  );
+  const revisionRef = useRef(clockRef.current.revision);
   const baseRadius = clamp(sceneObject.visual.radiusKm * 0.055, 0.045, 0.16);
   const radius = baseRadius * (isSelected ? 1.55 : 1);
   const labelPosition = [0, radius + 0.15, 0] as const;
+  const initialPosition = getAsteroidPositionAtElapsedDays(
+    sceneObject,
+    clockRef.current.orbitalElapsedSeconds
+  );
 
   const handleClick = (event: ThreeEvent<MouseEvent>): void => {
     event.stopPropagation();
@@ -73,8 +97,30 @@ export function AsteroidMesh({
     onSelect(sceneObject.id);
   };
 
+  useFrame(() => {
+    const group = groupRef.current;
+
+    if (group === null) {
+      return;
+    }
+
+    const clock = clockRef.current;
+
+    if (revisionRef.current !== clock.revision) {
+      meanAnomalyRef.current =
+        orbitalElements.meanAnomaly + orbitalSpeed * clock.orbitalElapsedSeconds;
+      revisionRef.current = clock.revision;
+    } else {
+      meanAnomalyRef.current += orbitalSpeed * clock.scaledDeltaSeconds;
+    }
+
+    const position = propagateAsteroidOrbit(orbitalElements, meanAnomalyRef.current);
+    group.position.set(position.x, position.y, position.z);
+    group.rotation.y += 0.35 * clock.scaledDeltaSeconds;
+  });
+
   return (
-    <group position={[sceneObject.position.x, sceneObject.position.y, sceneObject.position.z]}>
+    <group ref={groupRef} position={[initialPosition.x, initialPosition.y, initialPosition.z]}>
       <mesh onClick={handleClick} scale={[radius, radius, radius]}>
         <primitive attach="geometry" object={geometry} />
         <meshStandardMaterial

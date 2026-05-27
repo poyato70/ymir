@@ -6,7 +6,7 @@ import type {
   SceneState as DomainSceneState,
   SimulationMode
 } from "@ymir/domain";
-import { advanceSceneState, createSceneState, setSceneStateTimeOffset } from "@ymir/simulation";
+import { createSceneState, setSceneStateTimeOffset } from "@ymir/simulation";
 import { create } from "zustand";
 
 interface SceneStore {
@@ -19,7 +19,6 @@ interface SceneStore {
   readonly state: DomainSceneState;
   readonly timeOffsetHours: number;
   readonly timelineCenterTime: string;
-  readonly advanceSimulationTime: (elapsedMs: number) => void;
   readonly selectObject: (objectId: string | null) => void;
   readonly setError: (message: string | null) => void;
   readonly setEducationalMode: (educationalMode: boolean) => void;
@@ -37,19 +36,11 @@ interface SceneStore {
   readonly setTimeOffsetHours: (hours: number) => void;
 }
 
-const HOUR_MS = 60 * 60 * 1_000;
-
 const riskOrder: Record<RiskLevel, number> = {
   unknown: 0,
   low: 1,
   medium: 2,
   high: 3
-};
-
-const parseTimeMs = (time: string): number => {
-  const parsed = Date.parse(time);
-
-  return Number.isFinite(parsed) ? parsed : Date.now();
 };
 
 export const useSceneStore = create<SceneStore>((set) => {
@@ -65,17 +56,6 @@ export const useSceneStore = create<SceneStore>((set) => {
     state: createSceneState({}, initialTime),
     timeOffsetHours: 0,
     timelineCenterTime: initialTime,
-    advanceSimulationTime: (elapsedMs) => {
-      set((store) => {
-        const nextState = advanceSceneState(store.state, elapsedMs);
-        const nextTimeMs = parseTimeMs(nextState.simulationTime);
-
-        return {
-          state: nextState,
-          timeOffsetHours: (nextTimeMs - parseTimeMs(store.timelineCenterTime)) / HOUR_MS
-        };
-      });
-    },
     selectObject: (objectId) => {
       set((store) => ({
         state: {

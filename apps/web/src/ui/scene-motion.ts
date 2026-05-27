@@ -17,14 +17,13 @@ const interpolateVector = (
   z: left.z + (right.z - left.z) * ratio
 });
 
-const positionAtTime = (sceneObject: SceneObject, simulationTime: string): DomainVector3 => {
+export const positionAtTimeMs = (sceneObject: SceneObject, targetMs: number): DomainVector3 => {
   const points = sceneObject.trajectory?.points;
 
   if (points === undefined || points.length < 2) {
     return sceneObject.position;
   }
 
-  const targetMs = toMs(simulationTime);
   const firstPoint = points[0];
   const lastPoint = points[points.length - 1];
 
@@ -61,6 +60,9 @@ const positionAtTime = (sceneObject: SceneObject, simulationTime: string): Domai
 
   return sceneObject.position;
 };
+
+export const positionAtTime = (sceneObject: SceneObject, simulationTime: string): DomainVector3 =>
+  positionAtTimeMs(sceneObject, toMs(simulationTime));
 
 export const projectSceneObjectsAtTime = (
   objects: readonly SceneObject[],

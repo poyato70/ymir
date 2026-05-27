@@ -3,6 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import type { SceneObject } from "@ymir/domain";
 import type { ComponentRef } from "react";
 import type { JSX } from "react";
+import type { MutableRefObject } from "react";
 import { useEffect, useMemo, useRef } from "react";
 import { Vector3 } from "three";
 
@@ -10,13 +11,17 @@ import { AsteroidMesh } from "./AsteroidMesh.js";
 import { OrbitLine } from "./OrbitLine.js";
 import {
   getReferenceBodyPosition,
+  getReferenceBodyPositionAtElapsedSeconds,
   type LabelDensity,
   type ReferenceBodyId,
   type SolarScaleMode,
   SolarSystemReference
 } from "./SolarSystemReference.js";
+import { getAsteroidPositionAtElapsedDays } from "./asteroid-orbit.js";
+import { SimulationClock, type SimulationClockRef } from "./simulation-clock.js";
 
 interface SceneViewportProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly objects: readonly SceneObject[];
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
@@ -47,16 +52,24 @@ const CAMERA_FOLLOW_OFFSET = new Vector3(1.4, 1.1, 2.1);
 const CAMERA_HOME = new Vector3(...CAMERA_CONFIG.position);
 
 interface CameraRigProps {
+  readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly followSelection: boolean;
   readonly focusKey: string | null;
   readonly focusPosition: Vector3 | null;
+  readonly scaleMode: SolarScaleMode;
+  readonly selectedBodyId: ReferenceBodyId | null;
+  readonly selectedObject: SceneObject | null;
   readonly zoomedIn: boolean;
 }
 
 function CameraRig({
+  clockRef,
   followSelection,
   focusKey,
   focusPosition,
+  scaleMode,
+  selectedBodyId,
+  selectedObject,
   zoomedIn
 }: CameraRigProps): JSX.Element {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
@@ -82,12 +95,28 @@ function CameraRig({
       return;
     }
 
-    const shouldTrackLivePosition = (zoomedIn || followSelection) && focusPosition !== null;
-    const nextTarget = shouldTrackLivePosition ? focusPosition : targetRef.current;
+    const liveFocusPosition =
+      selectedBodyId !== null
+        ? getReferenceBodyPositionAtElapsedSeconds(
+            selectedBodyId,
+            clockRef.current.orbitalElapsedSeconds,
+            scaleMode
+          )
+        : selectedObject !== null
+          ? (() => {
+              const position = getAsteroidPositionAtElapsedDays(
+                selectedObject,
+                clockRef.current.orbitalElapsedSeconds
+              );
+              return new Vector3(position.x, position.y, position.z);
+            })()
+          : null;
+    const shouldTrackLivePosition = (zoomedIn || followSelection) && liveFocusPosition !== null;
+    const nextTarget = shouldTrackLivePosition ? liveFocusPosition : targetRef.current;
     const selectedOffset = CAMERA_FOLLOW_OFFSET.clone().multiplyScalar(0.42);
     const nextCameraPosition =
       shouldTrackLivePosition
-        ? focusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
+        ? liveFocusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
         : cameraTargetRef.current;
 
     camera.position.lerp(nextCameraPosition, 0.075);
@@ -117,6 +146,7 @@ function CameraRig({
 }
 
 export function SceneViewport({
+  clockRef,
   objects,
   onSelectBody,
   onSelectObject,
@@ -129,23 +159,30 @@ export function SceneViewport({
   labelDensity,
   zoomedIn
 }: SceneViewportProps): JSX.Element {
+  const selectedObject = useMemo(
+    () => objects.find((sceneObject) => sceneObject.id === selectedObjectId) ?? null,
+    [objects, selectedObjectId]
+  );
   const focusPosition = useMemo(() => {
     if (selectedBodyId !== null) {
       return getReferenceBodyPosition(selectedBodyId, simulationTime, scaleMode);
     }
 
-    const selectedObject = objects.find((sceneObject) => sceneObject.id === selectedObjectId);
-
-    if (selectedObject === undefined) {
+    if (selectedObject === null) {
       return null;
     }
 
-    return new Vector3(
-      selectedObject.position.x,
-      selectedObject.position.y,
-      selectedObject.position.z
+    const asteroidPosition = getAsteroidPositionAtElapsedDays(
+      selectedObject,
+      clockRef.current.orbitalElapsedSeconds
     );
-  }, [objects, scaleMode, selectedBodyId, selectedObjectId, simulationTime]);
+
+    return new Vector3(
+      asteroidPosition.x,
+      asteroidPosition.y,
+      asteroidPosition.z
+    );
+  }, [clockRef, scaleMode, selectedBodyId, selectedObject, simulationTime]);
   const focusKey =
     selectedBodyId !== null
       ? `body:${selectedBodyId}:${scaleMode}`
@@ -155,12 +192,14 @@ export function SceneViewport({
 
   return (
     <Canvas camera={CAMERA_CONFIG} dpr={CANVAS_DPR} gl={GL_CONFIG}>
+      <SimulationClock clockRef={clockRef} />
       <color attach="background" args={["#05070c"]} />
       <ambientLight intensity={0.45} />
       <pointLight color="#fff7ed" intensity={52} position={ORIGIN} />
       <pointLight color="#67e8f9" intensity={5} position={COOL_LIGHT_POSITION} />
       <Stars count={1200} depth={48} factor={2.6} fade radius={40} speed={0.08} />
       <SolarSystemReference
+        clockRef={clockRef}
         labelDensity={labelDensity}
         onSelectBody={onSelectBody}
         scaleMode={scaleMode}
@@ -179,6 +218,7 @@ export function SceneViewport({
       {objects.map((sceneObject) => (
         <AsteroidMesh
           isSelected={sceneObject.id === selectedObjectId}
+          clockRef={clockRef}
           key={sceneObject.id}
           labelDensity={labelDensity}
           onSelect={onSelectObject}
@@ -186,9 +226,13 @@ export function SceneViewport({
         />
       ))}
       <CameraRig
+        clockRef={clockRef}
         followSelection={followSelection}
         focusKey={focusKey}
         focusPosition={focusPosition}
+        scaleMode={scaleMode}
+        selectedBodyId={selectedBodyId}
+        selectedObject={selectedObject}
         zoomedIn={zoomedIn}
       />
     </Canvas>

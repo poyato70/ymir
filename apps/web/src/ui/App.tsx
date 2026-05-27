@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { JSX } from "react";
 
 import { fetchScene } from "../api/scene.js";
@@ -14,7 +14,11 @@ import {
 } from "./SolarSystemReference.js";
 import { StatusBar } from "./StatusBar.js";
 import { TimelineControls } from "./TimelineControls.js";
-import { projectSceneObjectsAtTime } from "./scene-motion.js";
+import {
+  type SimulationClockRef,
+  toOrbitalElapsedSeconds,
+  toSimulationTimeMs
+} from "./simulation-clock.js";
 
 type FocusSelection =
   | {
@@ -32,6 +36,15 @@ export function App(): JSX.Element {
   const [labelDensity, setLabelDensity] = useState<LabelDensity>("essential");
   const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
   const [zoomedIn, setZoomedIn] = useState(false);
+  const simulationClockRef = useRef<SimulationClockRef>({
+    currentTimeMs: toSimulationTimeMs(new Date().toISOString()),
+    orbitalElapsedSeconds: toOrbitalElapsedSeconds(toSimulationTimeMs(new Date().toISOString())),
+    revision: 0,
+    scaledDeltaSeconds: 0,
+    isPlaying: false,
+    mode: "realtime",
+    timeScale: 1
+  });
   const errorMessage = useSceneStore((state) => state.errorMessage);
   const educationalMode = useSceneStore((state) => state.educationalMode);
   const isPlaying = useSceneStore((state) => state.isPlaying);
@@ -40,13 +53,12 @@ export function App(): JSX.Element {
   const scientificMode = useSceneStore((state) => state.scientificMode);
   const sceneState = useSceneStore((state) => state.state);
   const timeOffsetHours = useSceneStore((state) => state.timeOffsetHours);
-  const advanceSimulationTime = useSceneStore((state) => state.advanceSimulationTime);
   const setError = useSceneStore((state) => state.setError);
   const setLoading = useSceneStore((state) => state.setLoading);
   const setScene = useSceneStore((state) => state.setScene);
   const selectObject = useSceneStore((state) => state.selectObject);
   const visibleObjects = useMemo(
-    () => projectSceneObjectsAtTime(selectVisibleObjects(scene, sceneState), sceneState.simulationTime),
+    () => selectVisibleObjects(scene, sceneState),
     [scene, sceneState]
   );
   const selectedObject =
@@ -76,6 +88,20 @@ export function App(): JSX.Element {
     setFollowSelection(false);
     setZoomedIn(false);
   };
+
+  useEffect(() => {
+    const nextTimeMs = toSimulationTimeMs(sceneState.simulationTime);
+
+    simulationClockRef.current.currentTimeMs = nextTimeMs;
+    simulationClockRef.current.orbitalElapsedSeconds = toOrbitalElapsedSeconds(nextTimeMs);
+    simulationClockRef.current.revision += 1;
+  }, [sceneState.simulationTime]);
+
+  useEffect(() => {
+    simulationClockRef.current.isPlaying = isPlaying;
+    simulationClockRef.current.mode = sceneState.mode;
+    simulationClockRef.current.timeScale = sceneState.speedMultiplier;
+  }, [isPlaying, sceneState.mode, sceneState.speedMultiplier]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -111,24 +137,11 @@ export function App(): JSX.Element {
     setScene
   ]);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      advanceSimulationTime(1_000);
-    }, 1_000);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [advanceSimulationTime, isPlaying]);
-
   return (
     <main className="app-shell">
       <section className="scene-stage" aria-label="Ymir 3D scene">
         <SceneViewport
+          clockRef={simulationClockRef}
           onSelectBody={handleSelectBody}
           onSelectObject={handleSelectObject}
           objects={visibleObjects}
@@ -161,11 +174,13 @@ export function App(): JSX.Element {
           />
         )}
         <TimelineControls
+          clockRef={simulationClockRef}
           isPlaying={isPlaying}
           state={sceneState}
           timeOffsetHours={timeOffsetHours}
         />
         <StatusBar
+          clockRef={simulationClockRef}
           errorMessage={errorMessage}
           generatedAt={scene?.generatedAt ?? null}
           isLoading={isLoading}
