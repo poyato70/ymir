@@ -6,7 +6,12 @@ import { selectSelectedObject, selectVisibleObjects, useSceneStore } from "../st
 import { FocusCard } from "./FocusCard.js";
 import { SceneViewport } from "./SceneViewport.js";
 import { SidePanel } from "./SidePanel.js";
-import { REFERENCE_BODIES, type ReferenceBodyId } from "./SolarSystemReference.js";
+import {
+  REFERENCE_BODIES,
+  type LabelDensity,
+  type ReferenceBodyId,
+  type SolarScaleMode
+} from "./SolarSystemReference.js";
 import { StatusBar } from "./StatusBar.js";
 import { TimelineControls } from "./TimelineControls.js";
 import { projectSceneObjectsAtTime } from "./scene-motion.js";
@@ -23,6 +28,9 @@ type FocusSelection =
 
 export function App(): JSX.Element {
   const [focusSelection, setFocusSelection] = useState<FocusSelection | null>(null);
+  const [followSelection, setFollowSelection] = useState(false);
+  const [labelDensity, setLabelDensity] = useState<LabelDensity>("essential");
+  const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
   const [zoomedIn, setZoomedIn] = useState(false);
   const errorMessage = useSceneStore((state) => state.errorMessage);
   const educationalMode = useSceneStore((state) => state.educationalMode);
@@ -58,11 +66,14 @@ export function App(): JSX.Element {
   const handleSelectBody = (bodyId: ReferenceBodyId): void => {
     selectObject(null);
     setFocusSelection({ id: bodyId, kind: "body" });
+    setFollowSelection(false);
     setZoomedIn(false);
   };
 
   const handleSelectObject = (objectId: string): void => {
+    selectObject(objectId);
     setFocusSelection({ id: objectId, kind: "object" });
+    setFollowSelection(false);
     setZoomedIn(false);
   };
 
@@ -125,13 +136,22 @@ export function App(): JSX.Element {
           selectedObjectId={sceneState.selectedObjectId}
           showOrbits={sceneState.showOrbits}
           simulationTime={sceneState.simulationTime}
+          scaleMode={scaleMode}
+          followSelection={followSelection}
+          labelDensity={labelDensity}
           zoomedIn={zoomedIn}
         />
         {focusTarget === null ? null : (
           <FocusCard
+            following={followSelection}
             onClose={() => {
               setFocusSelection(null);
+              selectObject(null);
+              setFollowSelection(false);
               setZoomedIn(false);
+            }}
+            onFollow={() => {
+              setFollowSelection((value) => !value);
             }}
             onZoom={() => {
               setZoomedIn((value) => !value);
@@ -157,12 +177,20 @@ export function App(): JSX.Element {
         />
       </section>
       <SidePanel
+        bodies={REFERENCE_BODIES}
         errorMessage={errorMessage}
         educationalMode={educationalMode}
         isLoading={isLoading}
+        onSelectBody={handleSelectBody}
+        onSelectObject={handleSelectObject}
         objects={visibleObjects}
+        labelDensity={labelDensity}
         sceneState={sceneState}
+        scaleMode={scaleMode}
         scientificMode={scientificMode}
+        setLabelDensity={setLabelDensity}
+        setScaleMode={setScaleMode}
+        selectedBody={selectedBody}
         selectedObject={selectedObject}
       />
     </main>

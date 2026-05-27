@@ -135,6 +135,23 @@ h2 {
   background: rgba(9, 14, 24, 0.72);
 }
 
+.catalog-block {
+  display: grid;
+  gap: 10px;
+}
+
+.catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catalog-list {
+  max-height: 42vh;
+  overflow: auto;
+  padding-right: 2px;
+}
+
 .filter-block label {
   display: grid;
   gap: 6px;
@@ -162,6 +179,34 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.scale-control {
+  display: grid;
+  gap: 6px;
+}
+
+.scale-control > span {
+  color: #9fb0c5;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.segmented-control {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.segmented-control.two-up {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.segmented-control .filter-chip {
+  min-width: 0;
+  padding: 7px 6px;
+  font-size: 0.72rem;
 }
 
 .risk-legend {
@@ -223,6 +268,9 @@ h2 {
 .filter-chip {
   padding: 7px 10px;
   font-size: 0.78rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: center;
   text-transform: capitalize;
 }
 
@@ -302,6 +350,18 @@ dd {
 
 .object-row strong {
   justify-self: end;
+}
+
+.object-kind {
+  min-height: 22px;
+  padding: 3px 7px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 6px;
+  color: #cbd5e1;
+  background: rgba(51, 65, 85, 0.24);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .swatch {
@@ -397,6 +457,14 @@ dd {
   gap: 7px;
 }
 
+.focus-breadcrumb {
+  overflow: hidden;
+  color: #9fb0c5;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .focus-more {
   color: #cbd5e1;
   font-size: 0.82rem;
@@ -448,6 +516,7 @@ dd {
 .speed-button {
   padding: 7px 12px;
   font-size: 0.82rem;
+  line-height: 1.15;
 }
 
 .toggle-control {
@@ -532,8 +601,25 @@ dd {
   .side-panel {
     height: auto;
     max-height: none;
+    padding: 18px;
     border-top: 1px solid rgba(148, 163, 184, 0.24);
     border-left: 0;
+  }
+
+  .status-bar {
+    right: 12px;
+    bottom: 158px;
+    left: 12px;
+    gap: 6px;
+  }
+
+  .status-bar span,
+  .status-bar time {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 5px 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .timeline-panel {
@@ -570,10 +656,134 @@ dd {
     gap: 6px;
   }
 
+  .mode-row .control-button,
+  .speed-row .speed-button {
+    flex: 1 1 88px;
+  }
+
   .control-button,
   .speed-button {
     min-height: 30px;
     padding: 5px 9px;
     font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    grid-template-rows: minmax(500px, 62vh) auto;
+  }
+
+  .scene-stage {
+    min-height: 500px;
+  }
+
+  .side-panel {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  .filter-block,
+  .selection-block {
+    padding: 12px;
+  }
+
+  .risk-filter,
+  .risk-legend,
+  .catalog-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .risk-legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .risk-badge {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 0.66rem;
+  }
+
+  .segmented-control,
+  .segmented-control.two-up {
+    grid-template-columns: 1fr;
+  }
+
+  .object-row {
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .object-row strong {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  dl div {
+    display: grid;
+    gap: 4px;
+  }
+
+  dd {
+    text-align: left;
+  }
+
+  .focus-card {
+    grid-template-columns: 1fr;
+    max-height: calc(100% - 196px);
+    overflow: auto;
+  }
+
+  .focus-preview {
+    min-height: 72px;
+  }
+
+  .focus-content {
+    padding-right: 0;
+  }
+
+  .focus-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-panel {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .timeline-readout {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status-bar {
+    bottom: 224px;
+  }
+}
+
+@media (max-width: 380px) {
+  .risk-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-row .control-button,
+  .speed-row .speed-button {
+    flex-basis: 100%;
+  }
+
+  .status-bar {
+    bottom: 276px;
   }
 }

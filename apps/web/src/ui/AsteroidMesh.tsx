@@ -6,9 +6,11 @@ import { IcosahedronGeometry } from "three";
 
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import { useSceneStore } from "../store/scene-store.js";
+import type { LabelDensity } from "./SolarSystemReference.js";
 
 interface AsteroidMeshProps {
   readonly isSelected: boolean;
+  readonly labelDensity: LabelDensity;
   readonly onSelect: (objectId: string) => void;
   readonly sceneObject: SceneObject;
 }
@@ -53,7 +55,12 @@ const createAsteroidGeometry = (id: string): IcosahedronGeometry => {
   return geometry;
 };
 
-export function AsteroidMesh({ isSelected, onSelect, sceneObject }: AsteroidMeshProps): JSX.Element {
+export function AsteroidMesh({
+  isSelected,
+  labelDensity,
+  onSelect,
+  sceneObject
+}: AsteroidMeshProps): JSX.Element {
   const selectObject = useSceneStore((state) => state.selectObject);
   const geometry = useMemo(() => createAsteroidGeometry(sceneObject.id), [sceneObject.id]);
   const baseRadius = clamp(sceneObject.visual.radiusKm * 0.055, 0.045, 0.16);
@@ -86,13 +93,15 @@ export function AsteroidMesh({ isSelected, onSelect, sceneObject }: AsteroidMesh
           <meshBasicMaterial color="#e0f2fe" opacity={0.86} transparent />
         </mesh>
       ) : null}
-      <OrbitalLabel
-        color={isSelected ? "#f8fafc" : "#cbd5e1"}
-        maxVisibleDistance={isSelected ? 28 : 15}
-        position={labelPosition}
-        size={isSelected ? 0.115 : 0.085}
-        text={sceneObject.label}
-      />
+      {labelDensity === "all" || isSelected ? (
+        <OrbitalLabel
+          color={isSelected ? "#f8fafc" : "#cbd5e1"}
+          maxVisibleDistance={isSelected ? 28 : 15}
+          position={labelPosition}
+          size={isSelected ? 0.115 : 0.085}
+          text={sceneObject.label}
+        />
+      ) : null}
     </group>
   );
 }

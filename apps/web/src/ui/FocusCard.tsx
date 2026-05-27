@@ -3,7 +3,10 @@ import type { CSSProperties } from "react";
 import type { JSX } from "react";
 import { useState } from "react";
 
-import type { ReferenceBodySummary } from "./SolarSystemReference.js";
+import {
+  getReferenceBodyBreadcrumb,
+  type ReferenceBodySummary
+} from "./SolarSystemReference.js";
 
 type FocusTarget =
   | {
@@ -16,7 +19,9 @@ type FocusTarget =
     };
 
 interface FocusCardProps {
+  readonly following: boolean;
   readonly onClose: () => void;
+  readonly onFollow: () => void;
   readonly onZoom: () => void;
   readonly target: FocusTarget;
   readonly zoomedIn: boolean;
@@ -25,17 +30,23 @@ interface FocusCardProps {
 const formatNumber = (value: number | null, digits = 3): string =>
   value === null ? "n/a" : value.toLocaleString("en-US", { maximumFractionDigits: digits });
 
-export function FocusCard({ onClose, onZoom, target, zoomedIn }: FocusCardProps): JSX.Element {
+export function FocusCard({
+  following,
+  onClose,
+  onFollow,
+  onZoom,
+  target,
+  zoomedIn
+}: FocusCardProps): JSX.Element {
   const [expanded, setExpanded] = useState(false);
   const isObject = target.kind === "object";
   const title = isObject ? target.object.label : target.body.name;
   const subtitle = isObject ? "Near-Earth object" : target.body.type;
   const riskLevel = isObject ? target.object.riskLevel : null;
-  const color = isObject
-    ? target.object.visual.color
-    : target.body.id === "earth"
-      ? "#38bdf8"
-      : "#facc15";
+  const color = isObject ? target.object.visual.color : target.body.displayColor;
+  const breadcrumb = isObject
+    ? ["Solar System", "Near-Earth Objects", title]
+    : getReferenceBodyBreadcrumb(target.body.id);
 
   return (
     <article className="focus-card" aria-label={`${title} details`}>
@@ -47,6 +58,7 @@ export function FocusCard({ onClose, onZoom, target, zoomedIn }: FocusCardProps)
       </div>
       <div className="focus-content">
         <p className="eyebrow">{subtitle}</p>
+        <p className="focus-breadcrumb">{breadcrumb.join(" > ")}</p>
         <h2>{title}</h2>
         <dl>
           {isObject ? (
@@ -68,10 +80,12 @@ export function FocusCard({ onClose, onZoom, target, zoomedIn }: FocusCardProps)
             </>
           ) : (
             <>
-              <div>
-                <dt>Radius</dt>
-                <dd>{target.body.radiusKm.toLocaleString("en-US")} km</dd>
-              </div>
+              {target.body.type === "Region" ? null : (
+                <div>
+                  <dt>Radius</dt>
+                  <dd>{target.body.radiusKm.toLocaleString("en-US")} km</dd>
+                </div>
+              )}
               <div>
                 <dt>Role</dt>
                 <dd>{target.body.shortInfo}</dd>
@@ -87,6 +101,13 @@ export function FocusCard({ onClose, onZoom, target, zoomedIn }: FocusCardProps)
           </p>
         ) : null}
         <div className="focus-actions">
+          <button
+            className={following ? "control-button active" : "control-button"}
+            onClick={onFollow}
+            type="button"
+          >
+            {following ? "Stop follow" : "Follow"}
+          </button>
           <button className="control-button active" onClick={onZoom} type="button">
             {zoomedIn ? "Reset zoom" : "Zoom"}
           </button>

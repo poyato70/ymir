@@ -129,11 +129,7 @@ export const useSceneStore = create<SceneStore>((set) => {
         timelineCenterTime: store.scene === null ? scene.generatedAt : store.timelineCenterTime,
         state: {
           ...store.state,
-          selectedObjectId:
-            store.state.selectedObjectId ??
-            scene.state.selectedObjectId ??
-            scene.objects[0]?.id ??
-            null
+          selectedObjectId: store.state.selectedObjectId ?? scene.state.selectedObjectId ?? null
         }
       }));
     },

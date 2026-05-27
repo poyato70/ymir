@@ -1,45 +1,148 @@
 import type { RiskLevel, SceneObject, SceneState } from "@ymir/domain";
 import type { JSX } from "react";
+import { useMemo, useState } from "react";
 
 import { useSceneStore } from "../store/scene-store.js";
+import type {
+  LabelDensity,
+  ReferenceBodyId,
+  ReferenceBodySummary,
+  SolarScaleMode
+} from "./SolarSystemReference.js";
 
 interface SidePanelProps {
-  readonly errorMessage: string | null;
+  readonly bodies: readonly ReferenceBodySummary[];
   readonly educationalMode: boolean;
+  readonly errorMessage: string | null;
   readonly isLoading: boolean;
+  readonly labelDensity: LabelDensity;
   readonly objects: readonly SceneObject[];
+  readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
+  readonly onSelectObject: (objectId: string) => void;
+  readonly scaleMode: SolarScaleMode;
   readonly sceneState: SceneState;
   readonly scientificMode: boolean;
+  readonly selectedBody: ReferenceBodySummary | null;
   readonly selectedObject: SceneObject | null;
+  readonly setLabelDensity: (labelDensity: LabelDensity) => void;
+  readonly setScaleMode: (scaleMode: SolarScaleMode) => void;
 }
+
+type CatalogFilter =
+  | "all"
+  | "star"
+  | "planet"
+  | "moon"
+  | "dwarf-planet"
+  | "comet"
+  | "region"
+  | "asteroid";
 
 const formatNumber = (value: number | null, digits = 3): string =>
   value === null ? "n/a" : value.toLocaleString("en-US", { maximumFractionDigits: digits });
 
 const riskOptions: readonly RiskLevel[] = ["low", "medium", "high", "unknown"];
 
+const catalogFilters: readonly {
+  readonly label: string;
+  readonly value: CatalogFilter;
+}[] = [
+  { label: "All", value: "all" },
+  { label: "Star", value: "star" },
+  { label: "Planets", value: "planet" },
+  { label: "Moons", value: "moon" },
+  { label: "Dwarf", value: "dwarf-planet" },
+  { label: "Comets", value: "comet" },
+  { label: "Regions", value: "region" },
+  { label: "NEOs", value: "asteroid" }
+];
+
+const scaleModes: readonly {
+  readonly description: string;
+  readonly label: string;
+  readonly value: SolarScaleMode;
+}[] = [
+  {
+    description: "Prioritizes quick recognition and compact navigation.",
+    label: "Readable",
+    value: "cognitive"
+  },
+  {
+    description: "Compresses real AU distances with a power curve.",
+    label: "Compressed AU",
+    value: "compressed"
+  },
+  {
+    description: "Uses a logarithmic distance curve for the full system.",
+    label: "Log AU",
+    value: "logarithmic"
+  }
+];
+
+const labelDensityModes: readonly {
+  readonly label: string;
+  readonly value: LabelDensity;
+}[] = [
+  { label: "Essential", value: "essential" },
+  { label: "All labels", value: "all" }
+];
+
+const bodyColor = (body: ReferenceBodySummary): string => body.displayColor;
+
+const bodyTypeFilterValue = (body: ReferenceBodySummary): CatalogFilter => {
+  if (body.type === "Dwarf Planet") {
+    return "dwarf-planet";
+  }
+
+  return body.type.toLowerCase() as CatalogFilter;
+};
+
 export function SidePanel({
-  errorMessage,
+  bodies,
   educationalMode,
+  errorMessage,
   isLoading,
+  labelDensity,
   objects,
+  onSelectBody,
+  onSelectObject,
+  scaleMode,
   sceneState,
   scientificMode,
-  selectedObject
+  selectedBody,
+  selectedObject,
+  setLabelDensity,
+  setScaleMode
 }: SidePanelProps): JSX.Element {
-  const selectObject = useSceneStore((state) => state.selectObject);
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
   const setEducationalMode = useSceneStore((state) => state.setEducationalMode);
   const setMaxDistanceAu = useSceneStore((state) => state.setMaxDistanceAu);
   const setRiskFilter = useSceneStore((state) => state.setRiskFilter);
   const setSearchQuery = useSceneStore((state) => state.setSearchQuery);
   const setScientificMode = useSceneStore((state) => state.setScientificMode);
   const setSortBy = useSceneStore((state) => state.setSortBy);
+  const normalizedQuery = sceneState.searchQuery.trim().toLowerCase();
+  const visibleBodies = useMemo(
+    () =>
+      bodies.filter((body) => {
+        const matchesType =
+          catalogFilter === "all" || bodyTypeFilterValue(body) === catalogFilter;
+        const matchesSearch =
+          normalizedQuery.length === 0 || body.name.toLowerCase().includes(normalizedQuery);
+
+        return matchesType && matchesSearch;
+      }),
+    [bodies, catalogFilter, normalizedQuery]
+  );
+  const showBodies = catalogFilter !== "asteroid";
+  const showAsteroids = catalogFilter === "all" || catalogFilter === "asteroid";
+  const selectedTitle = selectedBody?.name ?? selectedObject?.label ?? "No object selected";
 
   return (
     <aside className="side-panel" aria-label="Scene object details">
       <header className="panel-header">
         <p className="eyebrow">Ymir</p>
-        <h1>Near-Earth Objects</h1>
+        <h1>Solar System Explorer</h1>
       </header>
 
       {errorMessage === null ? null : <p className="error-text">{errorMessage}</p>}
@@ -148,49 +251,171 @@ export function SidePanel({
             </button>
           ))}
         </div>
+        <div className="scale-control" aria-label="Solar distance scale">
+          <span>Scale</span>
+          <div className="segmented-control">
+            {scaleModes.map((mode) => (
+              <button
+                className={scaleMode === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setScaleMode(mode.value);
+                }}
+                title={mode.description}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Label density">
+          <span>Labels</span>
+          <div className="segmented-control two-up">
+            {labelDensityModes.map((mode) => (
+              <button
+                className={labelDensity === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setLabelDensity(mode.value);
+                }}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <section className="selection-block">
-        <h2>{selectedObject?.label ?? "No object selected"}</h2>
-        <dl>
-          <div>
-            <dt>Risk</dt>
-            <dd>
-              {selectedObject === null ? (
-                "n/a"
-              ) : (
-                <span className={`risk-badge risk-${selectedObject.riskLevel}`}>
-                  {selectedObject.riskLevel}
-                </span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Distance</dt>
-            <dd>{formatNumber(selectedObject?.neo.distanceAu ?? null)} AU</dd>
-          </div>
-          <div>
-            <dt>Velocity</dt>
-            <dd>{formatNumber(selectedObject?.neo.velocityKmPerSecond ?? null, 2)} km/s</dd>
-          </div>
-          <div>
-            <dt>Diameter</dt>
-            <dd>
-              {selectedObject?.neo.diameter === null || selectedObject === null
-                ? "n/a"
-                : `${formatNumber(selectedObject.neo.diameter.minKm, 4)}-${formatNumber(
-                    selectedObject.neo.diameter.maxKm,
-                    4
-                  )} km`}
-            </dd>
-          </div>
-        </dl>
+      {selectedBody === null && selectedObject === null ? null : (
+        <section className="selection-block">
+          <h2>{selectedTitle}</h2>
+          <dl>
+            <div>
+              <dt>Type</dt>
+              <dd>
+                {selectedBody?.type ?? (selectedObject === null ? "n/a" : "Near-Earth object")}
+              </dd>
+            </div>
+            {selectedBody === null ? (
+              <>
+                <div>
+                  <dt>Risk</dt>
+                  <dd>
+                    {selectedObject === null ? (
+                      "n/a"
+                    ) : (
+                      <span className={`risk-badge risk-${selectedObject.riskLevel}`}>
+                        {selectedObject.riskLevel}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Distance</dt>
+                  <dd>{formatNumber(selectedObject?.neo.distanceAu ?? null)} AU</dd>
+                </div>
+                <div>
+                  <dt>Velocity</dt>
+                  <dd>{formatNumber(selectedObject?.neo.velocityKmPerSecond ?? null, 2)} km/s</dd>
+                </div>
+                <div>
+                  <dt>Diameter</dt>
+                  <dd>
+                    {selectedObject?.neo.diameter === null || selectedObject === null
+                      ? "n/a"
+                      : `${formatNumber(selectedObject.neo.diameter.minKm, 4)}-${formatNumber(
+                          selectedObject.neo.diameter.maxKm,
+                          4
+                        )} km`}
+                  </dd>
+                </div>
+              </>
+            ) : (
+              <>
+                {selectedBody.type === "Region" ? null : (
+                  <div>
+                    <dt>Radius</dt>
+                    <dd>{selectedBody.radiusKm.toLocaleString("en-US")} km</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Role</dt>
+                  <dd>{selectedBody.shortInfo}</dd>
+                </div>
+              </>
+            )}
+          </dl>
+        </section>
+      )}
+
+      <section className="catalog-block" aria-label="Object catalog">
+        <div className="catalog-tabs" role="tablist" aria-label="Catalog type">
+          {catalogFilters.map((filter) => (
+            <button
+              aria-selected={catalogFilter === filter.value}
+              className={catalogFilter === filter.value ? "filter-chip active" : "filter-chip"}
+              key={filter.value}
+              onClick={() => {
+                setCatalogFilter(filter.value);
+              }}
+              role="tab"
+              type="button"
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <nav className="object-list catalog-list" aria-label="Scene catalog">
+          {showBodies
+            ? visibleBodies.map((body) => (
+                <button
+                  className={body.id === selectedBody?.id ? "object-row selected" : "object-row"}
+                  key={body.id}
+                  onClick={() => {
+                    onSelectBody(body.id);
+                  }}
+                  type="button"
+                >
+                  <span className="swatch" style={{ backgroundColor: bodyColor(body) }} />
+                  <span>{body.name}</span>
+                  <strong className="object-kind">{body.type}</strong>
+                </button>
+              ))
+            : null}
+          {showAsteroids
+            ? objects.map((sceneObject) => (
+                <button
+                  className={
+                    sceneObject.id === selectedObject?.id ? "object-row selected" : "object-row"
+                  }
+                  key={sceneObject.id}
+                  onClick={() => {
+                    onSelectObject(sceneObject.id);
+                  }}
+                  type="button"
+                >
+                  <span className="swatch" style={{ backgroundColor: sceneObject.visual.color }} />
+                  <span>{sceneObject.label}</span>
+                  <strong className={`risk-badge risk-${sceneObject.riskLevel}`}>
+                    {sceneObject.riskLevel}
+                  </strong>
+                </button>
+              ))
+            : null}
+        </nav>
       </section>
 
       {scientificMode ? (
         <section className="selection-block scientific-block">
           <h2>Orbital parameters</h2>
-          {selectedObject?.neo.orbitalElements === null || selectedObject === null ? (
+          {selectedBody !== null ? (
+            <p className="muted-text">
+              Planetary distances are currently rendered in {scaleMode} scale. Physical values stay
+              available in object details while the view keeps a navigable false scale.
+            </p>
+          ) : selectedObject?.neo.orbitalElements === null || selectedObject === null ? (
             <p className="muted-text">Select an object again to request SBDB orbital elements.</p>
           ) : (
             <dl>
@@ -226,8 +451,12 @@ export function SidePanel({
       {educationalMode ? (
         <section className="selection-block educational-block">
           <h2>Guided exploration</h2>
-          {selectedObject?.neo.orbitalElements === undefined ||
-          selectedObject.neo.orbitalElements === null ? (
+          {selectedBody !== null ? (
+            <p className="muted-text">
+              Reference bodies anchor the scene so NEO trajectories have readable spatial context.
+            </p>
+          ) : selectedObject?.neo.orbitalElements === undefined ||
+            selectedObject.neo.orbitalElements === null ? (
             <p className="muted-text">Select an enriched object to see contextual guidance.</p>
           ) : (
             <ul className="education-list">
@@ -238,25 +467,6 @@ export function SidePanel({
           )}
         </section>
       ) : null}
-
-      <nav className="object-list" aria-label="Scene objects">
-        {objects.map((sceneObject) => (
-          <button
-            className={sceneObject.id === selectedObject?.id ? "object-row selected" : "object-row"}
-            key={sceneObject.id}
-            onClick={() => {
-              selectObject(sceneObject.id);
-            }}
-            type="button"
-          >
-            <span className="swatch" style={{ backgroundColor: sceneObject.visual.color }} />
-            <span>{sceneObject.label}</span>
-            <strong className={`risk-badge risk-${sceneObject.riskLevel}`}>
-              {sceneObject.riskLevel}
-            </strong>
-          </button>
-        ))}
-      </nav>
     </aside>
   );
 }
