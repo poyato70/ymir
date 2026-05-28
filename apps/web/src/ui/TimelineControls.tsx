@@ -8,6 +8,8 @@ import type { SimulationClockRef } from "./simulation-clock.js";
 
 interface TimelineControlsProps {
   readonly clockRef: MutableRefObject<SimulationClockRef>;
+  readonly className?: string;
+  readonly idPrefix?: string;
   readonly isPlaying: boolean;
   readonly state: SceneState;
   readonly timeOffsetHours: number;
@@ -25,6 +27,8 @@ const formatSimulationTime = (timeMs: number): string =>
 
 export function TimelineControls({
   clockRef,
+  className = "timeline-panel",
+  idPrefix = "simulation",
   isPlaying,
   state,
   timeOffsetHours
@@ -68,7 +72,7 @@ export function TimelineControls({
   }, [clockRef, timelineCenterTime]);
 
   return (
-    <section className="timeline-panel" aria-label="Temporal scene controls">
+    <section className={className} aria-label="Temporal scene controls">
       <div className="mode-row">
         <button
           className={state.mode === "realtime" ? "control-button active" : "control-button"}
@@ -101,8 +105,8 @@ export function TimelineControls({
         <label className="toggle-control">
           <input
             checked={state.showOrbits}
-            id="show-orbits"
-            name="show-orbits"
+            id={`${idPrefix}-show-orbits`}
+            name={`${idPrefix}-show-orbits`}
             onChange={(event) => {
               setShowOrbits(event.currentTarget.checked);
             }}
@@ -120,10 +124,10 @@ export function TimelineControls({
       <input
         aria-label="Simulation timeline"
         className="timeline-slider"
-        id="simulation-timeline"
+        id={`${idPrefix}-timeline`}
         max={72}
         min={-72}
-        name="simulation-timeline"
+        name={`${idPrefix}-timeline`}
         onChange={(event) => {
           setTimeOffsetHours(Number(event.currentTarget.value));
         }}

@@ -106,8 +106,10 @@ describe("GET /api/scene", () => {
     expect(payload.objects).toHaveLength(1);
     expect(payload.objects[0]?.neo.sourceIds.neows).toBe("3542519");
     expect(payload.objects[0]?.position.unit).toBe("au");
-    expect(payload.objects[0]?.trajectory?.points.length).toBeGreaterThan(2);
+    expect(payload.objects[0]?.trajectory).toBeNull();
     expect(response.headers["x-ymir-latency-ms"]).toBeDefined();
+    expect(response.headers["x-ymir-fetch-ms"]).toBeDefined();
+    expect(response.headers["x-ymir-scene-build-ms"]).toBeDefined();
   });
 
   it("supports simulation query params and enriches matching NEOs with CAD approaches", async () => {
@@ -192,7 +194,7 @@ describe("GET /api/scene", () => {
     expect(payload.objects[0]?.riskLevel).toBe("high");
   });
 
-  it("maps NASA HTTP failures to a 502 response", async () => {
+  it("returns an empty fallback scene for NASA HTTP failures", async () => {
     const server = createTestServer(
       createClient(() =>
         Promise.reject(
@@ -209,14 +211,14 @@ describe("GET /api/scene", () => {
       url: "/api/scene"
     });
 
-    expect(response.statusCode).toBe(502);
-    expect(response.json()).toEqual({
-      error: "SceneApiError",
-      message: "NASA request failed"
-    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects).toHaveLength(0);
+    expect(response.headers["x-ymir-cache"]).toBe("miss");
   });
 
-  it("maps NASA timeouts to a 504 response", async () => {
+  it("returns an empty fallback scene for NASA timeouts", async () => {
     const server = createTestServer(
       createClient(() => Promise.reject(new NasaTimeoutError(1_300)))
     );
@@ -225,10 +227,10 @@ describe("GET /api/scene", () => {
       url: "/api/scene"
     });
 
-    expect(response.statusCode).toBe(504);
-    expect(response.json()).toEqual({
-      error: "SceneApiError",
-      message: "NASA request timed out"
-    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects).toHaveLength(0);
+    expect(response.headers["x-ymir-cache"]).toBe("miss");
   });
 });

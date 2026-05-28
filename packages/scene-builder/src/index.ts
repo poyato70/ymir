@@ -14,9 +14,11 @@ import type { TimeScale } from "@ymir/shared";
 
 export interface SceneBuilderOptions {
   readonly generatedAt?: string;
+  readonly includeTrajectories?: boolean;
   readonly maxObjects?: number;
   readonly state?: SceneState;
   readonly timeScale?: number;
+  readonly trajectoryPoints?: number;
 }
 
 const DEFAULT_GENERATED_AT = "1970-01-01T00:00:00.000Z";
@@ -123,13 +125,20 @@ const createVisualConfig = (neo: NeoObject): VisualConfig => {
   };
 };
 
-const toSceneObject = (neo: NeoObject, state: SceneState): SceneObject => {
-  const trajectory = generateTrajectory(neo, {
-    simulationTime: state.simulationTime,
-    points: 48
-  });
+const toSceneObject = (
+  neo: NeoObject,
+  state: SceneState,
+  options: Pick<SceneBuilderOptions, "includeTrajectories" | "trajectoryPoints">
+): SceneObject => {
+  const includeTrajectories = options.includeTrajectories ?? true;
+  const trajectory = includeTrajectories
+    ? generateTrajectory(neo, {
+        simulationTime: state.simulationTime,
+        points: options.trajectoryPoints ?? 48
+      })
+    : null;
   const temporalPosition =
-    state.mode === "simulation"
+    state.mode === "simulation" && trajectory !== null
       ? interpolateTrajectory(trajectory, state.simulationTime).position
       : createSimplifiedPosition(neo);
 
@@ -156,7 +165,7 @@ export const buildSceneResponse = (
   const state = options.state ?? createSceneState({ speedMultiplier: timeScale }, generatedAt);
   const objects = sortByProximity(neos)
     .slice(0, maxObjects)
-    .map((neo) => toSceneObject(neo, state));
+    .map((neo) => toSceneObject(neo, state, options));
 
   return createSceneResponse({
     generatedAt,

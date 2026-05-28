@@ -142,7 +142,9 @@ export function AsteroidMesh({
       {labelDensity === "all" || isSelected ? (
         <OrbitalLabel
           color={isSelected ? "#f8fafc" : "#cbd5e1"}
+          fadeNearDistance={1.1}
           maxVisibleDistance={isSelected ? 28 : 15}
+          minVisibleDistance={radius * 2.8}
           position={labelPosition}
           size={isSelected ? 0.115 : 0.085}
           text={sceneObject.label}

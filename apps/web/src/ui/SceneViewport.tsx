@@ -194,9 +194,9 @@ export function SceneViewport({
     <Canvas camera={CAMERA_CONFIG} dpr={CANVAS_DPR} gl={GL_CONFIG}>
       <SimulationClock clockRef={clockRef} />
       <color attach="background" args={["#05070c"]} />
-      <ambientLight intensity={0.45} />
-      <pointLight color="#fff7ed" intensity={52} position={ORIGIN} />
-      <pointLight color="#67e8f9" intensity={5} position={COOL_LIGHT_POSITION} />
+      <ambientLight intensity={0.34} />
+      <pointLight color="#fff7d6" decay={1.15} distance={58} intensity={86} position={ORIGIN} />
+      <pointLight color="#67e8f9" intensity={3.2} position={COOL_LIGHT_POSITION} />
       <Stars count={1200} depth={48} factor={2.6} fade radius={40} speed={0.08} />
       <SolarSystemReference
         clockRef={clockRef}

@@ -1,5 +1,7 @@
 import type { SceneObject, Vector3 as DomainVector3 } from "@ymir/domain";
 
+import type { OrbitPoint } from "./OrbitPathLine.js";
+
 export interface AsteroidOrbitalElements {
   readonly semiMajorAxis: number;
   readonly eccentricity: number;
@@ -143,4 +145,20 @@ export const getAsteroidPositionAtElapsedDays = (
   const meanAnomaly = elements.meanAnomaly + getOrbitalSpeed(elements) * elapsedDays;
 
   return propagateAsteroidOrbit(elements, meanAnomaly);
+};
+
+export const createAsteroidOrbitPoints = (
+  sceneObject: SceneObject,
+  sampleCount: number
+): readonly OrbitPoint[] => {
+  const elements = createAsteroidOrbitalElements(sceneObject);
+  const orbitalSpeed = getOrbitalSpeed(elements);
+  const stepDays = elements.orbitalPeriod / sampleCount;
+
+  return Array.from({ length: sampleCount }, (_value, index) => {
+    const meanAnomaly = elements.meanAnomaly + orbitalSpeed * stepDays * index;
+    const position = propagateAsteroidOrbit(elements, meanAnomaly);
+
+    return [position.x, position.y, position.z] as const;
+  });
 };
