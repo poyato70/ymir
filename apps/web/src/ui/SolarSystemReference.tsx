@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import type { JSX, MutableRefObject } from "react";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -8,6 +8,7 @@ import {
   Color,
   DoubleSide,
   Float32BufferAttribute,
+  RepeatWrapping,
   SRGBColorSpace,
   Vector2,
   Vector3
@@ -17,6 +18,11 @@ import type { Group, Mesh } from "three";
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import { createEllipsePoints, OrbitPathLine } from "./OrbitPathLine.js";
 import { PlanetOrbitLine } from "./PlanetOrbitLine.js";
+import {
+  applyOrbitOpacity,
+  getOrbitRenderStyle,
+  type OrbitVisibility
+} from "./orbit-visibility.js";
 import type { SimulationClockRef } from "./simulation-clock.js";
 
 export type ReferenceBodyId =
@@ -91,10 +97,10 @@ interface MinorBodyDefinition extends ReferenceBodySummary {
 }
 
 interface OrbitalRuntime {
-  readonly orbitAngle: number;
-  readonly orbitInclination: number;
-  readonly orbitRadius: number;
-  readonly orbitSpeed: number;
+  orbitAngle: number;
+  orbitInclination: number;
+  orbitRadius: number;
+  orbitSpeed: number;
 }
 
 interface RegionDefinition extends ReferenceBodySummary {
@@ -124,6 +130,8 @@ const getPlanetOrbitEccentricity = (planet: PlanetDefinition): number =>
 
 const SUN_RADIUS = 0.68;
 const SUN_GLOW_RADIUS = 1.22;
+const ASTEROID_BELT_PARTICLE_COUNT = 1400;
+const ASTEROID_BELT_ROCK_COUNT = 260;
 const OORT_PARTICLE_COUNT = 2200;
 
 const INNER_PLANET_IDS = new Set<ReferenceBodyId>(["mercury", "venus", "earth", "mars"]);
@@ -138,10 +146,10 @@ const getPlanetOrbitColor = (planet: PlanetDefinition): string => {
 
 const getPlanetOrbitOpacity = (planet: PlanetDefinition): number => {
   if (planet.id === "earth") {
-    return 0.58;
+    return 0.68;
   }
 
-  return INNER_PLANET_IDS.has(planet.id) ? 0.34 : 0.16;
+  return INNER_PLANET_IDS.has(planet.id) ? 0.42 : 0.22;
 };
 
 const PLANETS: readonly PlanetDefinition[] = [
@@ -798,6 +806,63 @@ const createOortCloudGeometry = (
   return geometry;
 };
 
+const createAsteroidBeltGeometry = (
+  innerRadius: number,
+  outerRadius: number,
+  particleCount: number
+): BufferGeometry => {
+  const vertices = new Float32Array(particleCount * 3);
+  const radiusRange = Math.max(0.1, outerRadius - innerRadius);
+
+  for (let index = 0; index < particleCount; index += 1) {
+    const angle = Math.PI * 2 * seededNoise(index * 5 + 11);
+    const radialNoise = seededNoise(index * 5 + 12);
+    const clumpNoise = seededNoise(index * 5 + 13);
+    const radius = innerRadius + radiusRange * (0.08 + radialNoise * 0.92);
+    const verticalNoise = seededNoise(index * 5 + 14) - 0.5;
+    const spiralOffset = Math.sin(angle * 7 + clumpNoise * 3.4) * 0.045;
+    const vertexIndex = index * 3;
+
+    vertices[vertexIndex] = Math.cos(angle + spiralOffset) * radius;
+    vertices[vertexIndex + 1] = verticalNoise * 0.08;
+    vertices[vertexIndex + 2] = Math.sin(angle + spiralOffset) * radius;
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geometry.computeBoundingSphere();
+
+  return geometry;
+};
+
+const createAsteroidBeltRockGeometry = (
+  innerRadius: number,
+  outerRadius: number,
+  particleCount: number
+): BufferGeometry => {
+  const vertices = new Float32Array(particleCount * 3);
+  const radiusRange = Math.max(0.1, outerRadius - innerRadius);
+
+  for (let index = 0; index < particleCount; index += 1) {
+    const angle = Math.PI * 2 * seededNoise(index * 7 + 51);
+    const radialNoise = seededNoise(index * 7 + 52);
+    const familyNoise = seededNoise(index * 7 + 53);
+    const radius = innerRadius + radiusRange * (0.14 + radialNoise * 0.78);
+    const clump = Math.sin(angle * 11 + familyNoise * 6.2) * 0.08;
+    const vertexIndex = index * 3;
+
+    vertices[vertexIndex] = Math.cos(angle + clump) * radius;
+    vertices[vertexIndex + 1] = (seededNoise(index * 7 + 54) - 0.5) * 0.16;
+    vertices[vertexIndex + 2] = Math.sin(angle + clump) * radius;
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geometry.computeBoundingSphere();
+
+  return geometry;
+};
+
 interface EarthTextures {
   readonly cloudMap: CanvasTexture;
   readonly diffuseMap: CanvasTexture;
@@ -806,10 +871,15 @@ interface EarthTextures {
 }
 
 interface SaturnTextures {
+  readonly diffuseMap: CanvasTexture;
+  readonly ringColorMap: CanvasTexture;
   readonly ringAlphaMap: CanvasTexture;
 }
 
-const createTexture = (canvas: HTMLCanvasElement, colorSpace?: typeof SRGBColorSpace): CanvasTexture => {
+const createTexture = (
+  canvas: HTMLCanvasElement,
+  colorSpace?: typeof SRGBColorSpace
+): CanvasTexture => {
   const texture = new CanvasTexture(canvas);
 
   if (colorSpace !== undefined) {
@@ -863,6 +933,11 @@ const createEarthDiffuseMap = (): CanvasTexture => {
   context.fillStyle = ocean;
   context.fillRect(0, 0, canvas.width, canvas.height);
 
+  context.fillStyle = "rgba(8, 47, 73, 0.34)";
+  for (let y = 22; y < canvas.height; y += 38) {
+    context.fillRect(0, y, canvas.width, 4);
+  }
+
   context.fillStyle = "#166534";
   const continents = [
     [92, 90, 34, 52, -0.45],
@@ -888,6 +963,14 @@ const createEarthDiffuseMap = (): CanvasTexture => {
   context.fillStyle = "rgba(255, 255, 255, 0.8)";
   context.fillRect(0, 0, canvas.width, 16);
   context.fillRect(0, canvas.height - 18, canvas.width, 18);
+
+  const terminator = context.createLinearGradient(0, 0, canvas.width, 0);
+  terminator.addColorStop(0, "rgba(0, 0, 0, 0.24)");
+  terminator.addColorStop(0.42, "rgba(0, 0, 0, 0)");
+  terminator.addColorStop(0.82, "rgba(0, 0, 0, 0.18)");
+  terminator.addColorStop(1, "rgba(0, 0, 0, 0.36)");
+  context.fillStyle = terminator;
+  context.fillRect(0, 0, canvas.width, canvas.height);
 
   return createTexture(canvas, SRGBColorSpace);
 };
@@ -950,6 +1033,17 @@ const createEarthEmissiveMap = (): CanvasTexture => {
     context.fill();
   }
 
+  context.fillStyle = "rgba(255, 236, 175, 0.42)";
+  for (let index = 0; index < 36; index += 1) {
+    const x = seededNoise(index * 3 + 41) * canvas.width;
+    const y = seededNoise(index * 3 + 42) * canvas.height;
+    const radius = 0.55 + seededNoise(index * 3 + 43) * 0.9;
+
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+
   return createTexture(canvas, SRGBColorSpace);
 };
 
@@ -969,6 +1063,9 @@ const createEarthCloudMap = (): CanvasTexture => {
   drawCloudBand(context, 58, 0.42, 4);
   drawCloudBand(context, 120, 0.34, -6);
   drawCloudBand(context, 184, 0.38, 8);
+  context.lineWidth = 2;
+  drawCloudBand(context, 84, 0.24, -10);
+  drawCloudBand(context, 154, 0.26, 11);
 
   context.fillStyle = "rgba(255, 255, 255, 0.44)";
   for (const [x, y, width, height, rotation] of [
@@ -990,6 +1087,79 @@ const createEarthTextures = (): EarthTextures => ({
   normalMap: createEarthNormalMap()
 });
 
+const createSaturnDiffuseMap = (): CanvasTexture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const context = canvas.getContext("2d");
+
+  if (context === null) {
+    return createTexture(canvas, SRGBColorSpace);
+  }
+
+  const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, "#f3d69b");
+  gradient.addColorStop(0.22, "#b8874d");
+  gradient.addColorStop(0.34, "#e8c982");
+  gradient.addColorStop(0.48, "#a36d38");
+  gradient.addColorStop(0.58, "#f2d59a");
+  gradient.addColorStop(0.76, "#c6965a");
+  gradient.addColorStop(1, "#8f6237");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 18; y < canvas.height; y += 18) {
+    const alpha = 0.12 + seededNoise(y) * 0.16;
+    context.fillStyle = `rgba(255, 244, 214, ${alpha.toFixed(3)})`;
+    context.fillRect(0, y, canvas.width, 4 + seededNoise(y + 4) * 5);
+  }
+
+  for (let y = 10; y < canvas.height; y += 9) {
+    const alpha = 0.06 + seededNoise(y + 81) * 0.09;
+    context.fillStyle = `rgba(90, 54, 24, ${alpha.toFixed(3)})`;
+    context.fillRect(0, y, canvas.width, 1 + seededNoise(y + 82) * 2);
+  }
+
+  context.fillStyle = "rgba(116, 72, 32, 0.18)";
+  drawLandMass(context, 372, 112, 62, 18, -0.08);
+  drawLandMass(context, 406, 130, 34, 8, 0.12);
+
+  const texture = createTexture(canvas, SRGBColorSpace);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+
+  return texture;
+};
+
+const createSaturnRingColorMap = (): CanvasTexture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 16;
+  const context = canvas.getContext("2d");
+
+  if (context === null) {
+    return createTexture(canvas, SRGBColorSpace);
+  }
+
+  const gradient = context.createLinearGradient(0, 0, canvas.width, 0);
+  gradient.addColorStop(0, "#4b3828");
+  gradient.addColorStop(0.16, "#d7bd86");
+  gradient.addColorStop(0.28, "#f2dfb1");
+  gradient.addColorStop(0.42, "#8f6d43");
+  gradient.addColorStop(0.49, "#2c2118");
+  gradient.addColorStop(0.58, "#c6a36f");
+  gradient.addColorStop(0.76, "#f5dfac");
+  gradient.addColorStop(0.92, "#9a774d");
+  gradient.addColorStop(1, "#3b2b1f");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  const texture = createTexture(canvas, SRGBColorSpace);
+  texture.anisotropy = 4;
+
+  return texture;
+};
+
 const createSaturnRingAlphaMap = (): CanvasTexture => {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
@@ -1004,10 +1174,12 @@ const createSaturnRingAlphaMap = (): CanvasTexture => {
   gradient.addColorStop(0, "rgba(255, 255, 255, 0)");
   gradient.addColorStop(0.14, "rgba(255, 255, 255, 0.38)");
   gradient.addColorStop(0.24, "rgba(255, 255, 255, 0.72)");
-  gradient.addColorStop(0.42, "rgba(255, 255, 255, 0.46)");
-  gradient.addColorStop(0.48, "rgba(255, 255, 255, 0.08)");
-  gradient.addColorStop(0.56, "rgba(255, 255, 255, 0.5)");
-  gradient.addColorStop(0.76, "rgba(255, 255, 255, 0.68)");
+  gradient.addColorStop(0.34, "rgba(255, 255, 255, 0.26)");
+  gradient.addColorStop(0.42, "rgba(255, 255, 255, 0.58)");
+  gradient.addColorStop(0.48, "rgba(255, 255, 255, 0.06)");
+  gradient.addColorStop(0.54, "rgba(255, 255, 255, 0.36)");
+  gradient.addColorStop(0.62, "rgba(255, 255, 255, 0.74)");
+  gradient.addColorStop(0.76, "rgba(255, 255, 255, 0.52)");
   gradient.addColorStop(0.92, "rgba(255, 255, 255, 0.24)");
   gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
 
@@ -1021,6 +1193,8 @@ const createSaturnRingAlphaMap = (): CanvasTexture => {
 };
 
 const createSaturnTextures = (): SaturnTextures => ({
+  diffuseMap: createSaturnDiffuseMap(),
+  ringColorMap: createSaturnRingColorMap(),
   ringAlphaMap: createSaturnRingAlphaMap()
 });
 
@@ -1030,10 +1204,10 @@ interface PlanetMeshProps {
   readonly labelDensity: LabelDensity;
   readonly moons: readonly MoonDefinition[];
   readonly onSelect: (bodyId: ReferenceBodyId) => void;
+  readonly orbitVisibility: OrbitVisibility;
   readonly planet: PlanetDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
-  readonly simulationTime: string;
 }
 
 function PlanetMesh({
@@ -1042,10 +1216,10 @@ function PlanetMesh({
   labelDensity,
   moons,
   onSelect,
+  orbitVisibility,
   planet,
   scaleMode,
-  selectedBodyId,
-  simulationTime
+  selectedBodyId
 }: PlanetMeshProps): JSX.Element {
   const earthTextures = useMemo(
     () => (planet.texture === "earth" ? createEarthTextures() : null),
@@ -1056,11 +1230,14 @@ function PlanetMesh({
     [planet.id]
   );
   const earthNormalScale = useMemo(() => new Vector2(0.26, 0.26), []);
-  const position = getReferenceBodyPosition(planet.id, simulationTime, scaleMode);
+  const initialRuntime = useMemo(() => getPlanetRuntime(planet, 0, scaleMode), [planet, scaleMode]);
+  const initialPositionRef = useRef<Vector3>(getOrbitalPosition(initialRuntime));
   const bodyRef = useRef<Mesh | null>(null);
   const cloudRef = useRef<Mesh | null>(null);
   const groupRef = useRef<Group | null>(null);
   const ringRef = useRef<Mesh | null>(null);
+  const runtimeRef = useRef<OrbitalRuntime>(initialRuntime);
+  const [isHovered, setIsHovered] = useState(false);
   const labelPosition = [0, planet.radius + 0.18, 0] as const;
 
   useFrame(() => {
@@ -1071,14 +1248,15 @@ function PlanetMesh({
     }
 
     const clock = clockRef.current;
+    const runtime = runtimeRef.current;
+    const orbitDelta =
+      clock.mode === "realtime" ? clock.smoothedDeltaSeconds : clock.scaledDeltaSeconds;
+    runtime.orbitAngle += runtime.orbitSpeed * orbitDelta;
+    runtime.orbitInclination = planet.orbitInclination;
+    runtime.orbitRadius = getVisualOrbitRadius(planet, scaleMode);
+    runtime.orbitSpeed = planet.orbitSpeed;
 
-    const runtime = getPlanetRuntime(planet, clock.orbitalElapsedSeconds, scaleMode);
-    const nextPosition = getOrbitalPosition({
-      orbitAngle: runtime.orbitAngle,
-      orbitInclination: runtime.orbitInclination,
-      orbitRadius: runtime.orbitRadius,
-      orbitSpeed: runtime.orbitSpeed
-    });
+    const nextPosition = getOrbitalPosition(runtime);
     group.position.set(nextPosition.x, nextPosition.y, nextPosition.z);
 
     if (bodyRef.current !== null) {
@@ -1095,24 +1273,33 @@ function PlanetMesh({
   });
 
   return (
-    <group ref={groupRef} position={position}>
+    <group ref={groupRef} position={initialPositionRef.current}>
       <mesh
         ref={bodyRef}
         onClick={(event) => {
           event.stopPropagation();
           onSelect(planet.id);
         }}
+        onPointerOut={() => {
+          setIsHovered(false);
+        }}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          setIsHovered(true);
+        }}
       >
         <sphereGeometry args={[planet.radius, 48, 48]} />
         <meshStandardMaterial
-          color={planet.texture === "earth" ? "#ffffff" : planet.displayColor}
+          color={
+            planet.texture === "earth" || planet.id === "saturn" ? "#ffffff" : planet.displayColor
+          }
           emissive={planet.texture === "earth" ? "#fbbf24" : "#000000"}
           emissiveIntensity={planet.texture === "earth" ? 0.16 : 0}
           emissiveMap={earthTextures?.emissiveMap ?? null}
-          map={earthTextures?.diffuseMap ?? null}
+          map={earthTextures?.diffuseMap ?? saturnTextures?.diffuseMap ?? null}
           metalness={planet.texture === "earth" ? 0.12 : 0.04}
           normalMap={earthTextures?.normalMap ?? null}
-          roughness={planet.texture === "earth" ? 0.42 : 0.66}
+          roughness={planet.texture === "earth" ? 0.42 : planet.id === "saturn" ? 0.72 : 0.66}
           {...(earthTextures === null ? {} : { normalScale: earthNormalScale })}
         />
       </mesh>
@@ -1135,31 +1322,55 @@ function PlanetMesh({
         </>
       ) : null}
       {planet.id === "saturn" && saturnTextures !== null ? (
-        <mesh ref={ringRef} rotation={[Math.PI / 2.55, 0.12, 0.24]}>
-          <ringGeometry args={[planet.radius * 1.38, planet.radius * 2.42, 128]} />
-          <meshStandardMaterial
-            alphaMap={saturnTextures.ringAlphaMap}
-            color="#e8d09a"
-            opacity={0.72}
-            roughness={0.78}
-            side={DoubleSide}
-            transparent
-          />
-        </mesh>
+        <>
+          <mesh ref={ringRef} rotation={[Math.PI / 2.55, 0.12, 0.24]}>
+            <ringGeometry args={[planet.radius * 1.36, planet.radius * 2.56, 160]} />
+            <meshStandardMaterial
+              alphaMap={saturnTextures.ringAlphaMap}
+              depthWrite={false}
+              map={saturnTextures.ringColorMap}
+              opacity={0.78}
+              roughness={0.82}
+              side={DoubleSide}
+              transparent
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2.55, 0.12, 0.24]}>
+            <ringGeometry args={[planet.radius * 1.05, planet.radius * 1.22, 96]} />
+            <meshBasicMaterial color="#7c4a1f" opacity={0.18} side={DoubleSide} transparent />
+          </mesh>
+        </>
       ) : null}
       {isSelected ? (
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[planet.radius * 1.55, planet.radius * 1.75, 64]} />
-          <meshBasicMaterial color="#e0f2fe" opacity={0.72} transparent />
-        </mesh>
+        <>
+          <mesh>
+            <sphereGeometry args={[planet.radius * 1.92, 36, 36]} />
+            <meshBasicMaterial
+              blending={AdditiveBlending}
+              color="#7dd3fc"
+              depthWrite={false}
+              opacity={0.22}
+              transparent
+            />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[planet.radius * 1.82, planet.radius * 2.12, 96]} />
+            <meshBasicMaterial color="#e0f2fe" opacity={0.86} transparent />
+          </mesh>
+          <mesh rotation={[0, Math.PI / 2, 0]}>
+            <ringGeometry args={[planet.radius * 1.56, planet.radius * 1.68, 72]} />
+            <meshBasicMaterial color={planet.displayColor} opacity={0.62} transparent />
+          </mesh>
+        </>
       ) : null}
-      {labelDensity === "all" || isSelected || planet.id !== "mercury" ? (
+      {labelDensity === "all" || isSelected || isHovered ? (
         <OrbitalLabel
           color={planet.displayColor}
           fadeNearDistance={planet.id === "earth" ? 1.2 : 1.6}
           maxVisibleDistance={planet.id === "earth" ? 32 : 26}
           minVisibleDistance={planet.radius * 2.2}
           position={labelPosition}
+          priority={planet.id === "earth" || planet.id === "saturn" ? 8 : 6}
           size={planet.id === "earth" ? 0.12 : 0.095}
           text={planet.name}
         />
@@ -1172,6 +1383,7 @@ function PlanetMesh({
           labelDensity={labelDensity}
           moon={moon}
           onSelect={onSelect}
+          orbitVisibility={orbitVisibility}
         />
       ))}
     </group>
@@ -1184,6 +1396,7 @@ interface MoonMeshProps {
   readonly labelDensity: LabelDensity;
   readonly moon: MoonDefinition;
   readonly onSelect: (bodyId: ReferenceBodyId) => void;
+  readonly orbitVisibility: OrbitVisibility;
 }
 
 function MoonMesh({
@@ -1191,7 +1404,8 @@ function MoonMesh({
   isSelected,
   labelDensity,
   moon,
-  onSelect
+  onSelect,
+  orbitVisibility
 }: MoonMeshProps): JSX.Element {
   const bodyRef = useRef<Mesh | null>(null);
   const groupRef = useRef<Group | null>(null);
@@ -1200,6 +1414,7 @@ function MoonMesh({
     [moon.orbitRadius]
   );
   const moonOrbitSpeed = orbitSpeedFromPeriod(moon.orbitalPeriodDays);
+  const orbitStyle = getOrbitRenderStyle(orbitVisibility, isSelected);
 
   useFrame(() => {
     const group = groupRef.current;
@@ -1229,8 +1444,12 @@ function MoonMesh({
       <OrbitPathLine
         cacheKey={`moon:${moon.id}:${moon.orbitRadius}`}
         color={moon.displayColor}
-        opacity={isSelected ? 0.36 : 0.18}
+        glowOpacity={orbitStyle.glowOpacity}
+        glowWidth={orbitStyle.glowWidth}
+        lineWidth={orbitStyle.lineWidth}
+        opacity={applyOrbitOpacity(isSelected ? 0.36 : 0.18, orbitStyle)}
         points={orbitPoints}
+        showGlow={orbitStyle.showGlow}
       />
       <group
         ref={groupRef}
@@ -1254,13 +1473,14 @@ function MoonMesh({
         ) : null}
         {labelDensity === "all" || isSelected ? (
           <OrbitalLabel
-          color={moon.displayColor}
-          fadeNearDistance={0.8}
-          maxVisibleDistance={isSelected ? 18 : 10}
-          minVisibleDistance={moon.radius * 2.4}
-          position={[0, moon.radius + 0.075, 0]}
-          size={0.07}
-          text={moon.name}
+            color={moon.displayColor}
+            fadeNearDistance={0.8}
+            maxVisibleDistance={isSelected ? 18 : 10}
+            minVisibleDistance={moon.radius * 2.4}
+            position={[0, moon.radius + 0.075, 0]}
+            priority={isSelected ? 7 : 3}
+            size={0.07}
+            text={moon.name}
           />
         ) : null}
       </group>
@@ -1346,6 +1566,7 @@ function MinorBodyMesh({
           maxVisibleDistance={isSelected ? 24 : 16}
           minVisibleDistance={body.radius * 2.2}
           position={[0, body.radius + 0.08, 0]}
+          priority={isSelected ? 7 : body.type === "Comet" ? 4 : 2}
           size={0.07}
           text={body.name}
         />
@@ -1372,6 +1593,20 @@ function RegionBand({
   const innerRadius = getRegionRadius(region, "inner", scaleMode);
   const outerRadius = getRegionRadius(region, "outer", scaleMode);
   const isSelected = selectedBodyId === region.id;
+  const asteroidBeltGeometry = useMemo(
+    () =>
+      region.id === "asteroid-belt"
+        ? createAsteroidBeltGeometry(innerRadius, outerRadius, ASTEROID_BELT_PARTICLE_COUNT)
+        : null,
+    [innerRadius, outerRadius, region.id]
+  );
+  const asteroidBeltRockGeometry = useMemo(
+    () =>
+      region.id === "asteroid-belt"
+        ? createAsteroidBeltRockGeometry(innerRadius, outerRadius, ASTEROID_BELT_ROCK_COUNT)
+        : null,
+    [innerRadius, outerRadius, region.id]
+  );
 
   return (
     <group>
@@ -1391,6 +1626,30 @@ function RegionBand({
           transparent
         />
       </mesh>
+      {asteroidBeltGeometry === null ? null : (
+        <points geometry={asteroidBeltGeometry}>
+          <pointsMaterial
+            color="#c7b198"
+            depthWrite={false}
+            opacity={isSelected ? 0.72 : 0.42}
+            size={isSelected ? 0.028 : 0.018}
+            sizeAttenuation
+            transparent
+          />
+        </points>
+      )}
+      {asteroidBeltRockGeometry === null ? null : (
+        <points geometry={asteroidBeltRockGeometry}>
+          <pointsMaterial
+            color="#f1d6ad"
+            depthWrite={false}
+            opacity={isSelected ? 0.9 : 0.58}
+            size={isSelected ? 0.052 : 0.034}
+            sizeAttenuation
+            transparent
+          />
+        </points>
+      )}
       {labelDensity === "all" || isSelected || region.id === "asteroid-belt" ? (
         <OrbitalLabel
           color={region.displayColor}
@@ -1398,6 +1657,7 @@ function RegionBand({
           maxVisibleDistance={48}
           minVisibleDistance={2}
           position={[outerRadius * 0.68, 0.04, outerRadius * 0.39]}
+          priority={region.id === "asteroid-belt" ? 5 : 2}
           size={0.08}
           text={region.name}
         />
@@ -1448,6 +1708,36 @@ function OortCloudShell({
           transparent
         />
       </points>
+      <mesh>
+        <sphereGeometry args={[outerRadius, 48, 24]} />
+        <meshBasicMaterial
+          color="#8b5cf6"
+          depthWrite={false}
+          opacity={isSelected ? 0.044 : 0.014}
+          transparent
+          wireframe
+        />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[innerRadius, 40, 20]} />
+        <meshBasicMaterial
+          color="#67e8f9"
+          depthWrite={false}
+          opacity={isSelected ? 0.018 : 0.004}
+          transparent
+          wireframe
+        />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[innerRadius, outerRadius, 192]} />
+        <meshBasicMaterial
+          color="#c084fc"
+          depthWrite={false}
+          opacity={isSelected ? 0.045 : 0.016}
+          side={DoubleSide}
+          transparent
+        />
+      </mesh>
       {labelDensity === "all" || isSelected ? (
         <OrbitalLabel
           color={region.displayColor}
@@ -1455,6 +1745,7 @@ function OortCloudShell({
           maxVisibleDistance={80}
           minVisibleDistance={4}
           position={[outerRadius * 0.58, outerRadius * 0.13, outerRadius * 0.33]}
+          priority={isSelected ? 7 : 2}
           size={0.095}
           text={region.name}
         />
@@ -1467,6 +1758,7 @@ interface SolarSystemReferenceProps {
   readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly labelDensity: LabelDensity;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
+  readonly orbitVisibility: OrbitVisibility;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
   readonly simulationTime: string;
@@ -1476,10 +1768,13 @@ export function SolarSystemReference({
   clockRef,
   labelDensity,
   onSelectBody,
+  orbitVisibility,
   scaleMode,
   selectedBodyId,
   simulationTime
 }: SolarSystemReferenceProps): JSX.Element {
+  const isSunSelected = selectedBodyId === "sun";
+
   return (
     <group>
       <mesh
@@ -1516,16 +1811,29 @@ export function SolarSystemReference({
           transparent
         />
       </mesh>
+      {isSunSelected ? (
+        <mesh>
+          <sphereGeometry args={[SUN_GLOW_RADIUS * 1.7, 72, 72]} />
+          <meshBasicMaterial
+            blending={AdditiveBlending}
+            color={new Color("#fff7ad")}
+            depthWrite={false}
+            opacity={0.11}
+            transparent
+          />
+        </mesh>
+      ) : null}
       <OrbitalLabel
         color="#fef3c7"
         fadeNearDistance={2.2}
         maxVisibleDistance={36}
         minVisibleDistance={0.95}
         position={[0, 1.08, 0]}
+        priority={10}
         size={0.15}
         text="Sun"
       />
-      {REGIONS.map((region) => (
+      {REGIONS.map((region) =>
         region.id === "oort-cloud" ? (
           <OortCloudShell
             key={region.id}
@@ -1545,7 +1853,7 @@ export function SolarSystemReference({
             selectedBodyId={selectedBodyId}
           />
         )
-      ))}
+      )}
       {PLANETS.map((planet) => (
         <PlanetOrbitLine
           cacheKey={`planet:${planet.id}:${scaleMode}`}
@@ -1555,6 +1863,7 @@ export function SolarSystemReference({
           key={`planet-orbit-${planet.name}`}
           opacity={getPlanetOrbitOpacity(planet)}
           radius={getVisualOrbitRadius(planet, scaleMode)}
+          visibility={orbitVisibility}
         />
       ))}
       {PLANETS.map((planet) => (
@@ -1565,10 +1874,10 @@ export function SolarSystemReference({
           labelDensity={labelDensity}
           moons={MOONS.filter((moon) => moon.parentPlanet === planet.id)}
           onSelect={onSelectBody}
+          orbitVisibility={orbitVisibility}
           planet={planet}
           scaleMode={scaleMode}
           selectedBodyId={selectedBodyId}
-          simulationTime={simulationTime}
         />
       ))}
       {MINOR_BODIES.map((body) => (

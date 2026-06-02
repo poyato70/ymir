@@ -1,53 +1,19 @@
+import { Line } from "@react-three/drei";
 import type { JSX } from "react";
 import { useMemo } from "react";
-import {
-  BufferGeometry,
-  Color,
-  Float32BufferAttribute,
-  LineBasicMaterial,
-  LineLoop
-} from "three";
 
 export type OrbitPoint = readonly [number, number, number];
 
 interface OrbitPathLineProps {
   readonly cacheKey: string;
   readonly color: string;
+  readonly glowOpacity?: number;
+  readonly glowWidth?: number;
+  readonly lineWidth?: number;
   readonly opacity: number;
   readonly points: readonly OrbitPoint[];
+  readonly showGlow?: boolean;
 }
-
-const geometryCache = new Map<string, BufferGeometry>();
-
-const createGeometry = (points: readonly OrbitPoint[]): BufferGeometry => {
-  const geometry = new BufferGeometry();
-  const vertices = new Float32Array(points.length * 3);
-
-  points.forEach(([x, y, z], index) => {
-    const offset = index * 3;
-    vertices[offset] = x;
-    vertices[offset + 1] = y;
-    vertices[offset + 2] = z;
-  });
-
-  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-  geometry.computeBoundingSphere();
-
-  return geometry;
-};
-
-const getCachedGeometry = (cacheKey: string, points: readonly OrbitPoint[]): BufferGeometry => {
-  const cachedGeometry = geometryCache.get(cacheKey);
-
-  if (cachedGeometry !== undefined) {
-    return cachedGeometry;
-  }
-
-  const geometry = createGeometry(points);
-  geometryCache.set(cacheKey, geometry);
-
-  return geometry;
-};
 
 export const createEllipsePoints = (
   semiMajorAxis: number,
@@ -73,30 +39,53 @@ export const createEllipsePoints = (
 export function OrbitPathLine({
   cacheKey,
   color,
+  glowOpacity = 0.1,
+  glowWidth = 2.8,
+  lineWidth = 1.25,
   opacity,
-  points
+  points,
+  showGlow = true
 }: OrbitPathLineProps): JSX.Element | null {
-  const geometry = useMemo(() => getCachedGeometry(cacheKey, points), [cacheKey, points]);
-  const material = useMemo(
-    () =>
-      new LineBasicMaterial({
-        color: new Color(color),
-        depthWrite: false,
-        opacity,
-        transparent: true
-      }),
-    [color, opacity]
-  );
-  const line = useMemo(() => {
-    const orbitLine = new LineLoop(geometry, material);
-    orbitLine.frustumCulled = false;
+  const renderPoints = useMemo<readonly OrbitPoint[]>(() => {
+    if (points.length < 3) {
+      return points;
+    }
 
-    return orbitLine;
-  }, [geometry, material]);
+    const firstPoint = points[0];
+
+    if (firstPoint === undefined) {
+      return points;
+    }
+
+    return [...points, firstPoint];
+  }, [points]);
 
   if (points.length < 3) {
     return null;
   }
 
-  return <primitive object={line} />;
+  return (
+    <group frustumCulled={false} name={cacheKey}>
+      {showGlow ? (
+        <Line
+          color={color}
+          depthWrite={false}
+          lineWidth={glowWidth}
+          opacity={glowOpacity}
+          points={renderPoints}
+          toneMapped={false}
+          transparent
+        />
+      ) : null}
+      <Line
+        color={color}
+        depthWrite={false}
+        lineWidth={lineWidth}
+        opacity={opacity}
+        points={renderPoints}
+        toneMapped={false}
+        transparent
+      />
+    </group>
+  );
 }

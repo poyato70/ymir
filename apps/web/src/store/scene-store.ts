@@ -55,16 +55,23 @@ const riskOrder: Record<RiskLevel, number> = {
 
 export const useSceneStore = create<SceneStore>((set) => {
   const initialTime = new Date().toISOString();
+  const initialState = createSceneState(
+    {
+      mode: "simulation",
+      speedMultiplier: 100
+    },
+    initialTime
+  );
 
   return {
     errorMessage: null,
     educationalMode: false,
-    isPlaying: false,
+    isPlaying: true,
     isLoading: true,
     scene: null,
     scientificMode: false,
     selection: null,
-    state: createSceneState({}, initialTime),
+    state: initialState,
     timeDirection: 1,
     timeOffsetHours: 0,
     timelineCenterTime: initialTime,
