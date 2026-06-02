@@ -29,7 +29,9 @@ type FocusTarget =
     };
 
 interface FocusCardProps {
+  readonly expandRequestId?: number;
   readonly following: boolean;
+  readonly mobile?: boolean;
   readonly onClose: () => void;
   readonly onFollow: () => void;
   readonly onZoom: () => void;
@@ -118,8 +120,48 @@ const renderFacts = (facts: readonly MetadataFact[]): JSX.Element => (
   </dl>
 );
 
+const filterFactsByLabel = (
+  facts: readonly MetadataFact[],
+  labels: readonly string[]
+): readonly MetadataFact[] => facts.filter((fact) => labels.includes(fact.label));
+
+interface MobileInfoSection {
+  readonly content?: string;
+  readonly facts?: readonly MetadataFact[];
+  readonly list?: readonly string[];
+  readonly open?: boolean;
+  readonly title: string;
+}
+
+const renderMobileSection = (section: MobileInfoSection): JSX.Element | null => {
+  const hasContent = section.content !== undefined && section.content.trim().length > 0;
+  const hasFacts = section.facts !== undefined && section.facts.length > 0;
+  const hasList = section.list !== undefined && section.list.length > 0;
+
+  if (!hasContent && !hasFacts && !hasList) {
+    return null;
+  }
+
+  return (
+    <details className="mobile-info-section" key={section.title} open={section.open}>
+      <summary>{section.title}</summary>
+      {hasContent ? <p>{section.content}</p> : null}
+      {hasFacts ? renderFacts(section.facts ?? []) : null}
+      {hasList ? (
+        <ul>
+          {(section.list ?? []).map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      ) : null}
+    </details>
+  );
+};
+
 export function FocusCard({
+  expandRequestId,
   following,
+  mobile = false,
   onClose,
   onFollow,
   onZoom,
@@ -182,6 +224,88 @@ export function FocusCard({
   const curiosity = isObject
     ? "This NEO is rendered from live or cached backend scene data and positioned by Ymir's simplified orbital runtime."
     : (bodyMetadata?.curiosity ?? target.body.shortInfo);
+  const physicalFacts = isObject
+    ? filterFactsByLabel(expandedFacts, ["Diameter", "Risk"])
+    : filterFactsByLabel(encyclopediaFacts, [
+        "Radius",
+        "Mass",
+        "Mean temperature",
+        "Temperature",
+        "Gravity",
+        "Density"
+      ]);
+  const orbitFacts = isObject
+    ? filterFactsByLabel(expandedFacts, ["Distance", "Velocity", "Close approach"])
+    : filterFactsByLabel(encyclopediaFacts, [
+        "Mean distance",
+        "Orbital period",
+        "Rotation period",
+        "Orbital velocity",
+        "Axial tilt",
+        "Distance",
+        "Orbit"
+      ]);
+  const atmosphereFacts = isObject
+    ? [{ label: "Composition", value: "n/a for current NEO dataset" }]
+    : filterFactsByLabel(encyclopediaFacts, ["Atmosphere", "Composition"]);
+  const moonsAndRingsFacts = isObject
+    ? [{ label: "Moons / rings", value: "n/a" }]
+    : [
+        ...filterFactsByLabel(encyclopediaFacts, ["Known moons", "Moons"]),
+        ...(target.kind === "body" && target.body.id === "saturn"
+          ? [{ label: "Rings", value: "Prominent icy ring system" }]
+          : [])
+      ];
+  const sourceFacts: readonly MetadataFact[] = isObject
+    ? [
+        { label: "Dataset", value: "NASA NeoWs normalized scene payload" },
+        { label: "NASA NeoWs ID", value: target.object.neo.sourceIds.neows ?? target.object.id },
+        { label: "Image", value: referenceImage?.credit ?? "Ymir local fallback" }
+      ]
+    : [
+        { label: "Reference", value: "Ymir curated Solar System reference data" },
+        { label: "Image", value: referenceImage?.credit ?? "NASA Image Library or local fallback" },
+        { label: "NASA image ID", value: referenceImage?.nasaId ?? "n/a" }
+      ];
+  const sourceImageNote = referenceImage?.description
+    ? `Image note: ${truncateText(referenceImage.description, 240)}`
+    : null;
+  const mobileSections: readonly MobileInfoSection[] = [
+    {
+      content: encyclopediaDescription,
+      list: curiosities,
+      open: true,
+      title: "Overview"
+    },
+    {
+      facts: physicalFacts,
+      open: true,
+      title: "Physical Data"
+    },
+    {
+      facts: orbitFacts,
+      title: "Orbit & Rotation"
+    },
+    {
+      facts: atmosphereFacts,
+      title: "Atmosphere / Composition"
+    },
+    {
+      facts: moonsAndRingsFacts,
+      title: "Moons / Rings"
+    },
+    {
+      facts: sourceFacts,
+      ...(sourceImageNote === null ? {} : { content: sourceImageNote }),
+      title: "Sources"
+    }
+  ];
+
+  useEffect(() => {
+    if (expandRequestId !== undefined && expandRequestId > 0) {
+      setExpanded(true);
+    }
+  }, [expandRequestId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -215,6 +339,104 @@ export function FocusCard({
       cancelled = true;
     };
   }, [bodyId, color, expanded, title]);
+
+  if (mobile) {
+    if (expanded) {
+      return (
+        <article
+          aria-label={`${title} mobile more info`}
+          aria-modal="true"
+          className="mobile-more-info-sheet"
+          role="dialog"
+        >
+          <div className="mobile-more-info-header">
+            <span />
+            <button className="mobile-sheet-close" onClick={onClose} type="button">
+              Close
+            </button>
+          </div>
+          <div className="mobile-more-info-content">
+            <div className="mobile-more-info-hero" style={{ "--focus-color": color } as CSSProperties}>
+              {referenceImage !== null ? (
+                <img alt={referenceImage.alt} className="focus-image" src={referenceImage.url} />
+              ) : (
+                <span className={isObject ? "focus-rock" : "focus-world"} />
+              )}
+            </div>
+            <div className="mobile-more-info-title">
+              <p className="eyebrow">{subtitle}</p>
+              <h2>{title}</h2>
+              <span>{breadcrumb.join(" > ")}</span>
+            </div>
+            {mobileSections.map(renderMobileSection)}
+            <div className="mobile-more-info-actions">
+              <button
+                className={following ? "control-button active" : "control-button"}
+                onClick={onFollow}
+                type="button"
+              >
+                {following ? "Stop follow" : "Follow"}
+              </button>
+              <button
+                className="control-button"
+                onClick={() => {
+                  setExpanded(false);
+                }}
+                type="button"
+              >
+                Compact
+              </button>
+              <button className="control-button" onClick={onClose} type="button">
+                Close
+              </button>
+            </div>
+          </div>
+        </article>
+      );
+    }
+
+    return (
+      <article
+        className="mobile-object-card"
+        aria-label={`${title} compact object card`}
+        style={{ "--focus-color": color } as CSSProperties}
+      >
+        <div className="mobile-object-thumb">
+          {referenceImage !== null ? (
+            <img alt={referenceImage.alt} className="focus-image" src={referenceImage.url} />
+          ) : (
+            <span className={isObject ? "focus-rock" : "focus-world"} />
+          )}
+        </div>
+        <div className="mobile-object-content">
+          <p className="eyebrow">{subtitle}</p>
+          <h2>{title}</h2>
+          {renderFacts(compactFacts.slice(0, 3))}
+          <div className="mobile-object-actions">
+            <button
+              className="control-button active"
+              onClick={() => {
+                setExpanded(true);
+              }}
+              type="button"
+            >
+              More Info
+            </button>
+            <button
+              className={following ? "control-button active" : "control-button"}
+              onClick={onFollow}
+              type="button"
+            >
+              {following ? "Stop" : "Follow"}
+            </button>
+            <button className="control-button" onClick={onClose} type="button">
+              Close
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article

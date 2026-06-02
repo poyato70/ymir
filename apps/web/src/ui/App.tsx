@@ -1,5 +1,6 @@
+import type { RiskLevel } from "@ymir/domain";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { JSX, PointerEvent } from "react";
+import type { JSX } from "react";
 
 import { fetchScene } from "../api/scene.js";
 import { selectSelectedObject, selectVisibleObjects, useSceneStore } from "../store/scene-store.js";
@@ -24,18 +25,12 @@ import {
 
 type MobileSheetState = "hidden" | "compact" | "expanded";
 type MobileHudState = "visible" | "dimmed" | "minimized" | "hidden";
-
-interface MobileSheetDragState {
-  readonly startState: MobileSheetState;
-  active: boolean;
-  lastY: number;
-  startY: number;
-}
+type MobileCatalogFilter = "all" | "star" | "planet" | "moon" | "region" | "asteroid";
 
 const mobileSheetClassNames: Record<MobileSheetState, string> = {
-  compact: "side-panel-shell compact",
-  expanded: "side-panel-shell expanded",
-  hidden: "side-panel-shell hidden"
+  compact: "mobile-controls-sheet compact",
+  expanded: "mobile-controls-sheet expanded",
+  hidden: "mobile-controls-sheet hidden"
 };
 
 const mobileHudClassNames: Record<MobileHudState, string> = {
@@ -45,25 +40,59 @@ const mobileHudClassNames: Record<MobileHudState, string> = {
   visible: "mobile-hud"
 };
 
+const MOBILE_QUERY = "(max-width: 860px)";
+
+const getInitialMobileMatch = (): boolean =>
+  typeof window === "undefined" ? false : window.matchMedia(MOBILE_QUERY).matches;
+
+const nextSpeedMultiplier = (currentSpeed: number): number =>
+  currentSpeed === 1 ? 10 : currentSpeed === 10 ? 100 : currentSpeed === 100 ? 1000 : 1;
+
+const riskOptions: readonly RiskLevel[] = ["low", "medium", "high", "unknown"];
+
+const mobileCatalogFilters: readonly {
+  readonly label: string;
+  readonly value: MobileCatalogFilter;
+}[] = [
+  { label: "All", value: "all" },
+  { label: "Star", value: "star" },
+  { label: "Planets", value: "planet" },
+  { label: "Moons", value: "moon" },
+  { label: "Regions", value: "region" },
+  { label: "NEOs", value: "asteroid" }
+];
+
+const bodyMatchesMobileFilter = (
+  body: (typeof REFERENCE_BODIES)[number],
+  filter: MobileCatalogFilter
+): boolean => {
+  if (filter === "all") {
+    return true;
+  }
+
+  if (filter === "planet") {
+    return body.type === "Planet" || body.type === "Dwarf Planet" || body.type === "Comet";
+  }
+
+  return body.type.toLowerCase() === filter;
+};
+
 export function App(): JSX.Element {
   const [followSelection, setFollowSelection] = useState(false);
   const [mobileHudState, setMobileHudState] = useState<MobileHudState>("visible");
   const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("hidden");
+  const [mobileCatalogFilter, setMobileCatalogFilter] = useState<MobileCatalogFilter>("all");
+  const [isMobile, setIsMobile] = useState(getInitialMobileMatch);
   const [labelDensity, setLabelDensity] = useState<LabelDensity>("essential");
   const [orbitVisibility, setOrbitVisibility] = useState<OrbitVisibility>("medium");
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("galactic");
+  const [focusExpandRequestId, setFocusExpandRequestId] = useState(0);
   const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
   const [showSimulationNotice, setShowSimulationNotice] = useState(true);
   const [zoomedIn, setZoomedIn] = useState(false);
   const mobileHudDimTimerRef = useRef<number | null>(null);
   const mobileHudIdleTimerRef = useRef<number | null>(null);
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
-  const mobileSheetDragRef = useRef<MobileSheetDragState>({
-    active: false,
-    lastY: 0,
-    startState: "hidden",
-    startY: 0
-  });
   const simulationClockRef = useRef<SimulationClockRef>({
     currentTimeMs: toSimulationTimeMs(new Date().toISOString()),
     effectiveTimeScale: 100,
@@ -90,11 +119,18 @@ export function App(): JSX.Element {
   const setError = useSceneStore((state) => state.setError);
   const setLoading = useSceneStore((state) => state.setLoading);
   const setIsPlaying = useSceneStore((state) => state.setIsPlaying);
+  const setEducationalMode = useSceneStore((state) => state.setEducationalMode);
   const setMode = useSceneStore((state) => state.setMode);
+  const setMaxDistanceAu = useSceneStore((state) => state.setMaxDistanceAu);
+  const setRiskFilter = useSceneStore((state) => state.setRiskFilter);
   const setScene = useSceneStore((state) => state.setScene);
+  const setSearchQuery = useSceneStore((state) => state.setSearchQuery);
+  const setScientificMode = useSceneStore((state) => state.setScientificMode);
+  const setShowOrbits = useSceneStore((state) => state.setShowOrbits);
   const clearStoreSelection = useSceneStore((state) => state.clearSelection);
   const setSelection = useSceneStore((state) => state.setSelection);
   const setSpeedMultiplier = useSceneStore((state) => state.setSpeedMultiplier);
+  const setTimeDirection = useSceneStore((state) => state.setTimeDirection);
   const visibleObjects = useMemo(
     () => selectVisibleObjects(scene, sceneState),
     [scene, sceneState]
@@ -107,6 +143,12 @@ export function App(): JSX.Element {
     selection?.type === "body"
       ? (REFERENCE_BODIES.find((body) => body.id === selection.id) ?? null)
       : null;
+  const visibleMobileBodies = useMemo(
+    () => REFERENCE_BODIES.filter((body) => bodyMatchesMobileFilter(body, mobileCatalogFilter)),
+    [mobileCatalogFilter]
+  );
+  const showMobileBodies = mobileCatalogFilter !== "asteroid";
+  const showMobileObjects = mobileCatalogFilter === "all" || mobileCatalogFilter === "asteroid";
   const noNeoDataAvailable =
     scene !== null && scene.objects.length === 0 && scene.apiStatus.feedStatus === "empty";
   const selectedBodyId = selectedBody?.id ?? null;
@@ -148,6 +190,10 @@ export function App(): JSX.Element {
   };
 
   const scheduleMobileHudMinimize = (delayMs = 3600): void => {
+    if (isMobile) {
+      return;
+    }
+
     if (mobileHudIdleTimerRef.current !== null) {
       window.clearTimeout(mobileHudIdleTimerRef.current);
     }
@@ -165,6 +211,10 @@ export function App(): JSX.Element {
   };
 
   const handleSceneInteraction = (): void => {
+    if (isMobile) {
+      return;
+    }
+
     clearMobileHudTimers();
     setMobileHudState((currentState) =>
       currentState === "hidden" || currentState === "minimized" ? "visible" : "dimmed"
@@ -182,111 +232,6 @@ export function App(): JSX.Element {
     clearMobileHudTimers();
     setMobileSheetState("hidden");
     setMobileHudState("hidden");
-  };
-
-  const resetMobileSheetTransform = (): void => {
-    const sheet = mobileSheetRef.current;
-
-    if (sheet === null) {
-      return;
-    }
-
-    sheet.style.transform = "";
-    sheet.classList.remove("dragging");
-  };
-
-  const getMobileSheetTranslateY = (state: MobileSheetState): number => {
-    const sheet = mobileSheetRef.current;
-
-    if (sheet === null) {
-      return 0;
-    }
-
-    const sheetHeight = sheet.getBoundingClientRect().height;
-    const compactHeight = 176;
-
-    if (state === "expanded") {
-      return 0;
-    }
-
-    if (state === "compact") {
-      return Math.max(0, sheetHeight - compactHeight);
-    }
-
-    return sheetHeight + 24;
-  };
-
-  const handleMobileSheetPointerDown = (event: PointerEvent<HTMLButtonElement>): void => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
-      return;
-    }
-
-    const sheet = mobileSheetRef.current;
-
-    if (sheet === null) {
-      return;
-    }
-
-    mobileSheetDragRef.current = {
-      active: true,
-      lastY: event.clientY,
-      startState: mobileSheetState,
-      startY: event.clientY
-    };
-    sheet.classList.add("dragging");
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handleMobileSheetPointerMove = (event: PointerEvent<HTMLButtonElement>): void => {
-    const dragState = mobileSheetDragRef.current;
-    const sheet = mobileSheetRef.current;
-
-    if (!dragState.active || sheet === null) {
-      return;
-    }
-
-    const baseTranslateY = getMobileSheetTranslateY(dragState.startState);
-    const deltaY = event.clientY - dragState.startY;
-    const nextTranslateY = Math.max(0, baseTranslateY + deltaY);
-
-    dragState.lastY = event.clientY;
-    sheet.style.transform = `translateY(${nextTranslateY}px)`;
-  };
-
-  const handleMobileSheetPointerUp = (event: PointerEvent<HTMLButtonElement>): void => {
-    const dragState = mobileSheetDragRef.current;
-
-    if (!dragState.active) {
-      return;
-    }
-
-    const deltaY = dragState.lastY - dragState.startY;
-    const absoluteDeltaY = Math.abs(deltaY);
-
-    mobileSheetDragRef.current.active = false;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    resetMobileSheetTransform();
-
-    if (absoluteDeltaY < 18) {
-      setMobileSheetState((currentState) => (currentState === "expanded" ? "compact" : "expanded"));
-      return;
-    }
-
-    if (deltaY < -56) {
-      setMobileSheetState("expanded");
-      return;
-    }
-
-    if (deltaY > 190) {
-      setMobileSheetState("hidden");
-      return;
-    }
-
-    if (deltaY > 56) {
-      setMobileSheetState("compact");
-    }
   };
 
   useEffect(() => {
@@ -330,12 +275,28 @@ export function App(): JSX.Element {
   }, [setError, setLoading, setScene]);
 
   useEffect(() => {
+    const mediaQueryList = window.matchMedia(MOBILE_QUERY);
+    const handleChange = (event: MediaQueryListEvent): void => {
+      setIsMobile(event.matches);
+      setMobileSheetState("hidden");
+      setMobileHudState("visible");
+    };
+
+    setIsMobile(mediaQueryList.matches);
+    mediaQueryList.addEventListener("change", handleChange);
+
+    return () => {
+      mediaQueryList.removeEventListener("change", handleChange);
+    };
+  }, []);
+
+  useEffect(() => {
     scheduleMobileHudMinimize(4800);
 
     return () => {
       clearMobileHudTimers();
     };
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     const noticeTimerId = window.setTimeout(() => {
@@ -378,7 +339,9 @@ export function App(): JSX.Element {
         />
         {focusTarget === null ? null : (
           <FocusCard
+            expandRequestId={focusExpandRequestId}
             following={followSelection}
+            mobile={isMobile}
             onClose={clearSelection}
             onFollow={() => {
               setFollowSelection((value) => !value);
@@ -414,13 +377,15 @@ export function App(): JSX.Element {
             </button>
           </aside>
         ) : null}
-        <TimelineControls
-          clockRef={simulationClockRef}
-          isPlaying={isPlaying}
-          state={sceneState}
-          timeDirection={timeDirection}
-          timeOffsetHours={timeOffsetHours}
-        />
+        {!isMobile ? (
+          <TimelineControls
+            clockRef={simulationClockRef}
+            isPlaying={isPlaying}
+            state={sceneState}
+            timeDirection={timeDirection}
+            timeOffsetHours={timeOffsetHours}
+          />
+        ) : null}
         <div
           className={mobileHudClassNames[mobileHudState]}
           aria-label="Mobile scene controls"
@@ -446,15 +411,7 @@ export function App(): JSX.Element {
           <button
             className="mobile-hud-button"
             onClick={() => {
-              const nextSpeed =
-                sceneState.speedMultiplier === 1
-                  ? 10
-                  : sceneState.speedMultiplier === 10
-                    ? 100
-                    : sceneState.speedMultiplier === 100
-                      ? 1000
-                      : 1;
-              setSpeedMultiplier(nextSpeed);
+              setSpeedMultiplier(nextSpeedMultiplier(sceneState.speedMultiplier));
               setMode("simulation");
               revealMobileHud();
             }}
@@ -462,10 +419,10 @@ export function App(): JSX.Element {
           >
             {sceneState.speedMultiplier.toLocaleString("en-US")}x
           </button>
-          <button
-            className="mobile-hud-pill"
-            type="button"
-            onClick={() => {
+            <button
+              className="mobile-hud-pill"
+              type="button"
+              onClick={() => {
               setMobileSheetState("compact");
               revealMobileHud();
             }}
@@ -484,6 +441,9 @@ export function App(): JSX.Element {
           >
             Menu
           </button>
+          <button className="mobile-hud-button quiet" onClick={hideMobileUi} type="button">
+            Hide
+          </button>
         </div>
         <StatusBar
           clockRef={simulationClockRef}
@@ -497,95 +457,372 @@ export function App(): JSX.Element {
           timeScale={sceneState.speedMultiplier}
         />
       </section>
-      <div
-        className={
-          mobileSheetState === "expanded" ? "mobile-sheet-backdrop open" : "mobile-sheet-backdrop"
-        }
-        onClick={() => {
-          setMobileSheetState("compact");
-        }}
-      />
-      <div className={mobileSheetClassNames[mobileSheetState]} ref={mobileSheetRef}>
-        <button
-          aria-label="Drag simulator controls"
-          className="mobile-sheet-handle"
-          onPointerCancel={handleMobileSheetPointerUp}
-          onPointerDown={handleMobileSheetPointerDown}
-          onPointerMove={handleMobileSheetPointerMove}
-          onPointerUp={handleMobileSheetPointerUp}
-          type="button"
-        >
-          <span />
-          <strong>{mobileSheetState === "expanded" ? "Controls" : "Timeline"}</strong>
-        </button>
-        <button
-          className="mobile-sheet-close"
-          onClick={() => {
-            setMobileSheetState("hidden");
-          }}
-          type="button"
-        >
-          Hide
-        </button>
-        <button className="mobile-ui-hide" onClick={hideMobileUi} type="button">
-          Hide UI
-        </button>
-        <div className="mobile-advanced-controls">
-          <TimelineControls
-            className="timeline-panel mobile-timeline-panel"
-            clockRef={simulationClockRef}
-            idPrefix="mobile-simulation"
-            isPlaying={isPlaying}
-            state={sceneState}
-            timeDirection={timeDirection}
-            timeOffsetHours={timeOffsetHours}
+      {isMobile ? (
+        <>
+          <div
+            className={
+              mobileSheetState === "expanded" ? "mobile-sheet-backdrop open" : "mobile-sheet-backdrop"
+            }
+            onClick={() => {
+              setMobileSheetState("hidden");
+            }}
           />
-          <section className="mobile-debug-info" aria-label="Scene debug information">
-            <span>
-              {noNeoDataAvailable
-                ? "No NEO data available"
-                : (errorMessage ?? (isLoading ? "Loading" : "Live"))}
-            </span>
-            <span>
-              {visibleObjects.length}/{scene?.objects.length ?? 0} objects
-            </span>
-            <span>{sceneState.mode}</span>
-            <span>{sceneState.speedMultiplier.toLocaleString("en-US")}x</span>
-            <time dateTime={sceneState.simulationTime}>{sceneState.simulationTime}</time>
-            <time dateTime={scene?.generatedAt ?? undefined}>
-              {scene?.generatedAt ?? "pending"}
-            </time>
-          </section>
+          <div className={mobileSheetClassNames[mobileSheetState]} ref={mobileSheetRef}>
+            <button
+              aria-label="Toggle advanced controls"
+              className="mobile-sheet-handle"
+              onClick={() => {
+                setMobileSheetState((currentState) =>
+                  currentState === "expanded" ? "compact" : "expanded"
+                );
+              }}
+              type="button"
+            >
+              <span />
+              <strong>{mobileSheetState === "expanded" ? "Full controls" : "Quick controls"}</strong>
+            </button>
+            <button
+              className="mobile-sheet-close"
+              onClick={() => {
+                setMobileSheetState("hidden");
+              }}
+              type="button"
+            >
+              Close
+            </button>
+            <div className="mobile-advanced-controls">
+              {mobileSheetState === "compact" ? (
+                <section className="mobile-sheet-section mobile-sheet-summary">
+                  <div>
+                    <span>Time</span>
+                    <strong>
+                      {sceneState.mode} · {sceneState.speedMultiplier.toLocaleString("en-US")}x
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Objects</span>
+                    <strong>
+                      {visibleObjects.length}/{scene?.objects.length ?? 0}
+                    </strong>
+                  </div>
+                  <div className="mobile-compact-actions">
+                    <button
+                      className="control-button"
+                      onClick={() => {
+                        setIsPlaying(!isPlaying);
+                        setMode("simulation");
+                      }}
+                      type="button"
+                    >
+                      {isPlaying ? "Pause" : "Play"}
+                    </button>
+                    <button
+                      className={timeDirection < 0 && isPlaying ? "control-button active" : "control-button"}
+                      onClick={() => {
+                        setTimeDirection(timeDirection < 0 ? 1 : -1);
+                        setIsPlaying(true);
+                        setMode("simulation");
+                      }}
+                      type="button"
+                    >
+                      Reverse
+                    </button>
+                    <button
+                      className="control-button"
+                      onClick={() => {
+                        setMobileSheetState("expanded");
+                      }}
+                      type="button"
+                    >
+                      More
+                    </button>
+                  </div>
+                  {focusTarget === null ? (
+                    <p className="muted-text">Select an object or open the catalog for details.</p>
+                  ) : (
+                    <div className="mobile-selected-summary">
+                      <span>Selected</span>
+                      <strong>{selectedBody?.name ?? selectedObject?.label}</strong>
+                      <button
+                        className="control-button"
+                        onClick={() => {
+                          setFocusExpandRequestId((value) => value + 1);
+                          setMobileSheetState("hidden");
+                        }}
+                        type="button"
+                      >
+                        More Info
+                      </button>
+                    </div>
+                  )}
+                </section>
+              ) : (
+                <>
+                  <section className="mobile-sheet-section" aria-label="Mobile time controls">
+                    <h2>Time</h2>
+                    <TimelineControls
+                      className="timeline-panel mobile-timeline-panel"
+                      clockRef={simulationClockRef}
+                      idPrefix="mobile-simulation"
+                      isPlaying={isPlaying}
+                      state={sceneState}
+                      timeDirection={timeDirection}
+                      timeOffsetHours={timeOffsetHours}
+                    />
+                  </section>
+                  <section className="mobile-sheet-section" aria-label="Mobile scene controls">
+                    <h2>Scene</h2>
+                    <div className="mobile-control-group">
+                      <span>Background</span>
+                      <button
+                        className="filter-chip active"
+                        onClick={() => {
+                          setBackgroundMode((currentMode) =>
+                            currentMode === "galactic"
+                              ? "grid"
+                              : currentMode === "grid"
+                                ? "off"
+                                : "galactic"
+                          );
+                        }}
+                        type="button"
+                      >
+                        {backgroundMode}
+                      </button>
+                    </div>
+                    <div className="mobile-control-group">
+                      <span>Body Style</span>
+                      <span className="mobile-readonly-chip">Procedural</span>
+                    </div>
+                    <div className="mobile-control-group">
+                      <span>Scale Mode</span>
+                      <div className="mobile-chip-row">
+                        {(["cognitive", "compressed", "logarithmic"] as const).map((mode) => (
+                          <button
+                            className={scaleMode === mode ? "filter-chip active" : "filter-chip"}
+                            key={mode}
+                            onClick={() => {
+                              setScaleMode(mode);
+                            }}
+                            type="button"
+                          >
+                            {mode === "cognitive" ? "Readable" : mode === "compressed" ? "Compressed" : "Log"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="mobile-chip-row">
+                      <button
+                        className={labelDensity === "all" ? "filter-chip active" : "filter-chip"}
+                        onClick={() => {
+                          setLabelDensity(labelDensity === "essential" ? "all" : "essential");
+                        }}
+                        type="button"
+                      >
+                        Labels
+                      </button>
+                      <button
+                        className={sceneState.showOrbits ? "filter-chip active" : "filter-chip"}
+                        onClick={() => {
+                          setShowOrbits(!sceneState.showOrbits);
+                        }}
+                        type="button"
+                      >
+                        Orbits
+                      </button>
+                      <button
+                        className={scientificMode ? "filter-chip active" : "filter-chip"}
+                        onClick={() => {
+                          setScientificMode(!scientificMode);
+                        }}
+                        type="button"
+                      >
+                        Scientific
+                      </button>
+                      <button
+                        className={educationalMode ? "filter-chip active" : "filter-chip"}
+                        onClick={() => {
+                          setEducationalMode(!educationalMode);
+                        }}
+                        type="button"
+                      >
+                        Educational
+                      </button>
+                    </div>
+                  </section>
+                  <section className="mobile-sheet-section" aria-label="Mobile filters">
+                    <h2>Filters</h2>
+                    <div className="mobile-chip-row">
+                      {riskOptions.map((risk) => (
+                        <button
+                          className={sceneState.riskFilter.includes(risk) ? "filter-chip active" : "filter-chip"}
+                          key={risk}
+                          onClick={() => {
+                            setRiskFilter(sceneState.riskFilter.includes(risk) ? [] : [risk]);
+                          }}
+                          type="button"
+                        >
+                          {risk}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mobile-filter-grid">
+                      <label>
+                        <span>Distance</span>
+                        <select
+                          onChange={(event) => {
+                            const value = event.currentTarget.value;
+                            setMaxDistanceAu(value === "all" ? null : Number(value));
+                          }}
+                          value={sceneState.maxDistanceAu === null ? "all" : String(sceneState.maxDistanceAu)}
+                        >
+                          <option value="all">All</option>
+                          <option value="0.05">0.05 AU</option>
+                          <option value="0.1">0.10 AU</option>
+                          <option value="0.2">0.20 AU</option>
+                          <option value="0.5">0.50 AU</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Search</span>
+                        <input
+                          onChange={(event) => {
+                            setSearchQuery(event.currentTarget.value);
+                          }}
+                          type="search"
+                          value={sceneState.searchQuery}
+                        />
+                      </label>
+                    </div>
+                  </section>
+                  <section className="mobile-sheet-section" aria-label="Mobile catalog">
+                    <h2>Catalog</h2>
+                    <div className="mobile-chip-row">
+                      {mobileCatalogFilters.map((filter) => (
+                        <button
+                          className={mobileCatalogFilter === filter.value ? "filter-chip active" : "filter-chip"}
+                          key={filter.value}
+                          onClick={() => {
+                            setMobileCatalogFilter(filter.value);
+                          }}
+                          type="button"
+                        >
+                          {filter.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mobile-catalog-list">
+                      {showMobileBodies
+                        ? visibleMobileBodies.map((body) => (
+                            <button
+                              aria-label={`Select ${body.name}`}
+                              className={body.id === selectedBody?.id ? "object-row selected" : "object-row"}
+                              key={body.id}
+                              onClick={() => {
+                                handleSelectBody(body.id);
+                                setMobileSheetState("hidden");
+                              }}
+                              type="button"
+                            >
+                              <span className="swatch" style={{ backgroundColor: body.displayColor }} />
+                              <span>{body.name}</span>
+                              <strong className="object-kind">{body.type}</strong>
+                            </button>
+                          ))
+                        : null}
+                      {showMobileObjects
+                        ? visibleObjects.map((sceneObject) => (
+                            <button
+                              aria-label={`Select ${sceneObject.label}`}
+                              className={
+                                sceneObject.id === selectedObject?.id ? "object-row selected" : "object-row"
+                              }
+                              key={sceneObject.id}
+                              onClick={() => {
+                                handleSelectObject(sceneObject.id);
+                                setMobileSheetState("hidden");
+                              }}
+                              type="button"
+                            >
+                              <span className="swatch" style={{ backgroundColor: sceneObject.visual.color }} />
+                              <span>{sceneObject.label}</span>
+                              <strong className={`risk-badge risk-${sceneObject.riskLevel}`}>
+                                {sceneObject.riskLevel}
+                              </strong>
+                            </button>
+                          ))
+                        : null}
+                    </div>
+                  </section>
+                  <section className="mobile-sheet-section" aria-label="Mobile selected object">
+                    <h2>Selected Object</h2>
+                    {focusTarget === null ? (
+                      <p className="muted-text">No object selected.</p>
+                    ) : (
+                      <div className="mobile-selected-card">
+                        <strong>{selectedBody?.name ?? selectedObject?.label}</strong>
+                        <span>
+                          {selectedBody?.type ?? selectedObject?.riskLevel ?? "Near-Earth object"}
+                        </span>
+                        <div className="mobile-compact-actions">
+                          <button
+                            className="control-button"
+                            onClick={() => {
+                              setFocusExpandRequestId((value) => value + 1);
+                              setMobileSheetState("hidden");
+                            }}
+                            type="button"
+                          >
+                            More Info
+                          </button>
+                          <button
+                            className={followSelection ? "control-button active" : "control-button"}
+                            onClick={() => {
+                              setFollowSelection((value) => !value);
+                              setMobileSheetState("hidden");
+                            }}
+                            type="button"
+                          >
+                            Follow
+                          </button>
+                          <button className="control-button" onClick={clearSelection} type="button">
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="side-panel-shell">
+          <SidePanel
+            bodies={REFERENCE_BODIES}
+            errorMessage={errorMessage}
+            educationalMode={educationalMode}
+            isLoading={isLoading}
+            onClearSelection={clearSelection}
+            onSelectBody={handleSelectBody}
+            onSelectObject={handleSelectObject}
+            objects={visibleObjects}
+            labelDensity={labelDensity}
+            backgroundMode={backgroundMode}
+            orbitVisibility={orbitVisibility}
+            sceneState={sceneState}
+            scaleMode={scaleMode}
+            scientificMode={scientificMode}
+            setLabelDensity={setLabelDensity}
+            setBackgroundMode={setBackgroundMode}
+            setOrbitVisibility={setOrbitVisibility}
+            setScaleMode={setScaleMode}
+            selectedBody={selectedBody}
+            selectedObject={selectedObject}
+          />
         </div>
-        <SidePanel
-          bodies={REFERENCE_BODIES}
-          errorMessage={errorMessage}
-          educationalMode={educationalMode}
-          isLoading={isLoading}
-          onClearSelection={clearSelection}
-          onSelectBody={(bodyId) => {
-            handleSelectBody(bodyId);
-            setMobileSheetState("compact");
-          }}
-          onSelectObject={(objectId) => {
-            handleSelectObject(objectId);
-            setMobileSheetState("compact");
-          }}
-          objects={visibleObjects}
-          labelDensity={labelDensity}
-          backgroundMode={backgroundMode}
-          orbitVisibility={orbitVisibility}
-          sceneState={sceneState}
-          scaleMode={scaleMode}
-          scientificMode={scientificMode}
-          setLabelDensity={setLabelDensity}
-          setBackgroundMode={setBackgroundMode}
-          setOrbitVisibility={setOrbitVisibility}
-          setScaleMode={setScaleMode}
-          selectedBody={selectedBody}
-          selectedObject={selectedObject}
-        />
-      </div>
+      )}
     </main>
   );
 }
