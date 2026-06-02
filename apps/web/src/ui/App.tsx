@@ -41,6 +41,7 @@ const mobileHudClassNames: Record<MobileHudState, string> = {
 };
 
 const MOBILE_QUERY = "(max-width: 860px)";
+const MOBILE_BUILD_STAMP = "Ymir v0.2 · 2026-06-02";
 
 const getInitialMobileMatch = (): boolean =>
   typeof window === "undefined" ? false : window.matchMedia(MOBILE_QUERY).matches;
@@ -419,13 +420,13 @@ export function App(): JSX.Element {
           >
             {sceneState.speedMultiplier.toLocaleString("en-US")}x
           </button>
-            <button
-              className="mobile-hud-pill"
-              type="button"
-              onClick={() => {
+          <button
+            className="mobile-hud-pill"
+            onClick={() => {
               setMobileSheetState("compact");
               revealMobileHud();
             }}
+            type="button"
           >
             {visibleObjects.length}/{scene?.objects.length ?? 0}
           </button>
@@ -445,6 +446,9 @@ export function App(): JSX.Element {
             Hide
           </button>
         </div>
+        <span className="mobile-build-stamp" aria-label={MOBILE_BUILD_STAMP}>
+          {MOBILE_BUILD_STAMP}
+        </span>
         <StatusBar
           clockRef={simulationClockRef}
           errorMessage={errorMessage}

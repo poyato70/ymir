@@ -57,6 +57,7 @@ select {
 }
 
 .mobile-hud,
+.mobile-build-stamp,
 .mobile-controls-sheet,
 .mobile-sheet-backdrop,
 .mobile-sheet-close,
@@ -1461,6 +1462,21 @@ dd {
     backdrop-filter: blur(14px);
     transition: opacity 160ms ease;
     will-change: opacity;
+  }
+
+  .mobile-build-stamp {
+    position: absolute;
+    right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 19;
+    display: block;
+    pointer-events: none;
+    color: rgba(203, 213, 225, 0.48);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
   }
 
   .mobile-hud.dimmed {
