@@ -42,8 +42,8 @@ export function OrbitLine({ isSelected, sceneObject }: OrbitLineProps): JSX.Elem
   return (
     <OrbitPathLine
       cacheKey={`asteroid:${sceneObject.id}:${sceneObject.neo.orbitalElements?.epoch ?? "derived"}`}
-      color={isSelected ? "#e0f2fe" : sceneObject.visual.color}
-      opacity={isSelected ? 0.64 : 0.18}
+      color={isSelected ? "#e0f2fe" : "#94a3b8"}
+      opacity={isSelected ? 0.7 : 0.11}
       points={renderPoints}
     />
   );

@@ -50,6 +50,8 @@ const ORIGIN = [0, 0, 0] as const;
 const COOL_LIGHT_POSITION = [8, 6, 10] as const;
 const CAMERA_FOLLOW_OFFSET = new Vector3(1.4, 1.1, 2.1);
 const CAMERA_HOME = new Vector3(...CAMERA_CONFIG.position);
+const lerpFactorFromDelta = (deltaSeconds: number, stiffness: number): number =>
+  1 - Math.exp(-stiffness * deltaSeconds);
 
 interface CameraRigProps {
   readonly clockRef: MutableRefObject<SimulationClockRef>;
@@ -119,8 +121,9 @@ function CameraRig({
         ? liveFocusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
         : cameraTargetRef.current;
 
-    camera.position.lerp(nextCameraPosition, 0.075);
-    controlsRef.current?.target.lerp(nextTarget, 0.12);
+    const deltaLerp = Math.max(clockRef.current.smoothedDeltaSeconds, 1 / 120);
+    camera.position.lerp(nextCameraPosition, lerpFactorFromDelta(deltaLerp, 4.8));
+    controlsRef.current?.target.lerp(nextTarget, lerpFactorFromDelta(deltaLerp, 7.2));
     controlsRef.current?.update();
 
     if (
@@ -191,7 +194,14 @@ export function SceneViewport({
         : null;
 
   return (
-    <Canvas camera={CAMERA_CONFIG} dpr={CANVAS_DPR} gl={GL_CONFIG}>
+    <Canvas
+      camera={CAMERA_CONFIG}
+      dpr={CANVAS_DPR}
+      gl={GL_CONFIG}
+      onPointerMissed={() => {
+        // Intentionally keep the active focus when the user clicks empty space.
+      }}
+    >
       <SimulationClock clockRef={clockRef} />
       <color attach="background" args={["#05070c"]} />
       <ambientLight intensity={0.34} />

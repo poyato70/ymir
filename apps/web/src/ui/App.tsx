@@ -20,18 +20,8 @@ import {
   toSimulationTimeMs
 } from "./simulation-clock.js";
 
-type FocusSelection =
-  | {
-      readonly id: ReferenceBodyId;
-      readonly kind: "body";
-    }
-  | {
-      readonly id: string;
-      readonly kind: "object";
-    };
-
 type MobileSheetState = "hidden" | "compact" | "expanded";
-type MobileHudState = "visible" | "dimmed" | "minimized";
+type MobileHudState = "visible" | "dimmed" | "minimized" | "hidden";
 
 interface MobileSheetDragState {
   readonly startState: MobileSheetState;
@@ -48,12 +38,12 @@ const mobileSheetClassNames: Record<MobileSheetState, string> = {
 
 const mobileHudClassNames: Record<MobileHudState, string> = {
   dimmed: "mobile-hud dimmed",
+  hidden: "mobile-hud hidden",
   minimized: "mobile-hud minimized",
   visible: "mobile-hud"
 };
 
 export function App(): JSX.Element {
-  const [focusSelection, setFocusSelection] = useState<FocusSelection | null>(null);
   const [followSelection, setFollowSelection] = useState(false);
   const [mobileHudState, setMobileHudState] = useState<MobileHudState>("visible");
   const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("hidden");
@@ -71,11 +61,14 @@ export function App(): JSX.Element {
   });
   const simulationClockRef = useRef<SimulationClockRef>({
     currentTimeMs: toSimulationTimeMs(new Date().toISOString()),
+    effectiveTimeScale: 1,
     orbitalElapsedSeconds: toOrbitalElapsedSeconds(toSimulationTimeMs(new Date().toISOString())),
     revision: 0,
     scaledDeltaSeconds: 0,
+    smoothedDeltaSeconds: 0,
     isPlaying: false,
     mode: "realtime",
+    timeDirection: 1,
     timeScale: 1
   });
   const errorMessage = useSceneStore((state) => state.errorMessage);
@@ -84,43 +77,55 @@ export function App(): JSX.Element {
   const isLoading = useSceneStore((state) => state.isLoading);
   const scene = useSceneStore((state) => state.scene);
   const scientificMode = useSceneStore((state) => state.scientificMode);
+  const selection = useSceneStore((state) => state.selection);
   const sceneState = useSceneStore((state) => state.state);
+  const initialSceneStateRef = useRef(sceneState);
+  const timeDirection = useSceneStore((state) => state.timeDirection);
   const timeOffsetHours = useSceneStore((state) => state.timeOffsetHours);
   const setError = useSceneStore((state) => state.setError);
   const setLoading = useSceneStore((state) => state.setLoading);
   const setIsPlaying = useSceneStore((state) => state.setIsPlaying);
   const setMode = useSceneStore((state) => state.setMode);
   const setScene = useSceneStore((state) => state.setScene);
-  const selectObject = useSceneStore((state) => state.selectObject);
+  const clearStoreSelection = useSceneStore((state) => state.clearSelection);
+  const setSelection = useSceneStore((state) => state.setSelection);
   const setSpeedMultiplier = useSceneStore((state) => state.setSpeedMultiplier);
   const visibleObjects = useMemo(
     () => selectVisibleObjects(scene, sceneState),
     [scene, sceneState]
   );
+  const selectedObjectId = selection?.type === "neo" ? selection.id : null;
   const selectedObject =
-    visibleObjects.find((sceneObject) => sceneObject.id === sceneState.selectedObjectId) ??
-    selectSelectedObject(scene, sceneState.selectedObjectId);
+    visibleObjects.find((sceneObject) => sceneObject.id === selectedObjectId) ??
+    selectSelectedObject(scene, selectedObjectId);
   const selectedBody =
-    focusSelection?.kind === "body"
-      ? REFERENCE_BODIES.find((body) => body.id === focusSelection.id) ?? null
+    selection?.type === "body"
+      ? (REFERENCE_BODIES.find((body) => body.id === selection.id) ?? null)
       : null;
+  const noNeoDataAvailable =
+    scene !== null && scene.objects.length === 0 && scene.apiStatus.feedStatus === "empty";
+  const selectedBodyId = selectedBody?.id ?? null;
   const focusTarget =
-    focusSelection?.kind === "body" && selectedBody !== null
+    selection?.focused === true && selection.type === "body" && selectedBody !== null
       ? { body: selectedBody, kind: "body" as const }
-      : selectedObject !== null && focusSelection?.kind === "object"
+      : selection?.focused === true && selectedObject !== null && selection.type === "neo"
         ? { kind: "object" as const, object: selectedObject }
         : null;
 
   const handleSelectBody = (bodyId: ReferenceBodyId): void => {
-    selectObject(null);
-    setFocusSelection({ id: bodyId, kind: "body" });
+    setSelection({ type: "body", id: bodyId, focused: true });
     setFollowSelection(false);
     setZoomedIn(false);
   };
 
   const handleSelectObject = (objectId: string): void => {
-    selectObject(objectId);
-    setFocusSelection({ id: objectId, kind: "object" });
+    setSelection({ type: "neo", id: objectId, focused: true });
+    setFollowSelection(false);
+    setZoomedIn(false);
+  };
+
+  const clearSelection = (): void => {
+    clearStoreSelection();
     setFollowSelection(false);
     setZoomedIn(false);
   };
@@ -156,7 +161,9 @@ export function App(): JSX.Element {
 
   const handleSceneInteraction = (): void => {
     clearMobileHudTimers();
-    setMobileHudState((currentState) => (currentState === "minimized" ? "visible" : "dimmed"));
+    setMobileHudState((currentState) =>
+      currentState === "hidden" || currentState === "minimized" ? "visible" : "dimmed"
+    );
     setMobileSheetState((currentState) => (currentState === "expanded" ? "compact" : currentState));
 
     mobileHudDimTimerRef.current = window.setTimeout(() => {
@@ -164,6 +171,12 @@ export function App(): JSX.Element {
       mobileHudDimTimerRef.current = null;
       scheduleMobileHudMinimize(2200);
     }, 900);
+  };
+
+  const hideMobileUi = (): void => {
+    clearMobileHudTimers();
+    setMobileSheetState("hidden");
+    setMobileHudState("hidden");
   };
 
   const resetMobileSheetTransform = (): void => {
@@ -283,13 +296,14 @@ export function App(): JSX.Element {
     simulationClockRef.current.isPlaying = isPlaying;
     simulationClockRef.current.mode = sceneState.mode;
     simulationClockRef.current.timeScale = sceneState.speedMultiplier;
-  }, [isPlaying, sceneState.mode, sceneState.speedMultiplier]);
+    simulationClockRef.current.timeDirection = timeDirection;
+  }, [isPlaying, sceneState.mode, sceneState.speedMultiplier, timeDirection]);
 
   useEffect(() => {
     const controller = new AbortController();
 
     setLoading(true);
-    fetchScene(sceneState, controller.signal)
+    fetchScene(initialSceneStateRef.current, controller.signal)
       .then((nextScene) => {
         setScene(nextScene);
         setError(null);
@@ -308,16 +322,7 @@ export function App(): JSX.Element {
     return () => {
       controller.abort();
     };
-  }, [
-    sceneState.mode,
-    sceneState.selectedObjectId,
-    sceneState.showOrbits,
-    sceneState.simulationTime,
-    sceneState.speedMultiplier,
-    setError,
-    setLoading,
-    setScene
-  ]);
+  }, [setError, setLoading, setScene]);
 
   useEffect(() => {
     scheduleMobileHudMinimize(4800);
@@ -345,8 +350,8 @@ export function App(): JSX.Element {
           onSelectBody={handleSelectBody}
           onSelectObject={handleSelectObject}
           objects={visibleObjects}
-          selectedBodyId={focusSelection?.kind === "body" ? focusSelection.id : null}
-          selectedObjectId={sceneState.selectedObjectId}
+          selectedBodyId={selectedBodyId}
+          selectedObjectId={selectedObjectId}
           showOrbits={sceneState.showOrbits}
           simulationTime={sceneState.simulationTime}
           scaleMode={scaleMode}
@@ -357,12 +362,7 @@ export function App(): JSX.Element {
         {focusTarget === null ? null : (
           <FocusCard
             following={followSelection}
-            onClose={() => {
-              setFocusSelection(null);
-              selectObject(null);
-              setFollowSelection(false);
-              setZoomedIn(false);
-            }}
+            onClose={clearSelection}
             onFollow={() => {
               setFollowSelection((value) => !value);
             }}
@@ -373,10 +373,17 @@ export function App(): JSX.Element {
             zoomedIn={zoomedIn}
           />
         )}
+        {noNeoDataAvailable ? (
+          <aside className="scene-empty-state" aria-live="polite">
+            <strong>No NEO data available</strong>
+            <span>NASA NeoWs returned zero near-Earth objects for this scene window.</span>
+          </aside>
+        ) : null}
         <TimelineControls
           clockRef={simulationClockRef}
           isPlaying={isPlaying}
           state={sceneState}
+          timeDirection={timeDirection}
           timeOffsetHours={timeOffsetHours}
         />
         <div
@@ -406,10 +413,12 @@ export function App(): JSX.Element {
             onClick={() => {
               const nextSpeed =
                 sceneState.speedMultiplier === 1
-                  ? 100
-                  : sceneState.speedMultiplier === 100
-                    ? 10_000
-                    : 1;
+                  ? 10
+                  : sceneState.speedMultiplier === 10
+                    ? 100
+                    : sceneState.speedMultiplier === 100
+                      ? 1000
+                      : 1;
               setSpeedMultiplier(nextSpeed);
               setMode("simulation");
               revealMobileHud();
@@ -418,9 +427,16 @@ export function App(): JSX.Element {
           >
             {sceneState.speedMultiplier.toLocaleString("en-US")}x
           </button>
-          <span className="mobile-hud-pill">
+          <button
+            className="mobile-hud-pill"
+            type="button"
+            onClick={() => {
+              setMobileSheetState("compact");
+              revealMobileHud();
+            }}
+          >
             {visibleObjects.length}/{scene?.objects.length ?? 0}
-          </span>
+          </button>
           <button
             className="mobile-hud-button"
             onClick={() => {
@@ -448,18 +464,13 @@ export function App(): JSX.Element {
       </section>
       <div
         className={
-          mobileSheetState === "expanded"
-            ? "mobile-sheet-backdrop open"
-            : "mobile-sheet-backdrop"
+          mobileSheetState === "expanded" ? "mobile-sheet-backdrop open" : "mobile-sheet-backdrop"
         }
         onClick={() => {
           setMobileSheetState("compact");
         }}
       />
-      <div
-        className={mobileSheetClassNames[mobileSheetState]}
-        ref={mobileSheetRef}
-      >
+      <div className={mobileSheetClassNames[mobileSheetState]} ref={mobileSheetRef}>
         <button
           aria-label="Drag simulator controls"
           className="mobile-sheet-handle"
@@ -481,6 +492,9 @@ export function App(): JSX.Element {
         >
           Hide
         </button>
+        <button className="mobile-ui-hide" onClick={hideMobileUi} type="button">
+          Hide UI
+        </button>
         <div className="mobile-advanced-controls">
           <TimelineControls
             className="timeline-panel mobile-timeline-panel"
@@ -488,14 +502,32 @@ export function App(): JSX.Element {
             idPrefix="mobile-simulation"
             isPlaying={isPlaying}
             state={sceneState}
+            timeDirection={timeDirection}
             timeOffsetHours={timeOffsetHours}
           />
+          <section className="mobile-debug-info" aria-label="Scene debug information">
+            <span>
+              {noNeoDataAvailable
+                ? "No NEO data available"
+                : (errorMessage ?? (isLoading ? "Loading" : "Live"))}
+            </span>
+            <span>
+              {visibleObjects.length}/{scene?.objects.length ?? 0} objects
+            </span>
+            <span>{sceneState.mode}</span>
+            <span>{sceneState.speedMultiplier.toLocaleString("en-US")}x</span>
+            <time dateTime={sceneState.simulationTime}>{sceneState.simulationTime}</time>
+            <time dateTime={scene?.generatedAt ?? undefined}>
+              {scene?.generatedAt ?? "pending"}
+            </time>
+          </section>
         </div>
         <SidePanel
           bodies={REFERENCE_BODIES}
           errorMessage={errorMessage}
           educationalMode={educationalMode}
           isLoading={isLoading}
+          onClearSelection={clearSelection}
           onSelectBody={(bodyId) => {
             handleSelectBody(bodyId);
             setMobileSheetState("compact");

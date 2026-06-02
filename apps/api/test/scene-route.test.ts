@@ -7,6 +7,7 @@ import type {
   CadClient,
   CadCloseApproachResponse,
   NeowsClient,
+  NeowsFeedParams,
   NeowsFeedResponse,
   NeowsLookupResponse,
   SentryClient,
@@ -49,7 +50,7 @@ const createFeed = (): NeowsFeedResponse => ({
 });
 
 const createClient = (
-  feed: () => Promise<NeowsFeedResponse>,
+  feed: (params: NeowsFeedParams) => Promise<NeowsFeedResponse>,
   lookup: () => Promise<NeowsLookupResponse> = () => Promise.resolve(neowsObject)
 ): NeowsClient => ({
   feed,
@@ -101,6 +102,10 @@ describe("GET /api/scene", () => {
 
     expect(response.statusCode).toBe(200);
     expect(payload.timeScale).toBe(100);
+    expect(payload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "ok"
+    });
     expect(payload.state.speedMultiplier).toBe(100);
     expect(payload.state.mode).toBe("realtime");
     expect(payload.objects).toHaveLength(1);
@@ -110,6 +115,29 @@ describe("GET /api/scene", () => {
     expect(response.headers["x-ymir-latency-ms"]).toBeDefined();
     expect(response.headers["x-ymir-fetch-ms"]).toBeDefined();
     expect(response.headers["x-ymir-scene-build-ms"]).toBeDefined();
+    expect(response.headers["x-ymir-source"]).toBe("live");
+    expect(response.headers["x-ymir-feed-status"]).toBe("ok");
+  });
+
+  it("uses a one-day NeoWs feed window by default", async () => {
+    let capturedParams: NeowsFeedParams | null = null;
+    const server = createTestServer(
+      createClient((params) => {
+        capturedParams = params;
+
+        return Promise.resolve(createFeed());
+      })
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-05&endDate=2030-01-05"
+    });
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects).toHaveLength(1);
+    expect(capturedParams).not.toBeNull();
+    expect(capturedParams?.endDate).toBe(capturedParams?.startDate);
   });
 
   it("supports simulation query params and enriches matching NEOs with CAD approaches", async () => {
@@ -208,19 +236,124 @@ describe("GET /api/scene", () => {
     );
     const response = await server.inject({
       method: "GET",
-      url: "/api/scene"
+      url: "/api/scene?startDate=2030-01-03&endDate=2030-01-03"
     });
 
     const payload = sceneResponseSchema.parse(response.json());
 
     expect(response.statusCode).toBe(200);
     expect(payload.objects).toHaveLength(0);
+    expect(payload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "error"
+    });
     expect(response.headers["x-ymir-cache"]).toBe("miss");
+    expect(response.headers["x-ymir-feed-status"]).toBe("error");
   });
 
   it("returns an empty fallback scene for NASA timeouts", async () => {
     const server = createTestServer(
       createClient(() => Promise.reject(new NasaTimeoutError(1_300)))
+    );
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-04&endDate=2030-01-04"
+    });
+
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects).toHaveLength(0);
+    expect(payload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "timeout"
+    });
+    expect(response.headers["x-ymir-cache"]).toBe("miss");
+    expect(response.headers["x-ymir-feed-status"]).toBe("timeout");
+  });
+
+  it("uses stale NeoWs feed cache when the next live request times out", async () => {
+    let feedCalls = 0;
+    const server = createTestServer(
+      createClient(() => {
+        feedCalls += 1;
+
+        return feedCalls === 1
+          ? Promise.resolve(createFeed())
+          : Promise.reject(new NasaTimeoutError(2_500));
+      })
+    );
+    const firstResponse = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-01&endDate=2030-01-01&speedMultiplier=1"
+    });
+    const secondResponse = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-01&endDate=2030-01-01&speedMultiplier=10"
+    });
+
+    const firstPayload = sceneResponseSchema.parse(firstResponse.json());
+    const secondPayload = sceneResponseSchema.parse(secondResponse.json());
+
+    expect(firstResponse.statusCode).toBe(200);
+    expect(firstPayload.objects).toHaveLength(1);
+    expect(firstPayload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "ok"
+    });
+    expect(secondResponse.statusCode).toBe(200);
+    expect(secondPayload.objects).toHaveLength(1);
+    expect(secondPayload.apiStatus).toEqual({
+      source: "cache",
+      feedStatus: "timeout"
+    });
+    expect(secondResponse.headers["x-ymir-source"]).toBe("cache");
+    expect(secondResponse.headers["x-ymir-feed-status"]).toBe("timeout");
+  });
+
+  it("does not use stale NeoWs feed cache when NASA returns a valid empty feed", async () => {
+    let feedCalls = 0;
+    const server = createTestServer(
+      createClient(() => {
+        feedCalls += 1;
+
+        return feedCalls === 1
+          ? Promise.resolve(createFeed())
+          : Promise.resolve({
+              element_count: 0,
+              near_earth_objects: {}
+            });
+      })
+    );
+    await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-02&endDate=2030-01-02&speedMultiplier=1"
+    });
+    const response = await server.inject({
+      method: "GET",
+      url: "/api/scene?startDate=2030-01-02&endDate=2030-01-02&speedMultiplier=10"
+    });
+
+    const payload = sceneResponseSchema.parse(response.json());
+
+    expect(response.statusCode).toBe(200);
+    expect(payload.objects).toHaveLength(0);
+    expect(payload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "empty"
+    });
+    expect(response.headers["x-ymir-source"]).toBe("live");
+    expect(response.headers["x-ymir-feed-status"]).toBe("empty");
+  });
+
+  it("marks a successful empty NeoWs feed distinctly from failures", async () => {
+    const server = createTestServer(
+      createClient(() =>
+        Promise.resolve({
+          element_count: 0,
+          near_earth_objects: {}
+        })
+      )
     );
     const response = await server.inject({
       method: "GET",
@@ -231,6 +364,11 @@ describe("GET /api/scene", () => {
 
     expect(response.statusCode).toBe(200);
     expect(payload.objects).toHaveLength(0);
+    expect(payload.apiStatus).toEqual({
+      source: "live",
+      feedStatus: "empty"
+    });
     expect(response.headers["x-ymir-cache"]).toBe("miss");
+    expect(response.headers["x-ymir-feed-status"]).toBe("empty");
   });
 });

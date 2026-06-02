@@ -3,9 +3,11 @@ import type { JSX, MutableRefObject } from "react";
 import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
+  BufferGeometry,
   CanvasTexture,
   Color,
   DoubleSide,
+  Float32BufferAttribute,
   SRGBColorSpace,
   Vector2,
   Vector3
@@ -122,6 +124,7 @@ const getPlanetOrbitEccentricity = (planet: PlanetDefinition): number =>
 
 const SUN_RADIUS = 0.68;
 const SUN_GLOW_RADIUS = 1.22;
+const OORT_PARTICLE_COUNT = 2200;
 
 const INNER_PLANET_IDS = new Set<ReferenceBodyId>(["mercury", "venus", "earth", "mars"]);
 
@@ -755,6 +758,46 @@ const getRegionRadius = (
   return getVisualOrbitRadius({ orbitAu, orbitRadius }, scaleMode);
 };
 
+const seededNoise = (index: number): number => {
+  const value = Math.sin(index * 12.9898 + 78.233) * 43_758.5453;
+
+  return value - Math.floor(value);
+};
+
+const createOortCloudGeometry = (
+  innerRadius: number,
+  outerRadius: number,
+  particleCount: number
+): BufferGeometry => {
+  const vertices = new Float32Array(particleCount * 3);
+  const shellThickness = Math.max(0.1, outerRadius - innerRadius);
+
+  for (let index = 0; index < particleCount; index += 1) {
+    const u = seededNoise(index * 4 + 1);
+    const v = seededNoise(index * 4 + 2);
+    const radialJitter = seededNoise(index * 4 + 3);
+    const waveNoise = Math.sin(index * 0.73) * 0.5 + Math.cos(index * 0.37) * 0.5;
+    const theta = Math.PI * 2 * u;
+    const phi = Math.acos(2 * v - 1);
+    const radius =
+      innerRadius +
+      shellThickness * (0.16 + radialJitter * 0.84) +
+      waveNoise * shellThickness * 0.035;
+    const sinPhi = Math.sin(phi);
+    const vertexIndex = index * 3;
+
+    vertices[vertexIndex] = Math.cos(theta) * sinPhi * radius;
+    vertices[vertexIndex + 1] = Math.cos(phi) * radius * 0.62;
+    vertices[vertexIndex + 2] = Math.sin(theta) * sinPhi * radius;
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geometry.computeBoundingSphere();
+
+  return geometry;
+};
+
 interface EarthTextures {
   readonly cloudMap: CanvasTexture;
   readonly diffuseMap: CanvasTexture;
@@ -1018,10 +1061,6 @@ function PlanetMesh({
   const cloudRef = useRef<Mesh | null>(null);
   const groupRef = useRef<Group | null>(null);
   const ringRef = useRef<Mesh | null>(null);
-  const orbitAngleRef = useRef(
-    getPlanetRuntime(planet, clockRef.current.orbitalElapsedSeconds, scaleMode).orbitAngle
-  );
-  const revisionRef = useRef(clockRef.current.revision);
   const labelPosition = [0, planet.radius + 0.18, 0] as const;
 
   useFrame(() => {
@@ -1033,18 +1072,12 @@ function PlanetMesh({
 
     const clock = clockRef.current;
 
-    if (revisionRef.current !== clock.revision) {
-      orbitAngleRef.current = getPlanetRuntime(planet, clock.orbitalElapsedSeconds, scaleMode).orbitAngle;
-      revisionRef.current = clock.revision;
-    } else {
-      orbitAngleRef.current += planet.orbitSpeed * clock.scaledDeltaSeconds;
-    }
-
+    const runtime = getPlanetRuntime(planet, clock.orbitalElapsedSeconds, scaleMode);
     const nextPosition = getOrbitalPosition({
-      orbitAngle: orbitAngleRef.current,
-      orbitInclination: planet.orbitInclination,
-      orbitRadius: getVisualOrbitRadius(planet, scaleMode),
-      orbitSpeed: planet.orbitSpeed
+      orbitAngle: runtime.orbitAngle,
+      orbitInclination: runtime.orbitInclination,
+      orbitRadius: runtime.orbitRadius,
+      orbitSpeed: runtime.orbitSpeed
     });
     group.position.set(nextPosition.x, nextPosition.y, nextPosition.z);
 
@@ -1166,10 +1199,6 @@ function MoonMesh({
     () => createEllipsePoints(moon.orbitRadius, 0.025, 0, 72),
     [moon.orbitRadius]
   );
-  const orbitAngleRef = useRef(
-    getMoonRuntime(moon, clockRef.current.orbitalElapsedSeconds).orbitAngle
-  );
-  const revisionRef = useRef(clockRef.current.revision);
   const moonOrbitSpeed = orbitSpeedFromPeriod(moon.orbitalPeriodDays);
 
   useFrame(() => {
@@ -1181,17 +1210,11 @@ function MoonMesh({
 
     const clock = clockRef.current;
 
-    if (revisionRef.current !== clock.revision) {
-      orbitAngleRef.current = getMoonRuntime(moon, clock.orbitalElapsedSeconds).orbitAngle;
-      revisionRef.current = clock.revision;
-    } else {
-      orbitAngleRef.current += moonOrbitSpeed * clock.scaledDeltaSeconds;
-    }
-
+    const runtime = getMoonRuntime(moon, clock.orbitalElapsedSeconds);
     const moonOffset = getOrbitalPosition({
-      orbitAngle: orbitAngleRef.current,
-      orbitInclination: 0,
-      orbitRadius: moon.orbitRadius,
+      orbitAngle: runtime.orbitAngle,
+      orbitInclination: runtime.orbitInclination,
+      orbitRadius: runtime.orbitRadius,
       orbitSpeed: moonOrbitSpeed
     });
     group.position.set(moonOffset.x, moonOffset.y, moonOffset.z);
@@ -1268,10 +1291,6 @@ function MinorBodyMesh({
   const bodyRef = useRef<Mesh | null>(null);
   const groupRef = useRef<Group | null>(null);
   const orbitSpeed = orbitSpeedFromPeriod(body.orbitalPeriodDays);
-  const orbitAngleRef = useRef(
-    getMinorBodyRuntime(body, clockRef.current.orbitalElapsedSeconds, scaleMode).orbitAngle
-  );
-  const revisionRef = useRef(clockRef.current.revision);
 
   useFrame(() => {
     const group = groupRef.current;
@@ -1282,17 +1301,11 @@ function MinorBodyMesh({
 
     const clock = clockRef.current;
 
-    if (revisionRef.current !== clock.revision) {
-      orbitAngleRef.current = getMinorBodyRuntime(body, clock.orbitalElapsedSeconds, scaleMode).orbitAngle;
-      revisionRef.current = clock.revision;
-    } else {
-      orbitAngleRef.current += orbitSpeed * clock.scaledDeltaSeconds;
-    }
-
+    const runtime = getMinorBodyRuntime(body, clock.orbitalElapsedSeconds, scaleMode);
     const nextPosition = getOrbitalPosition({
-      orbitAngle: orbitAngleRef.current,
-      orbitInclination: 0.035,
-      orbitRadius: getVisualOrbitRadius(body, scaleMode),
+      orbitAngle: runtime.orbitAngle,
+      orbitInclination: runtime.orbitInclination,
+      orbitRadius: runtime.orbitRadius,
       orbitSpeed
     });
     group.position.set(nextPosition.x, nextPosition.y, nextPosition.z);
@@ -1393,6 +1406,63 @@ function RegionBand({
   );
 }
 
+interface OortCloudShellProps {
+  readonly labelDensity: LabelDensity;
+  readonly onSelect: (bodyId: ReferenceBodyId) => void;
+  readonly region: RegionDefinition;
+  readonly scaleMode: SolarScaleMode;
+  readonly selectedBodyId: ReferenceBodyId | null;
+}
+
+function OortCloudShell({
+  labelDensity,
+  onSelect,
+  region,
+  scaleMode,
+  selectedBodyId
+}: OortCloudShellProps): JSX.Element {
+  const innerRadius = getRegionRadius(region, "inner", scaleMode);
+  const outerRadius = getRegionRadius(region, "outer", scaleMode);
+  const isSelected = selectedBodyId === region.id;
+  const geometry = useMemo(
+    () => createOortCloudGeometry(innerRadius, outerRadius, OORT_PARTICLE_COUNT),
+    [innerRadius, outerRadius]
+  );
+
+  return (
+    <group>
+      <points
+        geometry={geometry}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(region.id);
+        }}
+      >
+        <pointsMaterial
+          blending={AdditiveBlending}
+          color={region.displayColor}
+          depthWrite={false}
+          opacity={isSelected ? 0.24 : 0.12}
+          size={isSelected ? 0.055 : 0.038}
+          sizeAttenuation
+          transparent
+        />
+      </points>
+      {labelDensity === "all" || isSelected ? (
+        <OrbitalLabel
+          color={region.displayColor}
+          fadeNearDistance={12}
+          maxVisibleDistance={80}
+          minVisibleDistance={4}
+          position={[outerRadius * 0.58, outerRadius * 0.13, outerRadius * 0.33]}
+          size={0.095}
+          text={region.name}
+        />
+      ) : null}
+    </group>
+  );
+}
+
 interface SolarSystemReferenceProps {
   readonly clockRef: MutableRefObject<SimulationClockRef>;
   readonly labelDensity: LabelDensity;
@@ -1456,14 +1526,25 @@ export function SolarSystemReference({
         text="Sun"
       />
       {REGIONS.map((region) => (
-        <RegionBand
-          key={region.id}
-          labelDensity={labelDensity}
-          onSelect={onSelectBody}
-          region={region}
-          scaleMode={scaleMode}
-          selectedBodyId={selectedBodyId}
-        />
+        region.id === "oort-cloud" ? (
+          <OortCloudShell
+            key={region.id}
+            labelDensity={labelDensity}
+            onSelect={onSelectBody}
+            region={region}
+            scaleMode={scaleMode}
+            selectedBodyId={selectedBodyId}
+          />
+        ) : (
+          <RegionBand
+            key={region.id}
+            labelDensity={labelDensity}
+            onSelect={onSelectBody}
+            region={region}
+            scaleMode={scaleMode}
+            selectedBodyId={selectedBodyId}
+          />
+        )
       ))}
       {PLANETS.map((planet) => (
         <PlanetOrbitLine

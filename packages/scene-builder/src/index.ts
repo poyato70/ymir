@@ -2,6 +2,7 @@ import { createSceneObject, createSceneResponse } from "@ymir/domain";
 import type {
   NeoObject,
   RiskLevel,
+  SceneApiStatus,
   SceneObject,
   SceneResponse,
   SceneState,
@@ -14,6 +15,7 @@ import type { TimeScale } from "@ymir/shared";
 
 export interface SceneBuilderOptions {
   readonly generatedAt?: string;
+  readonly apiStatus?: SceneApiStatus;
   readonly includeTrajectories?: boolean;
   readonly maxObjects?: number;
   readonly state?: SceneState;
@@ -22,6 +24,10 @@ export interface SceneBuilderOptions {
 }
 
 const DEFAULT_GENERATED_AT = "1970-01-01T00:00:00.000Z";
+const DEFAULT_API_STATUS: SceneApiStatus = {
+  source: "live",
+  feedStatus: "ok"
+};
 const DEFAULT_MAX_OBJECTS = 20;
 const DEFAULT_TIME_SCALE = 1;
 const MIN_SCENE_DISTANCE_AU = 0.35;
@@ -170,6 +176,7 @@ export const buildSceneResponse = (
   return createSceneResponse({
     generatedAt,
     timeScale,
+    apiStatus: options.apiStatus ?? DEFAULT_API_STATUS,
     state,
     objects,
     bodies: [],

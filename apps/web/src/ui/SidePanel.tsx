@@ -17,6 +17,7 @@ interface SidePanelProps {
   readonly isLoading: boolean;
   readonly labelDensity: LabelDensity;
   readonly objects: readonly SceneObject[];
+  readonly onClearSelection: () => void;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
   readonly scaleMode: SolarScaleMode;
@@ -104,6 +105,7 @@ export function SidePanel({
   isLoading,
   labelDensity,
   objects,
+  onClearSelection,
   onSelectBody,
   onSelectObject,
   scaleMode,
@@ -291,6 +293,9 @@ export function SidePanel({
       {selectedBody === null && selectedObject === null ? null : (
         <section className="selection-block">
           <h2>{selectedTitle}</h2>
+          <button className="control-button" onClick={onClearSelection} type="button">
+            Clear Selection
+          </button>
           <dl>
             <div>
               <dt>Type</dt>

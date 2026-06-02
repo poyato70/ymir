@@ -23,9 +23,19 @@ export interface SceneObject {
   readonly riskLevel: RiskLevel;
 }
 
+export type SceneApiSource = "live" | "cache" | "snapshot";
+
+export type SceneApiFeedStatus = "ok" | "timeout" | "error" | "empty";
+
+export interface SceneApiStatus {
+  readonly source: SceneApiSource;
+  readonly feedStatus: SceneApiFeedStatus;
+}
+
 export interface SceneResponse {
   readonly generatedAt: string;
   readonly timeScale: number;
+  readonly apiStatus: SceneApiStatus;
   readonly state: SceneState;
   readonly objects: readonly SceneObject[];
   readonly bodies: readonly CelestialBody[];

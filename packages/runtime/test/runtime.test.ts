@@ -17,6 +17,10 @@ const state: SceneState = {
 const scene: SceneResponse = {
   generatedAt: "2026-05-26T00:00:00.000Z",
   timeScale: 1,
+  apiStatus: {
+    source: "live",
+    feedStatus: "ok"
+  },
   state,
   objects: [],
   bodies: [],

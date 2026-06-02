@@ -12,11 +12,12 @@ interface TimelineControlsProps {
   readonly idPrefix?: string;
   readonly isPlaying: boolean;
   readonly state: SceneState;
+  readonly timeDirection: -1 | 1;
   readonly timeOffsetHours: number;
 }
 
 const HOUR_MS = 60 * 60 * 1_000;
-const speedOptions = [1, 100, 10_000] as const;
+const speedOptions = [1, 10, 100, 1000] as const;
 
 const formatSimulationTime = (timeMs: number): string =>
   new Intl.DateTimeFormat("en-US", {
@@ -31,6 +32,7 @@ export function TimelineControls({
   idPrefix = "simulation",
   isPlaying,
   state,
+  timeDirection,
   timeOffsetHours
 }: TimelineControlsProps): JSX.Element {
   const timeReadoutRef = useRef<HTMLElement | null>(null);
@@ -40,6 +42,7 @@ export function TimelineControls({
   const setMode = useSceneStore((store) => store.setMode);
   const setShowOrbits = useSceneStore((store) => store.setShowOrbits);
   const setSpeedMultiplier = useSceneStore((store) => store.setSpeedMultiplier);
+  const setTimeDirection = useSceneStore((store) => store.setTimeDirection);
   const setTimeOffsetHours = useSceneStore((store) => store.setTimeOffsetHours);
   const timelineCenterTime = useSceneStore((store) => store.timelineCenterTime);
 
@@ -95,12 +98,24 @@ export function TimelineControls({
         <button
           className="control-button"
           onClick={() => {
+            setTimeDirection(1);
             setIsPlaying(!isPlaying);
             setMode("simulation");
           }}
           type="button"
         >
           {isPlaying ? "Pause" : "Play"}
+        </button>
+        <button
+          className={timeDirection < 0 && isPlaying ? "control-button active" : "control-button"}
+          onClick={() => {
+            setTimeDirection(timeDirection < 0 ? 1 : -1);
+            setIsPlaying(true);
+            setMode("simulation");
+          }}
+          type="button"
+        >
+          Reverse
         </button>
         <label className="toggle-control">
           <input

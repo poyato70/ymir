@@ -2,13 +2,22 @@ import { detectSceneEvents } from "@ymir/alerts";
 import type { YmirCacheClient } from "@ymir/cache";
 import type { YmirDbClient } from "@ymir/db";
 import { sceneResponseSchema } from "@ymir/domain";
-import type { NeoObject, OrbitalElements, SceneResponse, SceneState } from "@ymir/domain";
+import type {
+  NeoObject,
+  OrbitalElements,
+  SceneApiFeedStatus,
+  SceneApiSource,
+  SceneApiStatus,
+  SceneResponse,
+  SceneState
+} from "@ymir/domain";
 import { createEducationalOverlays } from "@ymir/educational";
 import { NasaHttpError, NasaTimeoutError, NasaValidationError } from "@ymir/nasa-clients";
 import type {
   CadClient,
   NeowsClient,
   NeowsFeedParams,
+  NeowsFeedResponse,
   SbdbClient,
   SentryClient
 } from "@ymir/nasa-clients";
@@ -34,7 +43,8 @@ import {
 const MAX_SCENE_OBJECTS = 10;
 const MAX_TRAJECTORY_POINTS = 100;
 const MEMORY_CACHE_STALE_SECONDS = 10 * 60;
-const FEED_TIMEOUT_MS = 750;
+const MEMORY_NEOWS_FEED_STALE_SECONDS = 30 * 60;
+const FEED_TIMEOUT_MS = 2_500;
 const ENRICHMENT_TIMEOUT_MS = 250;
 const CACHE_TIMEOUT_MS = 80;
 const SNAPSHOT_TIMEOUT_MS = 120;
@@ -126,7 +136,15 @@ interface MemorySceneCacheEntry {
   readonly staleUntilMs: number;
 }
 
+interface MemoryNeowsFeedCacheEntry {
+  readonly expiresAtMs: number;
+  readonly feed: NeowsFeedResponse;
+  readonly objectCount: number;
+  readonly staleUntilMs: number;
+}
+
 const memorySceneCache = new Map<string, MemorySceneCacheEntry>();
+const memoryNeowsFeedCache = new Map<string, MemoryNeowsFeedCacheEntry>();
 
 const createEmptyTiming = (): SceneTiming => ({
   cadDurationMs: null,
@@ -165,14 +183,27 @@ const withTimeout = async <T>(
 const refreshSceneState = (
   response: SceneResponse,
   sceneState: SceneState,
-  generatedAt: string
+  generatedAt: string,
+  apiStatus: SceneApiStatus = response.apiStatus
 ): SceneResponse =>
   sceneResponseSchema.parse({
     ...response,
+    apiStatus,
     generatedAt,
     state: sceneState,
     timeScale: sceneState.speedMultiplier
   });
+
+const createApiStatus = (
+  source: SceneApiSource,
+  feedStatus: SceneApiFeedStatus
+): SceneApiStatus => ({
+  source,
+  feedStatus
+});
+
+const withApiSource = (response: SceneResponse, source: SceneApiSource): SceneApiStatus =>
+  createApiStatus(source, response.apiStatus.feedStatus);
 
 const readMemoryCache = (
   cacheKey: string,
@@ -196,14 +227,15 @@ const readMemoryCache = (
     return null;
   }
 
-  return refreshSceneState(entry.response, sceneState, generatedAt);
+  return refreshSceneState(
+    entry.response,
+    sceneState,
+    generatedAt,
+    withApiSource(entry.response, "cache")
+  );
 };
 
-const writeMemoryCache = (
-  cacheKey: string,
-  response: SceneResponse,
-  ttlSeconds: number
-): void => {
+const writeMemoryCache = (cacheKey: string, response: SceneResponse, ttlSeconds: number): void => {
   const nowMs = Date.now();
   const ttlMs = ttlSeconds * 1_000;
 
@@ -212,6 +244,60 @@ const writeMemoryCache = (
     response,
     staleUntilMs: nowMs + ttlMs + MEMORY_CACHE_STALE_SECONDS * 1_000
   });
+};
+
+const createNeowsFeedCacheKey = (feedParams: NeowsFeedParams): string =>
+  JSON.stringify({
+    endDate: feedParams.endDate ?? null,
+    startDate: feedParams.startDate
+  });
+
+const readMemoryNeowsFeedCache = (
+  cacheKey: string,
+  allowStale: boolean
+): MemoryNeowsFeedCacheEntry | null => {
+  const entry = memoryNeowsFeedCache.get(cacheKey);
+
+  if (entry === undefined) {
+    return null;
+  }
+
+  const nowMs = Date.now();
+  const isFresh = entry.expiresAtMs > nowMs;
+  const isStaleAllowed = allowStale && entry.staleUntilMs > nowMs;
+
+  if (!isFresh && !isStaleAllowed) {
+    memoryNeowsFeedCache.delete(cacheKey);
+
+    return null;
+  }
+
+  return entry;
+};
+
+const writeMemoryNeowsFeedCache = (
+  cacheKey: string,
+  feed: NeowsFeedResponse,
+  ttlSeconds: number
+): MemoryNeowsFeedCacheEntry | null => {
+  const objectCount = countNeowsFeedObjects(feed);
+
+  if (objectCount === 0) {
+    return null;
+  }
+
+  const nowMs = Date.now();
+  const ttlMs = ttlSeconds * 1_000;
+  const entry: MemoryNeowsFeedCacheEntry = {
+    expiresAtMs: nowMs + ttlMs,
+    feed,
+    objectCount,
+    staleUntilMs: nowMs + ttlMs + MEMORY_NEOWS_FEED_STALE_SECONDS * 1_000
+  };
+
+  memoryNeowsFeedCache.set(cacheKey, entry);
+
+  return entry;
 };
 
 const addTimingHeaders = (
@@ -225,6 +311,14 @@ const addTimingHeaders = (
   reply.header("x-ymir-propagation-ms", (timing.propagationDurationMs ?? 0).toString());
   reply.header("x-ymir-scene-build-ms", (timing.sceneBuildDurationMs ?? 0).toString());
   reply.header("x-ymir-response-ms", timing.responseDurationMs.toString());
+};
+
+const addApiStatusHeaders = (
+  reply: { readonly header: (name: string, value: string) => unknown },
+  apiStatus: SceneApiStatus
+): void => {
+  reply.header("x-ymir-source", apiStatus.source);
+  reply.header("x-ymir-feed-status", apiStatus.feedStatus);
 };
 
 const logTiming = (
@@ -242,6 +336,36 @@ const logTiming = (
     "Scene API timing"
   );
 };
+
+type StructuredLogLevel = "info" | "warn";
+
+interface StructuredLogger {
+  readonly info: (payload: unknown, message: string) => void;
+  readonly warn: (payload: unknown, message: string) => void;
+}
+
+const logPipeline = (
+  log: StructuredLogger,
+  level: StructuredLogLevel,
+  tag: "[NASA]" | "[SCENE_BUILDER]" | "[FILTERS]" | "[SCENE_API]",
+  event: string,
+  payload: Readonly<Record<string, unknown>>
+): void => {
+  log[level](
+    {
+      event,
+      tag,
+      ...payload
+    },
+    `${tag} ${event}`
+  );
+};
+
+const countNeowsFeedObjects = (feed: NeowsFeedResponse | null): number =>
+  feed === null ? 0 : Object.values(feed.near_earth_objects).flat().length;
+
+const countMissingCloseApproaches = (neos: readonly NeoObject[]): number =>
+  neos.filter((neo) => neo.closeApproach === null).length;
 
 const getSbdbLookupString = (neo: NeoObject): string =>
   neo.designation ?? neo.name.replace(/[()]/g, "").trim();
@@ -402,13 +526,10 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
 
     try {
       const query = sceneQuerySchema.parse(request.query);
+      const startDate = query.startDate ?? getDefaultStartDate();
       const feedParams: NeowsFeedParams = {
-        startDate: query.startDate ?? getDefaultStartDate(),
-        ...(query.endDate === undefined
-          ? {}
-          : {
-              endDate: query.endDate
-            })
+        startDate,
+        endDate: query.endDate ?? startDate
       };
       const simulationDate = getSimulationDate(query.time);
       const generatedAt = new Date().toISOString();
@@ -432,6 +553,18 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
         trajectoryPoints: MAX_TRAJECTORY_POINTS,
         state: sceneState
       };
+      logPipeline(request.log, "info", "[SCENE_API]", "request_received", {
+        feedParams,
+        sceneState,
+        limits: {
+          feedTimeoutMs: FEED_TIMEOUT_MS,
+          maxSceneObjects: MAX_SCENE_OBJECTS,
+          maxTrajectoryPoints: MAX_TRAJECTORY_POINTS
+        },
+        timeoutConfigured: {
+          neowsFeedTimeoutMs: FEED_TIMEOUT_MS
+        }
+      });
       const cacheIdentity = {
         endDate: feedParams.endDate,
         startDate: feedParams.startDate,
@@ -441,15 +574,21 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
         }
       };
       const cacheKey = createSceneCacheKey(cacheIdentity);
+      const neowsFeedCacheKey = createNeowsFeedCacheKey(feedParams);
       const stateHash = createSceneStateHash(cacheIdentity);
       const memoryCached = readMemoryCache(cacheKey, sceneState, generatedAt, false);
 
       if (memoryCached !== null) {
         metrics.increment("scene_memory_cache_hit_total");
+        addApiStatusHeaders(reply, memoryCached.apiStatus);
         reply.header("x-ymir-cache", "memory-hit");
         reply.header("x-ymir-snapshot", "skip");
         addTimingHeaders(reply, timing, startedAt);
         logTiming(request.log, timing, "memory-hit", memoryCached.objects.length);
+        logPipeline(request.log, "info", "[SCENE_API]", "response_from_memory_cache", {
+          apiStatus: memoryCached.apiStatus,
+          objectsReturned: memoryCached.objects.length
+        });
 
         return memoryCached;
       }
@@ -467,12 +606,22 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
 
           if (cached.hit && cached.value !== null) {
             metrics.increment("scene_cache_hit_total");
-            const response = refreshSceneState(cached.value, sceneState, generatedAt);
+            const response = refreshSceneState(
+              cached.value,
+              sceneState,
+              generatedAt,
+              withApiSource(cached.value, "cache")
+            );
             writeMemoryCache(cacheKey, response, sceneCacheTtlSeconds);
+            addApiStatusHeaders(reply, response.apiStatus);
             reply.header("x-ymir-cache", "hit");
             reply.header("x-ymir-snapshot", "skip");
             addTimingHeaders(reply, timing, startedAt);
             logTiming(request.log, timing, "redis-hit", response.objects.length);
+            logPipeline(request.log, "info", "[SCENE_API]", "response_from_redis_cache", {
+              apiStatus: response.apiStatus,
+              objectsReturned: response.objects.length
+            });
 
             return response;
           }
@@ -496,12 +645,22 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
 
           if (snapshot !== null) {
             metrics.increment("scene_snapshot_hit_total");
-            const response = refreshSceneState(snapshot, sceneState, generatedAt);
+            const response = refreshSceneState(
+              snapshot,
+              sceneState,
+              generatedAt,
+              withApiSource(snapshot, "snapshot")
+            );
             writeMemoryCache(cacheKey, response, sceneCacheTtlSeconds);
+            addApiStatusHeaders(reply, response.apiStatus);
             reply.header("x-ymir-cache", "miss");
             reply.header("x-ymir-snapshot", "hit");
             addTimingHeaders(reply, timing, startedAt);
             logTiming(request.log, timing, "snapshot-hit", response.objects.length);
+            logPipeline(request.log, "info", "[SCENE_API]", "response_from_snapshot", {
+              apiStatus: response.apiStatus,
+              objectsReturned: response.objects.length
+            });
 
             if (options.cacheClient !== undefined) {
               await options.cacheClient
@@ -527,12 +686,12 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
           ? Promise.resolve([])
           : withTimeout(
               options.cadClient.closeApproaches({
-                  dateMin: feedParams.startDate,
-                  dateMax: query.endDate ?? toIsoDate(addDays(simulationDate, 7)),
-                  distMaxAu: 0.2,
-                  body: "Earth",
-                  limit: 25
-                }),
+                dateMin: feedParams.startDate,
+                dateMax: query.endDate ?? toIsoDate(addDays(simulationDate, 7)),
+                distMaxAu: 0.2,
+                body: "Earth",
+                limit: 25
+              }),
               ENRICHMENT_TIMEOUT_MS,
               "CAD enrichment"
             )
@@ -564,22 +723,99 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
                 return [];
               });
       const fetchStartedAt = performance.now();
-      const feed = await withTimeout(
+      let apiSource: SceneApiSource = "live";
+      let feedStatus: SceneApiFeedStatus = "ok";
+      let timeoutTriggered = false;
+      let feed = await withTimeout(
         options.neowsClient.feed(feedParams),
         FEED_TIMEOUT_MS,
         "NeoWs feed"
       ).catch((error: unknown) => {
+        timeoutTriggered = error instanceof TimeoutGuardError || error instanceof NasaTimeoutError;
+        feedStatus = timeoutTriggered ? "timeout" : "error";
         request.log.warn({ error }, "NeoWs feed failed");
+        logPipeline(request.log, "warn", "[NASA]", "neows_feed_failed", {
+          discardedObjects: "unknown",
+          feedStatus,
+          feedParams,
+          reason:
+            error instanceof TimeoutGuardError
+              ? `timeout guard exceeded ${error.timeoutMs}ms`
+              : error instanceof NasaTimeoutError
+                ? `NASA request timed out after ${error.timeoutMs}ms`
+                : error instanceof Error
+                  ? error.message
+                  : "unknown error",
+          timeoutConfiguredMs: FEED_TIMEOUT_MS,
+          timeoutTriggered
+        });
 
         return null;
       });
       timing.fetchDurationMs = roundDuration(fetchStartedAt);
+      const liveRawObjectCount = countNeowsFeedObjects(feed);
+      if (feed !== null) {
+        feedStatus = liveRawObjectCount === 0 ? "empty" : "ok";
+        const cachedFeed = writeMemoryNeowsFeedCache(neowsFeedCacheKey, feed, sceneCacheTtlSeconds);
+        logPipeline(request.log, "info", "[NASA]", "neows_feed_cache_write", {
+          cached: cachedFeed !== null,
+          feedParams,
+          objectCount: liveRawObjectCount,
+          reason:
+            cachedFeed === null ? "empty feeds are not cached as stale data" : "live feed cached"
+        });
+      } else {
+        const staleFeed = readMemoryNeowsFeedCache(neowsFeedCacheKey, true);
+
+        if (staleFeed !== null) {
+          apiSource = "cache";
+          feed = staleFeed.feed;
+          logPipeline(request.log, "warn", "[NASA]", "neows_feed_stale_hit", {
+            feedParams,
+            liveFeedStatus: feedStatus,
+            objectCount: staleFeed.objectCount,
+            staleUntilMs: staleFeed.staleUntilMs
+          });
+        } else {
+          logPipeline(request.log, "warn", "[NASA]", "neows_feed_stale_miss", {
+            feedParams,
+            liveFeedStatus: feedStatus,
+            reason: "no stale NeoWs feed available"
+          });
+        }
+      }
+      const rawObjectCount = countNeowsFeedObjects(feed);
+      logPipeline(request.log, "info", "[NASA]", "neows_feed_result", {
+        actualResponseDurationMs: timing.fetchDurationMs,
+        elementCount: feed?.element_count ?? null,
+        apiSource,
+        feedStatus,
+        liveRawObjectCount,
+        rawObjectCount,
+        returnedFeed: feed !== null,
+        timeoutConfiguredMs: FEED_TIMEOUT_MS,
+        timeoutTriggered
+      });
       const [cadApproaches, sentryObjects] = await Promise.all([cadPromise, sentryPromise]);
       const normalizedNeoObjects = feed === null ? [] : normalizeNeowsFeed(feed);
+      logPipeline(request.log, "info", "[NASA]", "neows_normalized", {
+        feedStatus,
+        missingCloseApproaches: countMissingCloseApproaches(normalizedNeoObjects),
+        normalizedObjectCount: normalizedNeoObjects.length,
+        rawObjectCount
+      });
       const mergedNeoObjects = mergeSentryRisk(
         mergeCadCloseApproaches(normalizedNeoObjects, cadApproaches),
         sentryObjects
       ).slice(0, MAX_SCENE_OBJECTS);
+      logPipeline(request.log, "info", "[FILTERS]", "scene_api_limits_applied", {
+        cadApproachCount: cadApproaches.length,
+        discardedByMaxObjects: Math.max(0, normalizedNeoObjects.length - mergedNeoObjects.length),
+        inputObjectCount: normalizedNeoObjects.length,
+        maxSceneObjects: MAX_SCENE_OBJECTS,
+        outputObjectCount: mergedNeoObjects.length,
+        sentryObjectCount: sentryObjects.length
+      });
       const propagationStartedAt = performance.now();
       const neoObjects = await withTimeout(
         enrichSelectedWithSbdb(
@@ -597,13 +833,35 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
         return mergedNeoObjects;
       });
       timing.propagationDurationMs = roundDuration(propagationStartedAt);
+      logPipeline(request.log, "info", "[SCENE_API]", "enrichment_result", {
+        durationMs: timing.propagationDurationMs,
+        inputObjectCount: mergedNeoObjects.length,
+        outputObjectCount: neoObjects.length
+      });
       const sceneBuildStartedAt = performance.now();
-      const scene = buildSceneResponse(neoObjects, sceneOptions);
+      const apiStatus = createApiStatus(apiSource, feedStatus);
+      logPipeline(request.log, "info", "[SCENE_BUILDER]", "build_started", {
+        apiStatus,
+        includeTrajectories: sceneOptions.includeTrajectories,
+        inputNeoCount: neoObjects.length,
+        maxObjects: sceneOptions.maxObjects,
+        trajectoryPoints: sceneOptions.trajectoryPoints
+      });
+      const scene = buildSceneResponse(neoObjects, {
+        ...sceneOptions,
+        apiStatus
+      });
+      logPipeline(request.log, "info", "[SCENE_BUILDER]", "build_completed", {
+        apiStatus: scene.apiStatus,
+        discardedByBuilder: Math.max(0, neoObjects.length - scene.objects.length),
+        inputNeoCount: neoObjects.length,
+        sceneObjectCount: scene.objects.length
+      });
       const events = detectSceneEvents(scene.objects);
       const selectedObject =
         scene.state.selectedObjectId === null
           ? null
-          : scene.objects.find((object) => object.id === scene.state.selectedObjectId) ?? null;
+          : (scene.objects.find((object) => object.id === scene.state.selectedObjectId) ?? null);
       const response = sceneResponseSchema.parse({
         ...scene,
         events,
@@ -611,22 +869,19 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
       });
       timing.sceneBuildDurationMs = roundDuration(sceneBuildStartedAt);
       metrics.increment("scene_generated_total");
-      if (response.objects.length > 0) {
+      if (response.objects.length > 0 && response.apiStatus.source === "live") {
         writeMemoryCache(cacheKey, response, sceneCacheTtlSeconds);
       }
-      if (options.dbClient !== undefined) {
-        await writeSceneSnapshot(
-          options.dbClient,
-          stateHash,
-          response,
-          sceneCacheTtlSeconds
-        ).catch((error: unknown) => {
-          request.log.warn({ error }, "Scene snapshot write failed");
-          metrics.increment("scene_snapshot_error_total");
-        });
+      if (options.dbClient !== undefined && response.apiStatus.source === "live") {
+        await writeSceneSnapshot(options.dbClient, stateHash, response, sceneCacheTtlSeconds).catch(
+          (error: unknown) => {
+            request.log.warn({ error }, "Scene snapshot write failed");
+            metrics.increment("scene_snapshot_error_total");
+          }
+        );
       }
 
-      if (options.cacheClient !== undefined) {
+      if (options.cacheClient !== undefined && response.apiStatus.source === "live") {
         await options.cacheClient
           .setJson(cacheKey, response, { ttlSeconds: sceneCacheTtlSeconds })
           .catch((error: unknown) => {
@@ -637,19 +892,27 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
 
       reply.header("x-ymir-cache", "miss");
       reply.header("x-ymir-snapshot", "miss");
+      addApiStatusHeaders(reply, response.apiStatus);
       addTimingHeaders(reply, timing, startedAt);
       logTiming(request.log, timing, "miss", response.objects.length);
+      logPipeline(request.log, "info", "[SCENE_API]", "response_serialized", {
+        apiStatus: response.apiStatus,
+        eventsReturned: response.events.length,
+        objectsReturned: response.objects.length,
+        overlaysReturned: response.educationalOverlays.length
+      });
 
       return response;
     } catch (error) {
       const query = sceneQuerySchema.safeParse(request.query);
       const generatedAt = new Date().toISOString();
-      const speedMultiplier =
-        query.success ? query.data.speedMultiplier ?? query.data.timeScale ?? 1 : 1;
+      const speedMultiplier = query.success
+        ? (query.data.speedMultiplier ?? query.data.timeScale ?? 1)
+        : 1;
       const sceneState: SceneState = {
-        mode: query.success ? query.data.mode ?? "realtime" : "realtime",
-        simulationTime: query.success ? query.data.time ?? generatedAt : generatedAt,
-        selectedObjectId: query.success ? query.data.selectedObjectId ?? null : null,
+        mode: query.success ? (query.data.mode ?? "realtime") : "realtime",
+        simulationTime: query.success ? (query.data.time ?? generatedAt) : generatedAt,
+        selectedObjectId: query.success ? (query.data.selectedObjectId ?? null) : null,
         speedMultiplier,
         showOrbits: query.success ? query.data.showOrbits : true,
         riskFilter: [],
@@ -674,10 +937,15 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
 
       if (staleResponse !== null) {
         metrics.increment("scene_memory_cache_stale_total");
+        addApiStatusHeaders(reply, staleResponse.apiStatus);
         reply.header("x-ymir-cache", "memory-stale");
         reply.header("x-ymir-snapshot", "skip");
         addTimingHeaders(reply, timing, startedAt);
         logTiming(request.log, timing, "memory-stale", staleResponse.objects.length);
+        logPipeline(request.log, "warn", "[SCENE_API]", "response_from_stale_memory_cache", {
+          apiStatus: staleResponse.apiStatus,
+          objectsReturned: staleResponse.objects.length
+        });
 
         return staleResponse;
       }
@@ -688,8 +956,11 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
       request.log.error({ error }, sceneApiError.message);
 
       if (sceneApiError.statusCode === 502 || sceneApiError.statusCode === 504) {
+        const fallbackFeedStatus: SceneApiFeedStatus =
+          sceneApiError.statusCode === 504 ? "timeout" : "error";
         const response = sceneResponseSchema.parse(
           buildSceneResponse([], {
+            apiStatus: createApiStatus("live", fallbackFeedStatus),
             generatedAt,
             includeTrajectories: false,
             maxObjects: MAX_SCENE_OBJECTS,
@@ -699,10 +970,17 @@ export const registerSceneRoute = (server: FastifyInstance, options: SceneRouteO
           })
         );
         metrics.increment("scene_empty_fallback_total");
+        addApiStatusHeaders(reply, response.apiStatus);
         reply.header("x-ymir-cache", "empty-fallback");
         reply.header("x-ymir-snapshot", "skip");
         addTimingHeaders(reply, timing, startedAt);
         logTiming(request.log, timing, "empty-fallback", response.objects.length);
+        logPipeline(request.log, "warn", "[SCENE_API]", "empty_fallback_response", {
+          apiStatus: response.apiStatus,
+          objectsReturned: response.objects.length,
+          reason: sceneApiError.message,
+          statusCode: sceneApiError.statusCode
+        });
 
         return response;
       }

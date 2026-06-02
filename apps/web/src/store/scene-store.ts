@@ -9,17 +9,25 @@ import type {
 import { createSceneState, setSceneStateTimeOffset } from "@ymir/simulation";
 import { create } from "zustand";
 
+export interface SelectionState {
+  readonly type: "body" | "neo";
+  readonly id: string;
+  readonly focused: boolean;
+}
+
 interface SceneStore {
+  readonly clearSelection: () => void;
   readonly errorMessage: string | null;
   readonly educationalMode: boolean;
   readonly isPlaying: boolean;
   readonly isLoading: boolean;
   readonly scene: SceneResponse | null;
   readonly scientificMode: boolean;
+  readonly selection: SelectionState | null;
   readonly state: DomainSceneState;
+  readonly timeDirection: -1 | 1;
   readonly timeOffsetHours: number;
   readonly timelineCenterTime: string;
-  readonly selectObject: (objectId: string | null) => void;
   readonly setError: (message: string | null) => void;
   readonly setEducationalMode: (educationalMode: boolean) => void;
   readonly setIsPlaying: (isPlaying: boolean) => void;
@@ -30,9 +38,11 @@ interface SceneStore {
   readonly setScene: (scene: SceneResponse) => void;
   readonly setScientificMode: (scientificMode: boolean) => void;
   readonly setSearchQuery: (searchQuery: string) => void;
+  readonly setSelection: (selection: SelectionState) => void;
   readonly setShowOrbits: (showOrbits: boolean) => void;
   readonly setSortBy: (sortBy: SceneSortMode) => void;
   readonly setSpeedMultiplier: (speedMultiplier: number) => void;
+  readonly setTimeDirection: (timeDirection: -1 | 1) => void;
   readonly setTimeOffsetHours: (hours: number) => void;
 }
 
@@ -53,14 +63,17 @@ export const useSceneStore = create<SceneStore>((set) => {
     isLoading: true,
     scene: null,
     scientificMode: false,
+    selection: null,
     state: createSceneState({}, initialTime),
+    timeDirection: 1,
     timeOffsetHours: 0,
     timelineCenterTime: initialTime,
-    selectObject: (objectId) => {
+    clearSelection: () => {
       set((store) => ({
+        selection: null,
         state: {
           ...store.state,
-          selectedObjectId: objectId
+          selectedObjectId: null
         }
       }));
     },
@@ -107,6 +120,15 @@ export const useSceneStore = create<SceneStore>((set) => {
       set((store) => ({
         scene,
         timelineCenterTime: store.scene === null ? scene.generatedAt : store.timelineCenterTime,
+        selection:
+          store.selection ??
+          (scene.state.selectedObjectId === null
+            ? null
+            : {
+                type: "neo",
+                id: scene.state.selectedObjectId,
+                focused: true
+              }),
         state: {
           ...store.state,
           selectedObjectId: store.state.selectedObjectId ?? scene.state.selectedObjectId ?? null
@@ -121,6 +143,15 @@ export const useSceneStore = create<SceneStore>((set) => {
         state: {
           ...store.state,
           searchQuery
+        }
+      }));
+    },
+    setSelection: (selection) => {
+      set((store) => ({
+        selection,
+        state: {
+          ...store.state,
+          selectedObjectId: selection.type === "neo" ? selection.id : null
         }
       }));
     },
@@ -147,6 +178,9 @@ export const useSceneStore = create<SceneStore>((set) => {
           speedMultiplier
         }
       }));
+    },
+    setTimeDirection: (timeDirection) => {
+      set({ timeDirection });
     },
     setTimeOffsetHours: (hours) => {
       set((store) => ({
