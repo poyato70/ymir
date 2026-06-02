@@ -41,7 +41,7 @@ const mobileHudClassNames: Record<MobileHudState, string> = {
 };
 
 const MOBILE_QUERY = "(max-width: 860px)";
-const MOBILE_BUILD_STAMP = "Ymir v0.2 · 2026-06-02";
+const MOBILE_BUILD_STAMP = "Ymir v0.2.1 · 2026-06-02";
 
 const getInitialMobileMatch = (): boolean =>
   typeof window === "undefined" ? false : window.matchMedia(MOBILE_QUERY).matches;

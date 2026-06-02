@@ -637,6 +637,9 @@ const getOrbitalPosition = ({
   return new Vector3(Math.cos(orbitAngle) * orbitRadius, y, Math.sin(orbitAngle) * orbitRadius);
 };
 
+const getBodyHitRadius = (radius: number, multiplier: number, minimum: number): number =>
+  Math.max(radius * multiplier, minimum);
+
 const getPlanetRuntime = (
   planet: PlanetDefinition,
   elapsedSeconds: number,
@@ -1230,13 +1233,17 @@ function PlanetMesh({
     [planet.id]
   );
   const earthNormalScale = useMemo(() => new Vector2(0.26, 0.26), []);
-  const initialRuntime = useMemo(() => getPlanetRuntime(planet, 0, scaleMode), [planet, scaleMode]);
+  const initialRuntime = useMemo(
+    () => getPlanetRuntime(planet, clockRef.current.orbitalElapsedSeconds, scaleMode),
+    [clockRef, planet, scaleMode]
+  );
   const initialPositionRef = useRef<Vector3>(getOrbitalPosition(initialRuntime));
   const bodyRef = useRef<Mesh | null>(null);
   const cloudRef = useRef<Mesh | null>(null);
   const groupRef = useRef<Group | null>(null);
   const ringRef = useRef<Mesh | null>(null);
   const runtimeRef = useRef<OrbitalRuntime>(initialRuntime);
+  const runtimeRevisionRef = useRef(clockRef.current.revision);
   const [isHovered, setIsHovered] = useState(false);
   const labelPosition = [0, planet.radius + 0.18, 0] as const;
 
@@ -1249,6 +1256,12 @@ function PlanetMesh({
 
     const clock = clockRef.current;
     const runtime = runtimeRef.current;
+
+    if (runtimeRevisionRef.current !== clock.revision) {
+      runtime.orbitAngle = planet.orbitAngle + planet.orbitSpeed * clock.orbitalElapsedSeconds;
+      runtimeRevisionRef.current = clock.revision;
+    }
+
     const orbitDelta =
       clock.mode === "realtime" ? clock.smoothedDeltaSeconds : clock.scaledDeltaSeconds;
     runtime.orbitAngle += runtime.orbitSpeed * orbitDelta;
@@ -1302,6 +1315,15 @@ function PlanetMesh({
           roughness={planet.texture === "earth" ? 0.42 : planet.id === "saturn" ? 0.72 : 0.66}
           {...(earthTextures === null ? {} : { normalScale: earthNormalScale })}
         />
+      </mesh>
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(planet.id);
+        }}
+      >
+        <sphereGeometry args={[getBodyHitRadius(planet.radius, 2.25, 0.18), 20, 20]} />
+        <meshBasicMaterial depthWrite={false} opacity={0} transparent />
       </mesh>
       {planet.id === "earth" && earthTextures !== null ? (
         <>
@@ -1465,6 +1487,15 @@ function MoonMesh({
           <sphereGeometry args={[moon.radius, 24, 24]} />
           <meshStandardMaterial color={moon.displayColor} roughness={0.88} />
         </mesh>
+        <mesh
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect(moon.id);
+          }}
+        >
+          <sphereGeometry args={[getBodyHitRadius(moon.radius, 3.2, 0.07), 14, 14]} />
+          <meshBasicMaterial depthWrite={false} opacity={0} transparent />
+        </mesh>
         {isSelected ? (
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <ringGeometry args={[moon.radius * 1.8, moon.radius * 2.15, 36]} />
@@ -1547,6 +1578,15 @@ function MinorBodyMesh({
         <icosahedronGeometry args={[body.radius, 1]} />
         <meshStandardMaterial color={body.displayColor} roughness={0.92} />
       </mesh>
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(body.id);
+        }}
+      >
+        <sphereGeometry args={[getBodyHitRadius(body.radius, 2.8, 0.11), 14, 14]} />
+        <meshBasicMaterial depthWrite={false} opacity={0} transparent />
+      </mesh>
       {body.type === "Comet" ? (
         <mesh rotation={[0.2, 0.8, -0.35]} position={[-body.radius * 1.7, 0, 0]}>
           <coneGeometry args={[body.radius * 0.85, body.radius * 4.8, 18]} />
@@ -1577,7 +1617,6 @@ function MinorBodyMesh({
 
 interface RegionBandProps {
   readonly labelDensity: LabelDensity;
-  readonly onSelect: (bodyId: ReferenceBodyId) => void;
   readonly region: RegionDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
@@ -1585,7 +1624,6 @@ interface RegionBandProps {
 
 function RegionBand({
   labelDensity,
-  onSelect,
   region,
   scaleMode,
   selectedBodyId
@@ -1610,13 +1648,7 @@ function RegionBand({
 
   return (
     <group>
-      <mesh
-        rotation={[Math.PI / 2, 0, 0]}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(region.id);
-        }}
-      >
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
         <ringGeometry args={[innerRadius, outerRadius, 192]} />
         <meshBasicMaterial
           color={region.displayColor}
@@ -1668,7 +1700,6 @@ function RegionBand({
 
 interface OortCloudShellProps {
   readonly labelDensity: LabelDensity;
-  readonly onSelect: (bodyId: ReferenceBodyId) => void;
   readonly region: RegionDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
@@ -1676,7 +1707,6 @@ interface OortCloudShellProps {
 
 function OortCloudShell({
   labelDensity,
-  onSelect,
   region,
   scaleMode,
   selectedBodyId
@@ -1691,13 +1721,7 @@ function OortCloudShell({
 
   return (
     <group>
-      <points
-        geometry={geometry}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(region.id);
-        }}
-      >
+      <points geometry={geometry}>
         <pointsMaterial
           blending={AdditiveBlending}
           color={region.displayColor}
@@ -1791,6 +1815,15 @@ export function SolarSystemReference({
           roughness={0.22}
         />
       </mesh>
+      <mesh
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelectBody("sun");
+        }}
+      >
+        <sphereGeometry args={[SUN_RADIUS * 1.18, 32, 32]} />
+        <meshBasicMaterial depthWrite={false} opacity={0} transparent />
+      </mesh>
       <mesh>
         <sphereGeometry args={[SUN_GLOW_RADIUS, 72, 72]} />
         <meshBasicMaterial
@@ -1838,7 +1871,6 @@ export function SolarSystemReference({
           <OortCloudShell
             key={region.id}
             labelDensity={labelDensity}
-            onSelect={onSelectBody}
             region={region}
             scaleMode={scaleMode}
             selectedBodyId={selectedBodyId}
@@ -1847,7 +1879,6 @@ export function SolarSystemReference({
           <RegionBand
             key={region.id}
             labelDensity={labelDensity}
-            onSelect={onSelectBody}
             region={region}
             scaleMode={scaleMode}
             selectedBodyId={selectedBodyId}
