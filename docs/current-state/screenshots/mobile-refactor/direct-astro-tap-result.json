@@ -1,0 +1,14 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "tap": {
+    "x": 198,
+    "y": 615
+  },
+  "result": "PASS",
+  "selectedId": "saturn",
+  "hasSaturnCard": true,
+  "screenshot": "docs/current-state/screenshots/mobile-refactor/mobile-390x844-direct-saturn-tap.png"
+}

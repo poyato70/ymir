@@ -1,0 +1,126 @@
+{
+  "debug": {
+    "cameraPosition": [
+      -0.04692374822524714,
+      12.800000000000004,
+      23.55940992213831
+    ],
+    "cameraTargetDistance": 25.280406419922834,
+    "controlsEnablePan": true,
+    "controlsEnableRotate": true,
+    "controlsEnableZoom": true,
+    "controlsEnabled": true,
+    "controlsTarget": [
+      2.330590798832861,
+      0,
+      1.8890067571069211
+    ],
+    "followEnabled": true,
+    "lastPointerEvent": null,
+    "lastWheelEvent": null,
+    "mode": "follow",
+    "offsetLength": 25.280406419922834,
+    "selectedId": "earth",
+    "targetWorldPosition": [
+      2.330590798832861,
+      0,
+      1.8890067571069211
+    ],
+    "timestamp": 5913.20000000298,
+    "userInteractionActive": false,
+    "zoomedIn": false
+  },
+  "probes": [
+    {
+      "element": {
+        "className": null,
+        "tagName": "canvas",
+        "text": ""
+      },
+      "name": "free-tested",
+      "x": 760,
+      "y": 360
+    },
+    {
+      "element": {
+        "className": "focus-image",
+        "tagName": "img",
+        "text": ""
+      },
+      "name": "focus-card",
+      "x": 120,
+      "y": 120
+    },
+    {
+      "element": {
+        "className": null,
+        "tagName": "canvas",
+        "text": ""
+      },
+      "name": "timeline",
+      "x": 260,
+      "y": 720
+    },
+    {
+      "element": {
+        "className": null,
+        "tagName": "canvas",
+        "text": ""
+      },
+      "name": "near-planet-ish",
+      "x": 520,
+      "y": 430
+    }
+  ],
+  "rects": [
+    {
+      "areaPct": 9.25,
+      "bottom": 320.046875,
+      "height": 302.046875,
+      "left": 18,
+      "right": 638,
+      "selector": ".focus-card",
+      "text": "ClosePlanetSolar System > Sun > EarthEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMoons1Earth is the reference bod",
+      "top": 18,
+      "width": 620
+    },
+    {
+      "areaPct": 5.9,
+      "bottom": 1057,
+      "height": 166,
+      "left": 18,
+      "right": 738,
+      "selector": ".timeline-panel",
+      "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:12 PM0.1h1x10x100x1,000x",
+      "top": 891,
+      "width": 720
+    },
+    {
+      "areaPct": 2.1,
+      "bottom": 99.8125,
+      "height": 81.8125,
+      "left": 460,
+      "right": 980,
+      "selector": ".simulation-notice",
+      "text": "Animacao simuladaA cena iniciou em Simulation, Play e 100x. Para uma visao em tempo real, clique em Realtime.Fechar",
+      "top": 18,
+      "width": 520
+    },
+    {
+      "areaPct": 20,
+      "bottom": 1125,
+      "height": 1125,
+      "left": 1440,
+      "right": 1800,
+      "selector": ".side-panel-shell",
+      "text": "YmirSolar System ExplorerlowmediumhighunknownScientific modeEducational modeSearchDistanceAll0.05 AU0.10 AU0.20 AU0.50 A",
+      "top": 0,
+      "width": 360
+    }
+  ],
+  "viewport": {
+    "area": 2025000,
+    "height": 1125,
+    "width": 1800
+  }
+}

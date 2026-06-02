@@ -1,0 +1,595 @@
+{
+  "desktop": {
+    "initialDebug": {
+      "cameraPosition": [
+        0,
+        12.800000000000002,
+        23.5
+      ],
+      "cameraTargetDistance": 26.75985799663369,
+      "controlsTarget": [
+        0,
+        0,
+        0
+      ],
+      "followEnabled": false,
+      "mode": "free",
+      "offsetLength": null,
+      "selectedId": null,
+      "targetWorldPosition": null,
+      "offsetVector": [
+        0,
+        12.800000000000002,
+        23.5
+      ],
+      "offsetDirection": [
+        0,
+        0.4783283977669166,
+        0.8781810427751983
+      ],
+      "offsetDistance": 26.759857996633688
+    },
+    "afterSelection": {
+      "title": "Neptune",
+      "debug": {
+        "cameraPosition": [
+          0,
+          12.800000000000002,
+          23.5
+        ],
+        "cameraTargetDistance": 26.75985799663369,
+        "controlsTarget": [
+          0,
+          0,
+          0
+        ],
+        "followEnabled": false,
+        "mode": "free",
+        "offsetLength": 19.091306088362273,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.571699885214751,
+          0.08343953388438026,
+          10.8675094027412
+        ],
+        "offsetVector": [
+          0,
+          12.800000000000002,
+          23.5
+        ],
+        "offsetDirection": [
+          0,
+          0.4783283977669166,
+          0.8781810427751983
+        ],
+        "offsetDistance": 26.759857996633688
+      }
+    },
+    "zoom": {
+      "title": "Neptune",
+      "actions": "FollowReset zoomMore info",
+      "afterZoom": {
+        "cameraPosition": [
+          13.175640162027822,
+          0.5656502259767089,
+          1.3431648180905278
+        ],
+        "cameraTargetDistance": 1.3009000428212134,
+        "controlsTarget": [
+          12.687492742950619,
+          0.002127539502105143,
+          0.27709952905380736
+        ],
+        "followEnabled": false,
+        "mode": "zoom-transition",
+        "offsetLength": 11.601915400755429,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.569809034937034,
+          0.08344831119278753,
+          10.868652595628388
+        ],
+        "offsetVector": [
+          0.4881474190772028,
+          0.5635226864746038,
+          1.0660652890367204
+        ],
+        "offsetDirection": [
+          0.375238222007108,
+          0.4331790821164961,
+          0.8194828610542468
+        ],
+        "offsetDistance": 1.3009000428212136
+      },
+      "afterZoomWait": {
+        "cameraPosition": [
+          13.28080137035421,
+          0.48906789642840415,
+          1.2054179593027263
+        ],
+        "cameraTargetDistance": 1.2000000000000002,
+        "controlsTarget": [
+          12.6964399994434,
+          0.002129039849101159,
+          0.27729494044128195
+        ],
+        "followEnabled": false,
+        "mode": "zoom-transition",
+        "offsetLength": 11.772405952420177,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.569430841015203,
+          0.08345006635136486,
+          10.86888119472829
+        ],
+        "offsetVector": [
+          0.5843613709108091,
+          0.48693885657930297,
+          0.9281230188614444
+        ],
+        "offsetDirection": [
+          0.48696780909234094,
+          0.4057823804827525,
+          0.7734358490512038
+        ],
+        "offsetDistance": 1.2
+      },
+      "distanceDriftAfterSettled": 0.10090004282121368,
+      "modeAfterWait": "zoom-transition",
+      "followEnabledAfterWait": false,
+      "afterDrag": {
+        "cameraPosition": [
+          13.241346622112097,
+          0.5181644930170549,
+          1.2139836180461474
+        ],
+        "cameraTargetDistance": 1.2000000000000002,
+        "controlsTarget": [
+          12.696972122146214,
+          0.0021291290796601934,
+          0.27730656219771055
+        ],
+        "followEnabled": false,
+        "mode": "zoom-transition",
+        "offsetLength": 11.74702588624312,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.566546850836309,
+          0.08346344611287729,
+          10.87062383011075
+        ],
+        "offsetVector": [
+          0.5443744999658833,
+          0.5160353639373947,
+          0.9366770558484369
+        ],
+        "offsetDirection": [
+          0.453645416638236,
+          0.43002946994782887,
+          0.7805642132070306
+        ],
+        "offsetDistance": 1.2000000000000002
+      },
+      "angleChangeAfterDrag": 2.3964241615969857
+    },
+    "follow": {
+      "actions": "Stop followZoomMore info",
+      "start": {
+        "cameraPosition": [
+          0.35855588267863503,
+          12.465844652480806,
+          22.8890212666603
+        ],
+        "cameraTargetDistance": 18.337209171425023,
+        "controlsTarget": [
+          6.564655458779866,
+          0.08347221653743668,
+          10.871766126417166
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.337209171425023,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.564655458779866,
+          0.08347221653743668,
+          10.871766126417166
+        ],
+        "offsetVector": [
+          -6.206099576101231,
+          12.382372435943369,
+          12.017255140243135
+        ],
+        "offsetDirection": [
+          -0.33844297232384907,
+          0.675259376723416,
+          0.6553480972976897
+        ],
+        "offsetDistance": 18.337209171425023
+      },
+      "later": {
+        "cameraPosition": [
+          0.3579195166169775,
+          12.46605858002806,
+          22.88884458329131
+        ],
+        "cameraTargetDistance": 18.337209171425012,
+        "controlsTarget": [
+          6.564324444737845,
+          0.08347375110197049,
+          10.871965994438042
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.337209171425012,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.564324444737845,
+          0.08347375110197049,
+          10.871965994438042
+        ],
+        "offsetVector": [
+          -6.206404928120867,
+          12.38258482892609,
+          12.016878588853267
+        ],
+        "offsetDirection": [
+          -0.3384596243681588,
+          0.6752709593465263,
+          0.655327562472224
+        ],
+        "offsetDistance": 18.337209171425016
+      },
+      "targetMovedDistance": 0.00038667800127828396,
+      "cameraMovedDistance": 0.0006942217029030456,
+      "afterWheel": {
+        "cameraPosition": [
+          0.35708354009151844,
+          12.466149958065431,
+          22.889116658817503
+        ],
+        "cameraTargetDistance": 18.337209171425012,
+        "controlsTarget": [
+          6.563615108446112,
+          0.0834770391939576,
+          10.872394249114494
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.337209171425012,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.563615108446112,
+          0.0834770391939576,
+          10.872394249114494
+        ],
+        "offsetVector": [
+          -6.206531568354594,
+          12.382672918871474,
+          12.016722409703009
+        ],
+        "offsetDirection": [
+          -0.33846653055723824,
+          0.6752757632370509,
+          0.6553190454100694
+        ],
+        "offsetDistance": 18.337209171425012
+      },
+      "afterWheelWait": {
+        "cameraPosition": [
+          0.35688887506408573,
+          12.466154663384792,
+          22.889224064348497
+        ],
+        "cameraTargetDistance": 18.337209171425012,
+        "controlsTarget": [
+          6.563425947382408,
+          0.0834779159584782,
+          10.87250844254569
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.337209171425012,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.563425947382408,
+          0.0834779159584782,
+          10.87250844254569
+        ],
+        "offsetVector": [
+          -6.206537072318322,
+          12.382676747426313,
+          12.016715621802806
+        ],
+        "offsetDirection": [
+          -0.3384668307099865,
+          0.6752759720231755,
+          0.655318675239225
+        ],
+        "offsetDistance": 18.337209171425012
+      },
+      "wheelDistanceChange": -1.0658141036401503e-14,
+      "wheelDistanceDriftAfterWait": 0,
+      "afterDrag": {
+        "cameraPosition": [
+          6.5612350341473356,
+          18.420697168350056,
+          10.87381150413638
+        ],
+        "cameraTargetDistance": 18.33720917142501,
+        "controlsTarget": [
+          6.561250452369141,
+          0.08348799693421646,
+          10.873821430448716
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.33720917142501,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.561250452369141,
+          0.08348799693421646,
+          10.873821430448716
+        ],
+        "offsetVector": [
+          -0.00001541822180506358,
+          18.33720917141584,
+          -0.000009926312335650778
+        ],
+        "offsetDirection": [
+          -8.408161602415429e-7,
+          0.9999999999995,
+          -5.413207780341523e-7
+        ],
+        "offsetDistance": 18.33720917142501
+      },
+      "afterDragWait": {
+        "cameraPosition": [
+          6.560951771342548,
+          18.420698483013563,
+          10.873981971193267
+        ],
+        "cameraTargetDistance": 18.33720917142501,
+        "controlsTarget": [
+          6.5609666727800775,
+          0.08348931159772388,
+          10.873992657651977
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.33720917142501,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.5609666727800775,
+          0.08348931159772388,
+          10.873992657651977
+        ],
+        "offsetVector": [
+          -0.000014901437529246664,
+          18.33720917141584,
+          -0.000010686458709940894
+        ],
+        "offsetDirection": [
+          -8.126338850116663e-7,
+          0.9999999999995,
+          -5.827745438271856e-7
+        ],
+        "offsetDistance": 18.33720917142501
+      },
+      "dragAngleChange": 47.5244207656191,
+      "dragAngleDriftAfterWait": 0.0000030783246591999756
+    },
+    "simulation": {
+      "after1000": {
+        "cameraPosition": [
+          6.555657574786644,
+          18.420722996641985,
+          10.87717430003379
+        ],
+        "cameraTargetDistance": 18.337209171425,
+        "controlsTarget": [
+          6.555672160283923,
+          0.08351382522615428,
+          10.87718541383194
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.337209171425,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.555672160283923,
+          0.08351382522615428,
+          10.87718541383194
+        ],
+        "offsetVector": [
+          -0.00001458549727928471,
+          18.33720917141583,
+          -0.000011113798150219623
+        ],
+        "offsetDirection": [
+          -7.954044229376732e-7,
+          0.9999999999995,
+          -6.06079041053768e-7
+        ],
+        "offsetDistance": 18.337209171425
+      },
+      "afterReverse": {
+        "cameraPosition": [
+          6.555667632734916,
+          18.42072295010729,
+          10.877168236866837
+        ],
+        "cameraTargetDistance": 18.33720917142499,
+        "controlsTarget": [
+          6.55568221648141,
+          0.08351377869146828,
+          10.877179352962301
+        ],
+        "followEnabled": true,
+        "mode": "follow",
+        "offsetLength": 18.33720917142499,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.55568221648141,
+          0.08351377869146828,
+          10.877179352962301
+        ],
+        "offsetVector": [
+          -0.00001458374649399019,
+          18.33720917141582,
+          -0.000011116095464558384
+        ],
+        "offsetDirection": [
+          -7.953089457427442e-7,
+          0.9999999999995,
+          -6.062043226229146e-7
+        ],
+        "offsetDistance": 18.33720917142499
+      },
+      "titleAfterReverse": "Neptune",
+      "actionsAfterReverse": "Stop followZoomMore info"
+    },
+    "stopAndEmpty": {
+      "afterStop": {
+        "cameraPosition": [
+          6.561344031396052,
+          18.420696667245185,
+          10.873745048273083
+        ],
+        "cameraTargetDistance": 18.33720917142499,
+        "controlsTarget": [
+          6.561358615054826,
+          0.08348749582936314,
+          10.873756164483632
+        ],
+        "followEnabled": false,
+        "mode": "free",
+        "offsetLength": 18.33722492272936,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.5646690267115755,
+          0.08347215363493148,
+          10.871757933735173
+        ],
+        "offsetVector": [
+          -0.000014583658773936747,
+          18.33720917141582,
+          -0.000011116210549388938
+        ],
+        "offsetDirection": [
+          -7.953041620238793e-7,
+          0.9999999999995,
+          -6.062105986504976e-7
+        ],
+        "offsetDistance": 18.33720917142499
+      },
+      "afterEmpty": {
+        "cameraPosition": [
+          6.561344031397927,
+          18.420696667245185,
+          10.873745048270624
+        ],
+        "cameraTargetDistance": 18.33720917142499,
+        "controlsTarget": [
+          6.561358615054826,
+          0.08348749582936314,
+          10.873756164483632
+        ],
+        "followEnabled": false,
+        "mode": "free",
+        "offsetLength": 18.3372342930358,
+        "selectedId": "neptune",
+        "targetWorldPosition": [
+          6.5665604173424335,
+          0.08346338319224882,
+          10.870615635068308
+        ],
+        "offsetVector": [
+          -0.000014583656898992103,
+          18.33720917141582,
+          -0.000011116213007866804
+        ],
+        "offsetDirection": [
+          -7.953040597757877e-7,
+          0.9999999999995,
+          -6.062107327209465e-7
+        ],
+        "offsetDistance": 18.33720917142499
+      },
+      "titleAfterEmpty": "Neptune",
+      "actionsAfterEmpty": "FollowZoomMore info"
+    }
+  },
+  "mobile": {
+    "title": "Earth",
+    "follow": {
+      "cameraPosition": [
+        -0.00019354953936723263,
+        12.800000000000002,
+        23.51074976700263
+      ],
+      "cameraTargetDistance": 26.88502055423903,
+      "controlsTarget": [
+        2.9994122577883866,
+        0,
+        0.05938103930358439
+      ],
+      "followEnabled": true,
+      "mode": "follow",
+      "offsetLength": 26.88502055423903,
+      "selectedId": "earth",
+      "targetWorldPosition": [
+        2.9994122577883866,
+        0,
+        0.05938103930358439
+      ],
+      "offsetVector": [
+        -2.999605807327754,
+        12.800000000000002,
+        23.451368727699045
+      ],
+      "offsetDirection": [
+        -0.11157163898298743,
+        0.4761015515750384,
+        0.8722838310793631
+      ],
+      "offsetDistance": 26.88502055423903
+    },
+    "stopCount": 1,
+    "afterStop": {
+      "cameraPosition": [
+        -0.001139759358793846,
+        12.8,
+        23.547292443105693
+      ],
+      "cameraTargetDistance": 26.885020554239027,
+      "controlsTarget": [
+        2.998466047968958,
+        0,
+        0.09592371540665103
+      ],
+      "followEnabled": false,
+      "mode": "free",
+      "offsetLength": 26.877490308348314,
+      "selectedId": "earth",
+      "targetWorldPosition": [
+        2.9981787044437307,
+        0,
+        0.10452012351749264
+      ],
+      "offsetVector": [
+        -2.999605807327752,
+        12.8,
+        23.45136872769904
+      ],
+      "offsetDirection": [
+        -0.11157163898298739,
+        0.4761015515750384,
+        0.8722838310793631
+      ],
+      "offsetDistance": 26.885020554239027
+    },
+    "cardText": "PlanetEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMore InfoFollowClose"
+  },
+  "errors": []
+}

@@ -41,7 +41,7 @@ const mobileHudClassNames: Record<MobileHudState, string> = {
 };
 
 const MOBILE_QUERY = "(max-width: 860px)";
-const MOBILE_BUILD_STAMP = "Ymir v0.2.1 · 2026-06-02";
+const MOBILE_BUILD_STAMP = "Ymir v0.2.2 · 2026-06-02";
 
 const getInitialMobileMatch = (): boolean =>
   typeof window === "undefined" ? false : window.matchMedia(MOBILE_QUERY).matches;
@@ -91,6 +91,7 @@ export function App(): JSX.Element {
   const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
   const [showSimulationNotice, setShowSimulationNotice] = useState(true);
   const [zoomedIn, setZoomedIn] = useState(false);
+  const [zoomRequestId, setZoomRequestId] = useState(0);
   const mobileHudDimTimerRef = useRef<number | null>(null);
   const mobileHudIdleTimerRef = useRef<number | null>(null);
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
@@ -337,6 +338,7 @@ export function App(): JSX.Element {
           labelDensity={labelDensity}
           backgroundMode={backgroundMode}
           zoomedIn={zoomedIn}
+          zoomRequestId={zoomRequestId}
         />
         {focusTarget === null ? null : (
           <FocusCard
@@ -349,6 +351,7 @@ export function App(): JSX.Element {
             }}
             onZoom={() => {
               setZoomedIn((value) => !value);
+              setZoomRequestId((value) => value + 1);
             }}
             target={focusTarget}
             zoomedIn={zoomedIn}

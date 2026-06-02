@@ -37,6 +37,7 @@ interface SceneViewportProps {
   readonly labelDensity: LabelDensity;
   readonly backgroundMode: BackgroundMode;
   readonly zoomedIn: boolean;
+  readonly zoomRequestId: number;
 }
 
 const CAMERA_CONFIG = {
@@ -53,9 +54,46 @@ const GL_CONFIG = {
 const ORIGIN = [0, 0, 0] as const;
 const COOL_LIGHT_POSITION = [8, 6, 10] as const;
 const CAMERA_FOLLOW_OFFSET = new Vector3(1.4, 1.1, 2.1);
+const CAMERA_ZOOM_OFFSET = CAMERA_FOLLOW_OFFSET.clone().multiplyScalar(0.52);
 const CAMERA_HOME = new Vector3(...CAMERA_CONFIG.position);
 const lerpFactorFromDelta = (deltaSeconds: number, stiffness: number): number =>
   1 - Math.exp(-stiffness * deltaSeconds);
+
+interface YmirCameraDebugState {
+  readonly cameraPosition: readonly [number, number, number];
+  readonly cameraTargetDistance: number | null;
+  readonly controlsTarget: readonly [number, number, number] | null;
+  readonly controlsEnabled: boolean | null;
+  readonly controlsEnablePan: boolean | null;
+  readonly controlsEnableRotate: boolean | null;
+  readonly controlsEnableZoom: boolean | null;
+  readonly followEnabled: boolean;
+  readonly lastPointerEvent: YmirCameraInputEvent | null;
+  readonly lastWheelEvent: YmirCameraInputEvent | null;
+  readonly mode: "follow" | "free" | "zoom-transition";
+  readonly offsetLength: number | null;
+  readonly selectedId: string | null;
+  readonly targetWorldPosition: readonly [number, number, number] | null;
+  readonly timestamp: number;
+  readonly userInteractionActive: boolean;
+  readonly zoomedIn: boolean;
+}
+
+interface YmirCameraInputEvent {
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly deltaY?: number;
+  readonly pointerType?: string;
+  readonly targetTagName: string | null;
+  readonly timestamp: number;
+}
+
+declare global {
+  interface Window {
+    __YMIR_CAMERA_DEBUG__?: YmirCameraDebugState;
+    __YMIR_CAMERA_DEBUG_HISTORY__?: YmirCameraDebugState[];
+  }
+}
 
 interface CameraRigProps {
   readonly clockRef: MutableRefObject<SimulationClockRef>;
@@ -66,6 +104,7 @@ interface CameraRigProps {
   readonly selectedBodyId: ReferenceBodyId | null;
   readonly selectedObject: SceneObject | null;
   readonly zoomedIn: boolean;
+  readonly zoomRequestId: number;
 }
 
 function CameraRig({
@@ -76,66 +115,207 @@ function CameraRig({
   scaleMode,
   selectedBodyId,
   selectedObject,
-  zoomedIn
+  zoomedIn,
+  zoomRequestId
 }: CameraRigProps): JSX.Element {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
+  const followKeyRef = useRef<string | null>(null);
   const isAnimatingRef = useRef(false);
+  const lastFollowTargetRef = useRef<Vector3 | null>(null);
+  const lastHistorySampleAtRef = useRef(0);
+  const lastPointerEventRef = useRef<YmirCameraInputEvent | null>(null);
+  const lastWheelEventRef = useRef<YmirCameraInputEvent | null>(null);
+  const registeredControlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const targetRef = useRef(new Vector3(...ORIGIN));
   const cameraTargetRef = useRef(CAMERA_HOME.clone());
+  const userInteractionActiveRef = useRef(false);
+
+  const getLiveFocusPosition = (): Vector3 | null => {
+    if (selectedBodyId !== null) {
+      return getReferenceBodyPositionAtElapsedSeconds(
+        selectedBodyId,
+        clockRef.current.orbitalElapsedSeconds,
+        scaleMode
+      );
+    }
+
+    if (selectedObject !== null) {
+      const position = getAsteroidPositionAtElapsedDays(
+        selectedObject,
+        clockRef.current.orbitalElapsedSeconds
+      );
+
+      return new Vector3(position.x, position.y, position.z);
+    }
+
+    return null;
+  };
 
   useEffect(() => {
-    const nextTarget = focusPosition ?? new Vector3(...ORIGIN);
-    const selectedOffset = zoomedIn
-      ? CAMERA_FOLLOW_OFFSET.clone().multiplyScalar(0.42)
-      : CAMERA_FOLLOW_OFFSET;
+    if (zoomRequestId === 0) {
+      return;
+    }
+
+    const zoomFocusPosition = getLiveFocusPosition() ?? focusPosition;
+    const nextTarget =
+      zoomedIn && zoomFocusPosition !== null ? zoomFocusPosition : new Vector3(...ORIGIN);
     const nextCameraPosition =
-      focusPosition === null ? CAMERA_HOME.clone() : focusPosition.clone().add(selectedOffset);
+      zoomedIn && zoomFocusPosition !== null
+        ? zoomFocusPosition.clone().add(CAMERA_ZOOM_OFFSET)
+        : CAMERA_HOME.clone();
 
     targetRef.current = nextTarget;
     cameraTargetRef.current = nextCameraPosition;
     isAnimatingRef.current = true;
-  }, [focusKey, zoomedIn]);
+  }, [focusPosition, zoomRequestId, zoomedIn]);
+
+  useEffect(() => {
+    if (!followSelection) {
+      followKeyRef.current = null;
+      lastFollowTargetRef.current = null;
+    }
+  }, [followSelection]);
+
+  useEffect(() => {
+    return () => {
+      if (import.meta.env.DEV) {
+        delete window.__YMIR_CAMERA_DEBUG_HISTORY__;
+        delete document.documentElement.dataset.ymirCameraDebug;
+        delete document.documentElement.dataset.ymirCameraDebugHistory;
+      }
+    };
+  }, []);
 
   useFrame(({ camera }) => {
-    if (!isAnimatingRef.current && !zoomedIn && !followSelection) {
-      return;
+    const deltaLerp = Math.max(clockRef.current.smoothedDeltaSeconds, 1 / 120);
+    const controls = controlsRef.current;
+    const liveFocusPosition = getLiveFocusPosition();
+    const selectedId = selectedBodyId ?? selectedObject?.id ?? null;
+    const activeMode: YmirCameraDebugState["mode"] = followSelection
+      ? "follow"
+      : isAnimatingRef.current
+        ? "zoom-transition"
+        : "free";
+
+    if (followSelection && controls !== null && liveFocusPosition !== null && focusKey !== null) {
+      const previousTarget = lastFollowTargetRef.current;
+
+      if (followKeyRef.current !== focusKey || previousTarget === null) {
+        controls.target.copy(liveFocusPosition);
+        lastFollowTargetRef.current = liveFocusPosition.clone();
+        followKeyRef.current = focusKey;
+        isAnimatingRef.current = false;
+      } else {
+        const targetDelta = liveFocusPosition.clone().sub(previousTarget);
+        camera.position.add(targetDelta);
+        controls.target.add(targetDelta);
+        previousTarget.copy(liveFocusPosition);
+      }
+
+      controls.update();
+    } else if (isAnimatingRef.current) {
+      camera.position.lerp(cameraTargetRef.current, lerpFactorFromDelta(deltaLerp, 4.8));
+      controls?.target.lerp(targetRef.current, lerpFactorFromDelta(deltaLerp, 7.2));
+      controls?.update();
+
+      if (
+        camera.position.distanceTo(cameraTargetRef.current) < 0.04 &&
+        (controls?.target.distanceTo(targetRef.current) ?? 0) < 0.04
+      ) {
+        isAnimatingRef.current = false;
+      }
+    } else {
+      controls?.update();
     }
 
-    const liveFocusPosition =
-      selectedBodyId !== null
-        ? getReferenceBodyPositionAtElapsedSeconds(
-            selectedBodyId,
-            clockRef.current.orbitalElapsedSeconds,
-            scaleMode
-          )
-        : selectedObject !== null
-          ? (() => {
-              const position = getAsteroidPositionAtElapsedDays(
-                selectedObject,
-                clockRef.current.orbitalElapsedSeconds
-              );
-              return new Vector3(position.x, position.y, position.z);
-            })()
-          : null;
-    const shouldTrackLivePosition = (zoomedIn || followSelection) && liveFocusPosition !== null;
-    const nextTarget = shouldTrackLivePosition ? liveFocusPosition : targetRef.current;
-    const selectedOffset = CAMERA_FOLLOW_OFFSET.clone().multiplyScalar(0.42);
-    const nextCameraPosition = shouldTrackLivePosition
-      ? liveFocusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
-      : cameraTargetRef.current;
+    if (import.meta.env.DEV) {
+      if (controls !== null && registeredControlsRef.current !== controls) {
+        registeredControlsRef.current = controls;
+        const controlsDomElement = controls.domElement;
 
-    const deltaLerp = Math.max(clockRef.current.smoothedDeltaSeconds, 1 / 120);
-    camera.position.lerp(nextCameraPosition, lerpFactorFromDelta(deltaLerp, 4.8));
-    controlsRef.current?.target.lerp(nextTarget, lerpFactorFromDelta(deltaLerp, 7.2));
-    controlsRef.current?.update();
+        controls.addEventListener("start", () => {
+          userInteractionActiveRef.current = true;
+        });
+        controls.addEventListener("end", () => {
+          userInteractionActiveRef.current = false;
+        });
 
-    if (
-      !zoomedIn &&
-      !followSelection &&
-      camera.position.distanceTo(nextCameraPosition) < 0.04 &&
-      (controlsRef.current?.target.distanceTo(nextTarget) ?? 0) < 0.04
-    ) {
-      isAnimatingRef.current = false;
+        if (controlsDomElement !== undefined) {
+          controlsDomElement.addEventListener(
+            "pointerdown",
+            (event: PointerEvent) => {
+              lastPointerEventRef.current = {
+                clientX: event.clientX,
+                clientY: event.clientY,
+                pointerType: event.pointerType,
+                targetTagName:
+                  event.target instanceof HTMLElement ? event.target.tagName.toLowerCase() : null,
+                timestamp: performance.now()
+              };
+            },
+            { passive: true }
+          );
+
+          controlsDomElement.addEventListener(
+            "wheel",
+            (event: WheelEvent) => {
+              lastWheelEventRef.current = {
+                clientX: event.clientX,
+                clientY: event.clientY,
+                deltaY: event.deltaY,
+                targetTagName:
+                  event.target instanceof HTMLElement ? event.target.tagName.toLowerCase() : null,
+                timestamp: performance.now()
+              };
+            },
+            { passive: true }
+          );
+        }
+      }
+
+      const controlsTarget = controls?.target ?? null;
+      const targetWorldPosition = liveFocusPosition ?? null;
+      const offsetLength =
+        targetWorldPosition === null ? null : camera.position.distanceTo(targetWorldPosition);
+      const timestamp = performance.now();
+
+      const debugState: YmirCameraDebugState = {
+        cameraPosition: [camera.position.x, camera.position.y, camera.position.z],
+        cameraTargetDistance:
+          controlsTarget === null ? null : camera.position.distanceTo(controlsTarget),
+        controlsTarget:
+          controlsTarget === null ? null : [controlsTarget.x, controlsTarget.y, controlsTarget.z],
+        controlsEnabled: controls?.enabled ?? null,
+        controlsEnablePan: controls?.enablePan ?? null,
+        controlsEnableRotate: controls?.enableRotate ?? null,
+        controlsEnableZoom: controls?.enableZoom ?? null,
+        followEnabled: followSelection,
+        lastPointerEvent: lastPointerEventRef.current,
+        lastWheelEvent: lastWheelEventRef.current,
+        mode: activeMode,
+        offsetLength,
+        selectedId,
+        targetWorldPosition:
+          targetWorldPosition === null
+            ? null
+            : [targetWorldPosition.x, targetWorldPosition.y, targetWorldPosition.z],
+        timestamp,
+        userInteractionActive: userInteractionActiveRef.current,
+        zoomedIn
+      };
+
+      window.__YMIR_CAMERA_DEBUG__ = debugState;
+      document.documentElement.dataset.ymirCameraDebug = JSON.stringify(debugState);
+
+      if (timestamp - lastHistorySampleAtRef.current >= 250) {
+        const history = window.__YMIR_CAMERA_DEBUG_HISTORY__ ?? [];
+        history.push(debugState);
+        window.__YMIR_CAMERA_DEBUG_HISTORY__ = history.slice(-240);
+        document.documentElement.dataset.ymirCameraDebugHistory = JSON.stringify(
+          window.__YMIR_CAMERA_DEBUG_HISTORY__
+        );
+        lastHistorySampleAtRef.current = timestamp;
+      }
     }
   });
 
@@ -165,7 +345,8 @@ export function SceneViewport({
   followSelection,
   labelDensity,
   backgroundMode,
-  zoomedIn
+  zoomedIn,
+  zoomRequestId
 }: SceneViewportProps): JSX.Element {
   const selectedObject = useMemo(
     () => objects.find((sceneObject) => sceneObject.id === selectedObjectId) ?? null,
@@ -248,6 +429,7 @@ export function SceneViewport({
         selectedBodyId={selectedBodyId}
         selectedObject={selectedObject}
         zoomedIn={zoomedIn}
+        zoomRequestId={zoomRequestId}
       />
     </Canvas>
   );

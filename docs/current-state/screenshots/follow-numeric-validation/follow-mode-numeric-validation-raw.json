@@ -1,0 +1,351 @@
+{
+  "snapshots": {
+    "followT0": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -0.014785,
+        12.8,
+        23.596009
+      ],
+      "controlsTarget": [
+        2.957267,
+        0,
+        0.504554
+      ],
+      "targetWorldPosition": [
+        2.957267,
+        0,
+        0.504554
+      ],
+      "offset": [
+        -2.972052,
+        12.8,
+        23.091455
+      ],
+      "offsetLength": 26.56856,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 26.56856
+    },
+    "followT3": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -0.109073,
+        12.8,
+        23.987753
+      ],
+      "controlsTarget": [
+        2.862979,
+        0,
+        0.896298
+      ],
+      "targetWorldPosition": [
+        2.862979,
+        0,
+        0.896298
+      ],
+      "offset": [
+        -2.972052,
+        12.8,
+        23.091455
+      ],
+      "offsetLength": 26.56856,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 26.56856
+    },
+    "afterDrag": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -1.188633,
+        26.317972,
+        0.687559
+      ],
+      "controlsTarget": [
+        2.184892,
+        0,
+        2.055783
+      ],
+      "targetWorldPosition": [
+        2.184892,
+        0,
+        2.055783
+      ],
+      "offset": [
+        -3.373525,
+        26.317972,
+        -1.368224
+      ],
+      "offsetLength": 26.56856,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 26.56856
+    },
+    "afterDragNext": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -0.490387,
+        26.414015,
+        0.920373
+      ],
+      "controlsTarget": [
+        2.094488,
+        0,
+        2.147817
+      ],
+      "targetWorldPosition": [
+        2.094488,
+        0,
+        2.147817
+      ],
+      "offset": [
+        -2.584875,
+        26.414015,
+        -1.227444
+      ],
+      "offsetLength": 26.56856,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 26.56856
+    },
+    "afterWheel": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -0.445869,
+        27.849064,
+        1.200662
+      ],
+      "controlsTarget": [
+        1.834952,
+        0,
+        2.373384
+      ],
+      "targetWorldPosition": [
+        1.834952,
+        0,
+        2.373384
+      ],
+      "offset": [
+        -2.280821,
+        27.849064,
+        -1.172722
+      ],
+      "offsetLength": 27.966905,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 27.966905
+    },
+    "afterWheelNext": {
+      "mode": "follow",
+      "selectedId": "earth",
+      "followEnabled": true,
+      "cameraPosition": [
+        -0.530848,
+        27.850835,
+        1.283104
+      ],
+      "controlsTarget": [
+        1.731217,
+        0,
+        2.450079
+      ],
+      "targetWorldPosition": [
+        1.731217,
+        0,
+        2.450079
+      ],
+      "offset": [
+        -2.262065,
+        27.850835,
+        -1.166975
+      ],
+      "offsetLength": 27.966905,
+      "controlsTargetError": 0,
+      "cameraTargetDistance": 27.966905
+    },
+    "afterStop": {
+      "mode": "free",
+      "selectedId": "earth",
+      "followEnabled": false,
+      "cameraPosition": [
+        -0.868815,
+        27.85184,
+        1.498761
+      ],
+      "controlsTarget": [
+        1.382552,
+        0,
+        2.662433
+      ],
+      "targetWorldPosition": [
+        1.286267,
+        0,
+        2.710261
+      ],
+      "offset": [
+        -2.155082,
+        27.85184,
+        -1.211501
+      ],
+      "offsetLength": 27.96135,
+      "controlsTargetError": 0.107509395,
+      "cameraTargetDistance": 27.966905
+    },
+    "zoomSettled": {
+      "mode": "free",
+      "selectedId": "earth",
+      "followEnabled": false,
+      "cameraPosition": [
+        1.631378,
+        0.604914,
+        3.948838
+      ],
+      "controlsTarget": [
+        0.906418,
+        0,
+        2.859789
+      ],
+      "targetWorldPosition": [
+        0.296714,
+        0,
+        2.985291
+      ],
+      "offset": [
+        1.334664,
+        0.604914,
+        0.963547
+      ],
+      "offsetLength": 1.75376,
+      "controlsTargetError": 0.622487047,
+      "cameraTargetDistance": 1.441359
+    },
+    "zoomLater": {
+      "mode": "free",
+      "selectedId": "earth",
+      "followEnabled": false,
+      "cameraPosition": [
+        1.631378,
+        0.604914,
+        3.948838
+      ],
+      "controlsTarget": [
+        0.906418,
+        0,
+        2.859789
+      ],
+      "targetWorldPosition": [
+        0.039162,
+        0,
+        2.999744
+      ],
+      "offset": [
+        1.592216,
+        0.604914,
+        0.949094
+      ],
+      "offsetLength": 1.949834,
+      "controlsTargetError": 0.878476198,
+      "cameraTargetDistance": 1.441359
+    }
+  },
+  "comparisons": {
+    "followMotion": {
+      "targetDelta": [
+        -0.094287,
+        0,
+        0.391744
+      ],
+      "cameraDelta": [
+        -0.094287,
+        0,
+        0.391744
+      ],
+      "controlsDelta": [
+        -0.094287,
+        0,
+        0.391744
+      ],
+      "targetDeltaLength": 0.402931,
+      "cameraDeltaLength": 0.402931,
+      "controlsDeltaLength": 0.402931,
+      "cameraMinusTargetDeltaError": 0,
+      "controlsMinusTargetDeltaError": 0,
+      "offsetLengthBefore": 26.56856,
+      "offsetLengthAfter": 26.56856,
+      "offsetLengthDrift": 0,
+      "offsetDirectionAngleChangeDeg": 0
+    },
+    "drag": {
+      "beforeOffsetDirection": [
+        -0.111863,
+        0.481772,
+        0.869127
+      ],
+      "afterOffsetDirection": [
+        -0.126974,
+        0.990568,
+        -0.051498
+      ],
+      "afterNextOffsetDirection": [
+        -0.097291,
+        0.994183,
+        -0.046199
+      ],
+      "angleChangeDeg": 63.469503,
+      "angleStillChangedAfterNextDeg": 63.275535,
+      "angleDriftNextFrameDeg": 1.740066488,
+      "offsetLengthBefore": 26.56856,
+      "offsetLengthAfterDrag": 26.56856,
+      "offsetLengthAfterNextFrame": 26.56856,
+      "offsetLengthDriftNextFrame": 0
+    },
+    "wheel": {
+      "offsetLengthBefore": 26.56856,
+      "offsetLengthAfterWheel": 27.966905,
+      "offsetLengthAfterNextFrame": 27.966905,
+      "wheelOffsetLengthDelta": 1.398345,
+      "offsetLengthDriftNextFrame": 0,
+      "directionAngleDriftNextFrameDeg": 0.0403531
+    },
+    "stop": {
+      "followEnabled": false,
+      "mode": "free",
+      "selectedId": "earth",
+      "actions": "FollowZoomMore info",
+      "cameraMoveFromWheelStop": 0.400911827,
+      "controlsMoveFromWheelStop": 0.408241917
+    },
+    "zoom": {
+      "settledMode": "free",
+      "laterMode": "free",
+      "followEnabledSettled": false,
+      "followEnabledLater": false,
+      "targetMovedAfterZoom": 0.257956824,
+      "cameraMovedAfterZoom": 6e-9,
+      "controlsMovedAfterZoom": 0,
+      "offsetLengthSettled": 1.75376,
+      "offsetLengthLater": 1.949834,
+      "offsetLengthDrift": 0.196073929
+    }
+  },
+  "criteria": {
+    "targetMoved": true,
+    "controlsTargetMatchesTarget": true,
+    "cameraMovedBySameDelta": true,
+    "controlsMovedBySameDelta": true,
+    "offsetLengthStableDuringFollow": true,
+    "dragChangesDirection": true,
+    "dragNotRestored": true,
+    "wheelChangesDistance": true,
+    "wheelNotRestored": true,
+    "stopDisablesFollowKeepsSelection": true,
+    "zoomDoesNotTrack": true
+  },
+  "pass": true,
+  "errors": []
+}

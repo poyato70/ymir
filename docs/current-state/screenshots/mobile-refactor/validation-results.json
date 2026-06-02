@@ -1,0 +1,5794 @@
+{
+  "generatedAt": "2026-06-02T23:20:03.184Z",
+  "mobile": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshots": {
+        "initial": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-01-initial.png",
+        "sheetCompact": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-02-sheet-compact.png",
+        "sheetExpanded": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-03-sheet-expanded.png",
+        "earthSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-04-earth-selected.png",
+        "earthMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-05-earth-more-info.png",
+        "saturnSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-06-saturn-selected.png",
+        "saturnMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-07-saturn-more-info.png",
+        "final": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-390x844-08-final.png"
+      },
+      "checks": {
+        "sceneInteraction": {
+          "dragCameraMoved": 21.95700793775139,
+          "wheelDistanceDelta": -1.3379928998316863,
+          "upperPointAfterHidden": {
+            "name": "scene-upper",
+            "x": 195,
+            "y": 236,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        },
+        "directAstroTap": {
+          "selectedId": null,
+          "hasCard": false
+        },
+        "timeline": {
+          "pauseClicked": true,
+          "reverseClicked": true,
+          "speedClicked": true,
+          "sliderValueAfterDrag": "30",
+          "modeAfterPause": "free",
+          "beforeTimestamp": 24634.39999999851,
+          "reverseTimestamp": 29840.39999999851,
+          "speedTimestamp": 32720.20000000298
+        },
+        "filtersCatalog": {
+          "neoRows": 6
+        },
+        "hiddenInterception": {
+          "middleElement": {
+            "name": "scene-middle",
+            "x": 195,
+            "y": 405,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          "sheetPointerEvents": "none",
+          "backdropPointerEvents": "none"
+        }
+      },
+      "states": {
+        "initial": {
+          "label": "mobile-390x844 initial",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              0,
+              12.800000000000002,
+              23.5
+            ],
+            "cameraTargetDistance": 26.75985799663369,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 3449.39999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:20 PM0.0h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 946,
+              "right": 367,
+              "bottom": 1188,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:20 PM0.0h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause100x7/7MenuHide"
+            }
+          ]
+        },
+        "sheetCompact": {
+          "label": "mobile-390x844 compact sheet",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.135152149111411,
+              24.9470027196741,
+              3.753545165106612
+            ],
+            "cameraTargetDistance": 25.421865096802005,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 18552.10000000149,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": false,
+            "hasSaturn": false,
+            "hasMoreInfo": false,
+            "hasNeos": false
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 564,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 280,
+              "text": "Quick controlsCloseTimesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": null
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            }
+          ]
+        },
+        "sheetExpanded": {
+          "label": "mobile-390x844 expanded sheet",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1202420312644357,
+              24.95257875185158,
+              3.7288239833727705
+            ],
+            "cameraTargetDistance": 25.421865096802005,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 23435.5,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 185.6875,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Full controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:27 PM0.1h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsOr"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 271.6875,
+              "right": 367,
+              "bottom": 513.6875,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:27 PM0.1h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "section",
+              "className": "mobile-sheet-section",
+              "text": "TimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:27 PM0.1h1x10x100x1,000x"
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "section",
+              "className": "timeline-panel mobile-timeline-panel",
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:27 PM0.1h1x10x100x1,000x"
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "span",
+              "className": null,
+              "text": "Body Style"
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "section",
+              "className": "mobile-sheet-section",
+              "text": "SceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsOrbitsScientificEducational"
+            }
+          ]
+        },
+        "earthSelected": {
+          "label": "mobile-390x844 Earth selected",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.119690667889918,
+              24.95278399283752,
+              3.727911767125449
+            ],
+            "cameraTargetDistance": 25.42186509680201,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.32564272560368,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.939774818283948,
+              0,
+              -0.5981003408990653
+            ],
+            "timestamp": 51823.20000000298,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:43 AM29.4h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 601.09375,
+              "right": 380,
+              "bottom": 766,
+              "width": 370,
+              "height": 164.90625,
+              "text": "PlanetEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 346,
+              "right": 367,
+              "bottom": 588,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:43 AM29.4h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "div",
+              "className": "mobile-object-content",
+              "text": "PlanetEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMore InfoFollowClose"
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause1,000x7/7MenuHide"
+            }
+          ]
+        },
+        "earthMoreInfo": {
+          "label": "mobile-390x844 Earth More Info",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1196906678863794,
+              24.95278399283884,
+              3.7279117671195983
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.24612699498245,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.9980718216642344,
+              0,
+              -0.10754232721537729
+            ],
+            "timestamp": 57969.89999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:23 AM29.1h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 135.046875,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 708.953125,
+              "text": "ClosePlanetEarthSolar System > Sun > EarthOverviewEarth is the Solar System's habitable reference world and the body used by Ymir to contextualize NEO distances and risk.Earth is t"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 346,
+              "right": 367,
+              "bottom": 588,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:23 AM29.1h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "h2",
+              "className": null,
+              "text": "Earth"
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "div",
+              "className": "mobile-more-info-content",
+              "text": "PlanetEarthSolar System > Sun > EarthOverviewEarth is the Solar System's habitable reference world and the body used by "
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": null,
+              "text": "Mass5.972 x 10^24 kg"
+            }
+          ]
+        },
+        "afterEarthClose": {
+          "label": "mobile-390x844 after Earth close",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1196906678864,
+              24.95278399283884,
+              3.727911767119597
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 62124.60000000149,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:07 AM28.8h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 346,
+              "right": 367,
+              "bottom": 588,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:07 AM28.8h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause1,000x7/7MenuHide"
+            }
+          ]
+        },
+        "saturnSelected": {
+          "label": "mobile-390x844 Saturn selected",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.11969066788641,
+              24.95278399283884,
+              3.727911767119609
+            ],
+            "cameraTargetDistance": 25.421865096802016,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.215141728614324,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.102915632731826,
+              0.05846730746033638,
+              7.615023526600873
+            ],
+            "timestamp": 71217.60000000149,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:31 AM28.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 601.09375,
+              "right": 380,
+              "bottom": 766,
+              "width": 370,
+              "height": 164.90625,
+              "text": "PlanetSaturnRadius58,232 kmDistance9.537 AUOrbit29.45 Earth yearsMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 299,
+              "right": 367,
+              "bottom": 541,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:31 AM28.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "div",
+              "className": "mobile-object-content",
+              "text": "PlanetSaturnRadius58,232 kmDistance9.537 AUOrbit29.45 Earth yearsMore InfoFollowClose"
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause1,000x7/7MenuHide"
+            }
+          ]
+        },
+        "saturnMoreInfo": {
+          "label": "mobile-390x844 Saturn More Info",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.11969066788641,
+              24.95278399283884,
+              3.727911767119609
+            ],
+            "cameraTargetDistance": 25.421865096802016,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.216795755976595,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.062091737243661,
+              0.058635106266692855,
+              7.636878335957486
+            ],
+            "timestamp": 76594.39999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 135.046875,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 708.953125,
+              "text": "ClosePlanetSaturnSolar System > Sun > SaturnOverviewSaturn is the ringed gas giant, rendered in Ymir as a visual landmark with a distinct ring plane.Saturn's rings are broad but ex"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 299,
+              "right": 367,
+              "bottom": 541,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "h2",
+              "className": null,
+              "text": "Saturn"
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "summary",
+              "className": null,
+              "text": "Physical Data"
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": null,
+              "text": "Mean temperatureabout -140 C cloud tops"
+            }
+          ]
+        },
+        "afterSaturnClose": {
+          "label": "mobile-390x844 after Saturn close",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.11969066788641,
+              24.95278399283884,
+              3.727911767119609
+            ],
+            "cameraTargetDistance": 25.421865096802016,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 80027.5,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:56 AM27.6h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 299,
+              "right": 367,
+              "bottom": 541,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:56 AM27.6h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause1,000x7/7MenuHide"
+            }
+          ]
+        },
+        "hiddenSheet": {
+          "label": "mobile-390x844 hidden sheet",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.11969066788641,
+              24.95278399283884,
+              3.727911767119609
+            ],
+            "cameraTargetDistance": 25.421865096802016,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 85793.89999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 776,
+              "right": 380,
+              "bottom": 834,
+              "width": 370,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 674.312)",
+              "left": 0,
+              "top": 860,
+              "right": 390,
+              "bottom": 1518.3125,
+              "width": 390,
+              "height": 658.3125,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:34 AM27.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 390,
+              "bottom": 844,
+              "width": 390,
+              "height": 844,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 946,
+              "right": 367,
+              "bottom": 1188,
+              "width": 344,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:34 AM27.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 195,
+              "y": 236,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 195,
+              "y": 405,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 195,
+              "y": 658,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 195,
+              "y": 776,
+              "tagName": "div",
+              "className": "mobile-hud",
+              "text": "Pause1,000x7/7MenuHide"
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "networkErrors": [
+        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-02T23%3A20%3A04.193Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 414,
+        "height": 896
+      },
+      "screenshots": {
+        "initial": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-01-initial.png",
+        "sheetCompact": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-02-sheet-compact.png",
+        "sheetExpanded": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-03-sheet-expanded.png",
+        "earthSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-04-earth-selected.png",
+        "earthMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-05-earth-more-info.png",
+        "saturnSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-06-saturn-selected.png",
+        "saturnMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-07-saturn-more-info.png",
+        "final": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-414x896-08-final.png"
+      },
+      "checks": {
+        "sceneInteraction": {
+          "dragCameraMoved": 21.956805667236882,
+          "wheelDistanceDelta": -1.3379928998316863,
+          "upperPointAfterHidden": {
+            "name": "scene-upper",
+            "x": 207,
+            "y": 251,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        },
+        "directAstroTap": {
+          "selectedId": null,
+          "hasCard": false
+        },
+        "timeline": {
+          "pauseClicked": true,
+          "reverseClicked": true,
+          "speedClicked": true,
+          "sliderValueAfterDrag": "30",
+          "modeAfterPause": "free",
+          "beforeTimestamp": 27107.5,
+          "reverseTimestamp": 33144.90000000596,
+          "speedTimestamp": 36544.70000000298
+        },
+        "filtersCatalog": {
+          "neoRows": 6
+        },
+        "hiddenInterception": {
+          "middleElement": {
+            "name": "scene-middle",
+            "x": 207,
+            "y": 430,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          "sheetPointerEvents": "none",
+          "backdropPointerEvents": "none"
+        }
+      },
+      "states": {
+        "initial": {
+          "label": "mobile-414x896 initial",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              0,
+              12.800000000000002,
+              23.5
+            ],
+            "cameraTargetDistance": 26.75985799663369,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 2233.9000000059605,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause100x0/0MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:21 PM0.0h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 998,
+              "right": 391,
+              "bottom": 1240,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:21 PM0.0h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "sheetCompact": {
+          "label": "mobile-414x896 compact sheet",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1349727777763428,
+              24.947002671949658,
+              3.753695295084472
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 20262.20000000298,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": false,
+            "hasSaturn": false,
+            "hasMoreInfo": false,
+            "hasNeos": false
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 616,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 280,
+              "text": "Quick controlsCloseTimesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": null
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            }
+          ]
+        },
+        "sheetExpanded": {
+          "label": "mobile-414x896 expanded sheet",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.119978936689991,
+              24.952610230502778,
+              3.7288334796850764
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 25339.40000000596,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 197.125,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 698.875,
+              "text": "Full controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:28 PM0.1h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsOr"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 283.125,
+              "right": 391,
+              "bottom": 525.125,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:28 PM0.1h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "section",
+              "className": "mobile-sheet-section",
+              "text": "TimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:28 PM0.1h1x10x100x1,000x"
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "input",
+              "className": "timeline-slider",
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "div",
+              "className": "mobile-control-group",
+              "text": "Body StyleProcedural"
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "button",
+              "className": "filter-chip",
+              "text": "Scientific"
+            }
+          ]
+        },
+        "earthSelected": {
+          "label": "mobile-414x896 Earth selected",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.119512288552579,
+              24.952783943535636,
+              3.728061366018664
+            ],
+            "cameraTargetDistance": 25.42186509680203,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.328511981742786,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.9363734034000992,
+              0,
+              -0.6145821635912632
+            ],
+            "timestamp": 55331.60000000149,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:43 AM29.4h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 653.09375,
+              "right": 404,
+              "bottom": 818,
+              "width": 394,
+              "height": 164.90625,
+              "text": "PlanetEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 463,
+              "right": 391,
+              "bottom": 705,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:43 AM29.4h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "h2",
+              "className": null,
+              "text": "Earth"
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "earthMoreInfo": {
+          "label": "mobile-414x896 Earth More Info",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508164,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.255312209965442,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.9953307182900275,
+              0,
+              -0.16731374142056807
+            ],
+            "timestamp": 60301.80000000447,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:25 AM29.1h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 143.375,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 752.625,
+              "text": "ClosePlanetEarthSolar System > Sun > EarthOverviewEarth is the Solar System's habitable reference world and the body used by Ymir to contextualize NEO distances and risk.Earth is t"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 463,
+              "right": 391,
+              "bottom": 705,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:25 AM29.1h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "span",
+              "className": null,
+              "text": "Solar System > Sun > Earth"
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "div",
+              "className": null,
+              "text": "Radius6,371 km"
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "div",
+              "className": null,
+              "text": "Gravity9.81 m/s^2"
+            }
+          ]
+        },
+        "afterEarthClose": {
+          "label": "mobile-414x896 after Earth close",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508293,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 65378.70000000298,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:08 AM28.8h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 463,
+              "right": 391,
+              "bottom": 705,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:08 AM28.8h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "saturnSelected": {
+          "label": "mobile-414x896 Saturn selected",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508293,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.214993701503374,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.106218424938435,
+              0.058453637414458526,
+              7.613243083384119
+            ],
+            "timestamp": 76569.40000000596,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:34 AM28.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 653.09375,
+              "right": 404,
+              "bottom": 818,
+              "width": 394,
+              "height": 164.90625,
+              "text": "PlanetSaturnRadius58,232 kmDistance9.537 AUOrbit29.45 Earth yearsMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 437,
+              "right": 391,
+              "bottom": 679,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:34 AM28.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "h2",
+              "className": null,
+              "text": "Saturn"
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "saturnMoreInfo": {
+          "label": "mobile-414x896 Saturn More Info",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508293,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.216643394906843,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.065404013250926,
+              0.058621572166985256,
+              7.635115598931248
+            ],
+            "timestamp": 82012.60000000149,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 143.375,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 752.625,
+              "text": "ClosePlanetSaturnSolar System > Sun > SaturnOverviewSaturn is the ringed gas giant, rendered in Ymir as a visual landmark with a distinct ring plane.Saturn's rings are broad but ex"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 437,
+              "right": 391,
+              "bottom": 679,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "span",
+              "className": null,
+              "text": "Solar System > Sun > Saturn"
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "div",
+              "className": null,
+              "text": "Radius58,232 km"
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "div",
+              "className": null,
+              "text": "Gravity10.44 m/s^2"
+            }
+          ]
+        },
+        "afterSaturnClose": {
+          "label": "mobile-414x896 after Saturn close",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508293,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 86352.20000000298,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:58 AM27.6h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 437,
+              "right": 391,
+              "bottom": 679,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:58 AM27.6h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "hiddenSheet": {
+          "label": "mobile-414x896 hidden sheet",
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1195122885508293,
+              24.952783943536296,
+              3.728061366015732
+            ],
+            "cameraTargetDistance": 25.421865096802033,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 92385.90000000596,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 828,
+              "right": 404,
+              "bottom": 886,
+              "width": 394,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 714.875)",
+              "left": 0,
+              "top": 912,
+              "right": 414,
+              "bottom": 1610.875,
+              "width": 414,
+              "height": 698.875,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:35 AM27.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 414,
+              "bottom": 896,
+              "width": 414,
+              "height": 896,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 998,
+              "right": 391,
+              "bottom": 1240,
+              "width": 368,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:35 AM27.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 207,
+              "y": 251,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 207,
+              "y": 430,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 207,
+              "y": 699,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 207,
+              "y": 824,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "networkErrors": [
+        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-02T23%3A21%3A33.187Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "screenshots": {
+        "initial": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-01-initial.png",
+        "sheetCompact": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-02-sheet-compact.png",
+        "sheetExpanded": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-03-sheet-expanded.png",
+        "earthSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-04-earth-selected.png",
+        "earthMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-05-earth-more-info.png",
+        "saturnSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-06-saturn-selected.png",
+        "saturnMoreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-07-saturn-more-info.png",
+        "final": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/mobile-430x932-08-final.png"
+      },
+      "checks": {
+        "sceneInteraction": {
+          "dragCameraMoved": 21.952470501643614,
+          "wheelDistanceDelta": -1.3379928998316686,
+          "upperPointAfterHidden": {
+            "name": "scene-upper",
+            "x": 215,
+            "y": 261,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        },
+        "directAstroTap": {
+          "selectedId": null,
+          "hasCard": false
+        },
+        "timeline": {
+          "pauseClicked": true,
+          "reverseClicked": true,
+          "speedClicked": true,
+          "sliderValueAfterDrag": "30",
+          "modeAfterPause": "free",
+          "beforeTimestamp": 26178.89999999851,
+          "reverseTimestamp": 31696.39999999851,
+          "speedTimestamp": 34419.69999999553
+        },
+        "filtersCatalog": {
+          "neoRows": 6
+        },
+        "hiddenInterception": {
+          "middleElement": {
+            "name": "scene-middle",
+            "x": 215,
+            "y": 447,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          "sheetPointerEvents": "none",
+          "backdropPointerEvents": "none"
+        }
+      },
+      "states": {
+        "initial": {
+          "label": "mobile-430x932 initial",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              0,
+              12.800000000000002,
+              23.5
+            ],
+            "cameraTargetDistance": 26.75985799663369,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 3005.6999999955297,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause100x0/0MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:23 PM0.0h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 1034,
+              "right": 407,
+              "bottom": 1276,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:23 PM0.0h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "sheetCompact": {
+          "label": "mobile-430x932 compact sheet",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.131125981276517,
+              24.94700295142797,
+              3.7569028242450844
+            ],
+            "cameraTargetDistance": 25.42186509680203,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 20117.39999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": false,
+            "hasSaturn": false,
+            "hasMoreInfo": false,
+            "hasNeos": false
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 652,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 280,
+              "text": "Quick controlsCloseTimesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": null
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "section",
+              "className": "mobile-sheet-section mobile-sheet-summary",
+              "text": "Timesimulation · 100xObjects7/7PauseReverseMoreSelect an object or open the catalog for details."
+            }
+          ]
+        },
+        "sheetExpanded": {
+          "label": "mobile-430x932 expanded sheet",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1161526093513503,
+              24.95261050739664,
+              3.732029847334137
+            ],
+            "cameraTargetDistance": 25.42186509680203,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 24700.29999999702,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause100x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "left": 0,
+              "top": 212,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 720,
+              "text": "Full controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:30 PM0.1h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsOr"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 298,
+              "right": 407,
+              "bottom": 540,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:30 PM0.1h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "section",
+              "className": "mobile-sheet-section",
+              "text": "TimeRealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:30 PM0.1h1x10x100x1,000x"
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "input",
+              "className": "timeline-slider",
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "div",
+              "className": "mobile-control-group",
+              "text": "Body StyleProcedural"
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "section",
+              "className": "mobile-sheet-section",
+              "text": "SceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsOrbitsScientificEducational"
+            }
+          ]
+        },
+        "earthSelected": {
+          "label": "mobile-430x932 Earth selected",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978945594,
+              24.95278422034936,
+              3.731257385437865
+            ],
+            "cameraTargetDistance": 25.421865096802016,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.328782259196785,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.9366763899275505,
+              0,
+              -0.6131327595570877
+            ],
+            "timestamp": 49305.39999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:44 AM29.3h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 689.09375,
+              "right": 420,
+              "bottom": 854,
+              "width": 410,
+              "height": 164.90625,
+              "text": "PlanetEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 509,
+              "right": 407,
+              "bottom": 751,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:44 AM29.3h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "h2",
+              "className": null,
+              "text": "Earth"
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "earthMoreInfo": {
+          "label": "mobile-430x932 Earth More Info",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.11568659789281,
+              24.952784220350015,
+              3.7312573854349402
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.25224857891354,
+            "selectedId": "earth",
+            "targetWorldPosition": [
+              -2.996524634143061,
+              0,
+              -0.1443610646046695
+            ],
+            "timestamp": 53671.89999999851,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:24 AM29.0h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 172,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 760,
+              "text": "ClosePlanetEarthSolar System > Sun > EarthOverviewEarth is the Solar System's habitable reference world and the body used by Ymir to contextualize NEO distances and risk.Earth is t"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 509,
+              "right": 407,
+              "bottom": 751,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:24 AM29.0h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "div",
+              "className": "mobile-more-info-title",
+              "text": "PlanetEarthSolar System > Sun > Earth"
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "div",
+              "className": null,
+              "text": "Radius6,371 km"
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "dd",
+              "className": null,
+              "text": "9.81 m/s^2"
+            }
+          ]
+        },
+        "afterEarthClose": {
+          "label": "mobile-430x932 after Earth close",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978928194,
+              24.952784220350015,
+              3.7312573854349425
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 58048.29999999702,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:08 AM28.8h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 509,
+              "right": 407,
+              "bottom": 751,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 4:08 AM28.8h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "saturnSelected": {
+          "label": "mobile-430x932 Saturn selected",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978928194,
+              24.952784220350015,
+              3.7312573854349425
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.21473031903758,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.1042381824956795,
+              0.05846183521551212,
+              7.6143107988408625
+            ],
+            "timestamp": 67950.5,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:32 AM28.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 689.09375,
+              "right": 420,
+              "bottom": 854,
+              "width": 410,
+              "height": 164.90625,
+              "text": "PlanetSaturnRadius58,232 kmDistance9.537 AUOrbit29.45 Earth yearsMore InfoFollowClose"
+            },
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 494,
+              "right": 407,
+              "bottom": 736,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:32 AM28.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "h2",
+              "className": null,
+              "text": "Saturn"
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "saturnMoreInfo": {
+          "label": "mobile-430x932 Saturn More Info",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978928194,
+              24.952784220350015,
+              3.7312573854349425
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": 25.21637341941621,
+            "selectedId": "saturn",
+            "targetWorldPosition": [
+              -4.063418083451285,
+              0.058629688459302366,
+              7.6361726983536125
+            ],
+            "timestamp": 72078.69999999553,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": true,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 172,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 760,
+              "text": "ClosePlanetSaturnSolar System > Sun > SaturnOverviewSaturn is the ringed gas giant, rendered in Ymir as a visual landmark with a distinct ring plane.Saturn's rings are broad but ex"
+            },
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 494,
+              "right": 407,
+              "bottom": 736,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 3:14 AM27.9h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "img",
+              "className": "focus-image",
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "div",
+              "className": "mobile-more-info-title",
+              "text": "PlanetSaturnSolar System > Sun > Saturn"
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "div",
+              "className": null,
+              "text": "Radius58,232 km"
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "dd",
+              "className": null,
+              "text": "10.44 m/s^2"
+            }
+          ]
+        },
+        "afterSaturnClose": {
+          "label": "mobile-430x932 after Saturn close",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978928194,
+              24.952784220350015,
+              3.7312573854349425
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 76483.19999999553,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:56 AM27.6h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 494,
+              "right": 407,
+              "bottom": 736,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:56 AM27.6h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        },
+        "hiddenSheet": {
+          "label": "mobile-430x932 hidden sheet",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "visibility": {
+            "hidden": false,
+            "state": "visible"
+          },
+          "canvasCount": 1,
+          "sidePanelCount": 0,
+          "mobileHudCount": 1,
+          "debug": {
+            "cameraPosition": [
+              -3.1156865978928194,
+              24.952784220350015,
+              3.7312573854349425
+            ],
+            "cameraTargetDistance": 25.421865096802012,
+            "controlsTarget": [
+              0,
+              0,
+              0
+            ],
+            "controlsEnabled": true,
+            "controlsEnablePan": true,
+            "controlsEnableRotate": true,
+            "controlsEnableZoom": true,
+            "followEnabled": false,
+            "lastPointerEvent": null,
+            "lastWheelEvent": null,
+            "mode": "free",
+            "offsetLength": null,
+            "selectedId": null,
+            "targetWorldPosition": null,
+            "timestamp": 82139,
+            "userInteractionActive": false,
+            "zoomedIn": false
+          },
+          "textFlags": {
+            "hasSidebarTitle": false,
+            "hasMobileBuildStamp": true,
+            "hasEarth": true,
+            "hasSaturn": true,
+            "hasMoreInfo": false,
+            "hasNeos": true
+          },
+          "rects": {
+            "canvas": {
+              "display": "block",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileHud": {
+              "display": "grid",
+              "pointerEvents": "auto",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 10,
+              "top": 864,
+              "right": 420,
+              "bottom": 922,
+              "width": 410,
+              "height": 58,
+              "text": "Pause1,000x7/7MenuHide"
+            },
+            "mobileSheet": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "matrix(1, 0, 0, 1, 0, 736)",
+              "left": 0,
+              "top": 948,
+              "right": 430,
+              "bottom": 1668,
+              "width": 430,
+              "height": 720,
+              "text": "Quick controlsCloseTimeRealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:32 AM27.2h1x10x100x1,000xSceneBackgroundgalacticBody StyleProceduralScale ModeReadableCompressedLogLabelsO"
+            },
+            "mobileBackdrop": {
+              "display": "block",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 0,
+              "top": 0,
+              "right": 430,
+              "bottom": 932,
+              "width": 430,
+              "height": 932,
+              "text": ""
+            },
+            "mobileCard": null,
+            "mobileMoreInfo": null,
+            "sidePanel": null,
+            "focusCard": null,
+            "timeline": {
+              "display": "grid",
+              "pointerEvents": "none",
+              "visibility": "visible",
+              "opacity": 1,
+              "transform": "none",
+              "left": 23,
+              "top": 1034,
+              "right": 407,
+              "bottom": 1276,
+              "width": 384,
+              "height": 242,
+              "text": "RealtimeSimulationPauseReverseOrbitsJun 4, 2026, 2:32 AM27.2h1x10x100x1,000x"
+            }
+          },
+          "points": [
+            {
+              "name": "scene-upper",
+              "x": 215,
+              "y": 261,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-middle",
+              "x": 215,
+              "y": 447,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "scene-lower",
+              "x": 215,
+              "y": 727,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            },
+            {
+              "name": "bottom",
+              "x": 215,
+              "y": 857,
+              "tagName": "canvas",
+              "className": null,
+              "text": ""
+            }
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "networkErrors": [
+        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-02T23%3A23%3A09.403Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
+      ]
+    }
+  ],
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "screenshots": {
+      "initial": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/desktop-1440x900-01-initial.png",
+      "earthSelected": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/desktop-1440x900-02-earth-selected.png",
+      "moreInfo": "D:/Codex/ymir/docs/current-state/screenshots/mobile-refactor/desktop-1440x900-03-more-info.png"
+    },
+    "checks": {
+      "sidePanelVisible": true,
+      "mobileHudHidden": true,
+      "focusCardVisible": true,
+      "moreInfoExpanded": true,
+      "timelineVisible": true
+    },
+    "states": {
+      "initial": {
+        "label": "desktop initial",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "visibility": {
+          "hidden": false,
+          "state": "visible"
+        },
+        "canvasCount": 1,
+        "sidePanelCount": 1,
+        "mobileHudCount": 1,
+        "debug": {
+          "cameraPosition": [
+            0,
+            12.800000000000002,
+            23.5
+          ],
+          "cameraTargetDistance": 26.75985799663369,
+          "controlsTarget": [
+            0,
+            0,
+            0
+          ],
+          "controlsEnabled": true,
+          "controlsEnablePan": true,
+          "controlsEnableRotate": true,
+          "controlsEnableZoom": true,
+          "followEnabled": false,
+          "lastPointerEvent": null,
+          "lastWheelEvent": null,
+          "mode": "free",
+          "offsetLength": null,
+          "selectedId": null,
+          "targetWorldPosition": null,
+          "timestamp": 1391.0999999940395,
+          "userInteractionActive": false,
+          "zoomedIn": false
+        },
+        "textFlags": {
+          "hasSidebarTitle": true,
+          "hasMobileBuildStamp": true,
+          "hasEarth": true,
+          "hasSaturn": true,
+          "hasMoreInfo": false,
+          "hasNeos": true
+        },
+        "rects": {
+          "canvas": {
+            "display": "block",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 1080,
+            "bottom": 900,
+            "width": 1080,
+            "height": 900,
+            "text": ""
+          },
+          "mobileHud": {
+            "display": "none",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0,
+            "text": "Pause100x0/0MenuHide"
+          },
+          "mobileSheet": null,
+          "mobileBackdrop": null,
+          "mobileCard": null,
+          "mobileMoreInfo": null,
+          "sidePanel": {
+            "display": "flex",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 1080,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "width": 360,
+            "height": 900,
+            "text": "YmirSolar System ExplorerlowmediumhighunknownScientific modeEducational modeSearchDistanceAll0.05 AU0.10 AU0.20 AU0.50 AUSortProximityRiskNameAlllowmediumhighunknownScaleReadableCo"
+          },
+          "focusCard": null,
+          "timeline": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 666,
+            "right": 702,
+            "bottom": 832,
+            "width": 684,
+            "height": 166,
+            "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:24 PM0.0h1x10x100x1,000x"
+          }
+        },
+        "points": [
+          {
+            "name": "scene-upper",
+            "x": 720,
+            "y": 252,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-middle",
+            "x": 720,
+            "y": 432,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-lower",
+            "x": 720,
+            "y": 702,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "bottom",
+            "x": 720,
+            "y": 828,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        ]
+      },
+      "earthSelected": {
+        "label": "desktop Earth selected",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "visibility": {
+          "hidden": false,
+          "state": "visible"
+        },
+        "canvasCount": 1,
+        "sidePanelCount": 1,
+        "mobileHudCount": 1,
+        "debug": {
+          "cameraPosition": [
+            0,
+            12.800000000000002,
+            23.5
+          ],
+          "cameraTargetDistance": 26.75985799663369,
+          "controlsTarget": [
+            0,
+            0,
+            0
+          ],
+          "controlsEnabled": true,
+          "controlsEnablePan": true,
+          "controlsEnableRotate": true,
+          "controlsEnableZoom": true,
+          "followEnabled": false,
+          "lastPointerEvent": null,
+          "lastWheelEvent": null,
+          "mode": "free",
+          "offsetLength": 24.972641160089918,
+          "selectedId": "earth",
+          "targetWorldPosition": [
+            2.0833077228342405,
+            0,
+            2.158663691263466
+          ],
+          "timestamp": 8570.69999999553,
+          "userInteractionActive": false,
+          "zoomedIn": false
+        },
+        "textFlags": {
+          "hasSidebarTitle": true,
+          "hasMobileBuildStamp": true,
+          "hasEarth": true,
+          "hasSaturn": true,
+          "hasMoreInfo": false,
+          "hasNeos": true
+        },
+        "rects": {
+          "canvas": {
+            "display": "block",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 1080,
+            "bottom": 900,
+            "width": 1080,
+            "height": 900,
+            "text": ""
+          },
+          "mobileHud": {
+            "display": "none",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0,
+            "text": "Pause100x7/7MenuHide"
+          },
+          "mobileSheet": null,
+          "mobileBackdrop": null,
+          "mobileCard": null,
+          "mobileMoreInfo": null,
+          "sidePanel": {
+            "display": "flex",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 1080,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "width": 360,
+            "height": 900,
+            "text": "YmirSolar System ExplorerlowmediumhighunknownScientific modeEducational modeSearchDistanceAll0.05 AU0.10 AU0.20 AU0.50 AUSortProximityRiskNameAlllowmediumhighunknownScaleReadableCo"
+          },
+          "focusCard": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 18,
+            "right": 638,
+            "bottom": 320.046875,
+            "width": 620,
+            "height": 302.046875,
+            "text": "ClosePlanetSolar System > Sun > EarthEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMoons1Earth is the reference body for the NEO close-approach distances shown in Ymir.FollowZ"
+          },
+          "timeline": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 666,
+            "right": 702,
+            "bottom": 832,
+            "width": 684,
+            "height": 166,
+            "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:26 PM0.0h1x10x100x1,000x"
+          }
+        },
+        "points": [
+          {
+            "name": "scene-upper",
+            "x": 720,
+            "y": 252,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-middle",
+            "x": 720,
+            "y": 432,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-lower",
+            "x": 720,
+            "y": 702,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "bottom",
+            "x": 720,
+            "y": 828,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        ]
+      },
+      "moreInfo": {
+        "label": "desktop More Info",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "visibility": {
+          "hidden": false,
+          "state": "visible"
+        },
+        "canvasCount": 1,
+        "sidePanelCount": 1,
+        "mobileHudCount": 1,
+        "debug": {
+          "cameraPosition": [
+            0,
+            12.800000000000002,
+            23.5
+          ],
+          "cameraTargetDistance": 26.75985799663369,
+          "controlsTarget": [
+            0,
+            0,
+            0
+          ],
+          "controlsEnabled": true,
+          "controlsEnablePan": true,
+          "controlsEnableRotate": true,
+          "controlsEnableZoom": true,
+          "followEnabled": false,
+          "lastPointerEvent": null,
+          "lastWheelEvent": null,
+          "mode": "free",
+          "offsetLength": 24.93919641250525,
+          "selectedId": "earth",
+          "targetWorldPosition": [
+            2.045867064499653,
+            0,
+            2.194180474435859
+          ],
+          "timestamp": 15049.69999999553,
+          "userInteractionActive": false,
+          "zoomedIn": false
+        },
+        "textFlags": {
+          "hasSidebarTitle": true,
+          "hasMobileBuildStamp": true,
+          "hasEarth": true,
+          "hasSaturn": true,
+          "hasMoreInfo": false,
+          "hasNeos": true
+        },
+        "rects": {
+          "canvas": {
+            "display": "block",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 1080,
+            "bottom": 900,
+            "width": 1080,
+            "height": 900,
+            "text": ""
+          },
+          "mobileHud": {
+            "display": "none",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0,
+            "text": "Pause100x7/7MenuHide"
+          },
+          "mobileSheet": null,
+          "mobileBackdrop": null,
+          "mobileCard": null,
+          "mobileMoreInfo": null,
+          "sidePanel": {
+            "display": "flex",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 1080,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "width": 360,
+            "height": 900,
+            "text": "YmirSolar System ExplorerlowmediumhighunknownScientific modeEducational modeSearchDistanceAll0.05 AU0.10 AU0.20 AU0.50 AUSortProximityRiskNameAlllowmediumhighunknownScaleReadableCo"
+          },
+          "focusCard": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 18,
+            "right": 678,
+            "bottom": 882,
+            "width": 660,
+            "height": 864,
+            "text": "ClosePlanetSolar System > Sun > EarthEarthNASA GOES-13 Full Disk view of Earth May 28, 2010NASA Image Library · GSFC_20171208_Archive_e002012Earth is the Solar System's habitable r"
+          },
+          "timeline": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 666,
+            "right": 702,
+            "bottom": 832,
+            "width": 684,
+            "height": 166,
+            "text": "RealtimeSimulationPauseReverseOrbitsJun 2, 2026, 11:28 PM0.1h1x10x100x1,000x"
+          }
+        },
+        "points": [
+          {
+            "name": "scene-upper",
+            "x": 720,
+            "y": 252,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-middle",
+            "x": 720,
+            "y": 432,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-lower",
+            "x": 720,
+            "y": 702,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "bottom",
+            "x": 720,
+            "y": 828,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        ]
+      },
+      "afterTimeline": {
+        "label": "desktop timeline",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "visibility": {
+          "hidden": false,
+          "state": "visible"
+        },
+        "canvasCount": 1,
+        "sidePanelCount": 1,
+        "mobileHudCount": 1,
+        "debug": {
+          "cameraPosition": [
+            0,
+            12.800000000000002,
+            23.5
+          ],
+          "cameraTargetDistance": 26.75985799663369,
+          "controlsTarget": [
+            0,
+            0,
+            0
+          ],
+          "controlsEnabled": true,
+          "controlsEnablePan": true,
+          "controlsEnableRotate": true,
+          "controlsEnableZoom": true,
+          "followEnabled": false,
+          "lastPointerEvent": null,
+          "lastWheelEvent": null,
+          "mode": "free",
+          "offsetLength": 24.89954258651736,
+          "selectedId": "earth",
+          "targetWorldPosition": [
+            1.9998195765400943,
+            0,
+            2.2362293400469904
+          ],
+          "timestamp": 23728.89999999851,
+          "userInteractionActive": false,
+          "zoomedIn": false
+        },
+        "textFlags": {
+          "hasSidebarTitle": true,
+          "hasMobileBuildStamp": true,
+          "hasEarth": true,
+          "hasSaturn": true,
+          "hasMoreInfo": false,
+          "hasNeos": true
+        },
+        "rects": {
+          "canvas": {
+            "display": "block",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 1080,
+            "bottom": 900,
+            "width": 1080,
+            "height": 900,
+            "text": ""
+          },
+          "mobileHud": {
+            "display": "none",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0,
+            "text": "Play100x7/7MenuHide"
+          },
+          "mobileSheet": null,
+          "mobileBackdrop": null,
+          "mobileCard": null,
+          "mobileMoreInfo": null,
+          "sidePanel": {
+            "display": "flex",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 1080,
+            "top": 0,
+            "right": 1440,
+            "bottom": 900,
+            "width": 360,
+            "height": 900,
+            "text": "YmirSolar System ExplorerlowmediumhighunknownScientific modeEducational modeSearchDistanceAll0.05 AU0.10 AU0.20 AU0.50 AUSortProximityRiskNameAlllowmediumhighunknownScaleReadableCo"
+          },
+          "focusCard": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 18,
+            "right": 638,
+            "bottom": 320.046875,
+            "width": 620,
+            "height": 302.046875,
+            "text": "ClosePlanetSolar System > Sun > EarthEarthRadius6,371 kmDistance1.000 AUOrbit365.25 daysMoons1Earth is the reference body for the NEO close-approach distances shown in Ymir.FollowZ"
+          },
+          "timeline": {
+            "display": "grid",
+            "pointerEvents": "auto",
+            "visibility": "visible",
+            "opacity": 1,
+            "transform": "none",
+            "left": 18,
+            "top": 666,
+            "right": 702,
+            "bottom": 832,
+            "width": 684,
+            "height": 166,
+            "text": "RealtimeSimulationPlayReverseOrbitsJun 2, 2026, 11:30 PM0.1h1x10x100x1,000x"
+          }
+        },
+        "points": [
+          {
+            "name": "scene-upper",
+            "x": 720,
+            "y": 252,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-middle",
+            "x": 720,
+            "y": 432,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "scene-lower",
+            "x": 720,
+            "y": 702,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          },
+          {
+            "name": "bottom",
+            "x": 720,
+            "y": 828,
+            "tagName": "canvas",
+            "className": null,
+            "text": ""
+          }
+        ]
+      }
+    },
+    "consoleErrors": [],
+    "networkErrors": [
+      "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-02T23%3A24%3A32.157Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
+    ]
+  }
+}
