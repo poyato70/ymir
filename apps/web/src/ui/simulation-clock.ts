@@ -16,9 +16,13 @@ export interface SimulationClockRef {
   timeScale: number;
 }
 
-export const toOrbitalElapsedSeconds = (timeMs: number): number => timeMs / 86_400_000;
 const MAX_FRAME_DELTA_SECONDS = 1 / 20;
 const TIME_SCALE_RESPONSE = 8;
+const DAY_MS = 86_400_000;
+const ORBITAL_PREVIEW_DAY_SCALE = 720;
+
+export const toOrbitalElapsedSeconds = (timeMs: number): number =>
+  (timeMs / DAY_MS) * ORBITAL_PREVIEW_DAY_SCALE;
 
 export const toSimulationTimeMs = (time: string): number => {
   const parsed = Date.parse(time);

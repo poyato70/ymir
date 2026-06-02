@@ -4,6 +4,8 @@ import type { JSX, PointerEvent } from "react";
 import { fetchScene } from "../api/scene.js";
 import { selectSelectedObject, selectVisibleObjects, useSceneStore } from "../store/scene-store.js";
 import { FocusCard } from "./FocusCard.js";
+import type { OrbitVisibility } from "./orbit-visibility.js";
+import type { BackgroundMode } from "./SceneBackground.js";
 import { SceneViewport } from "./SceneViewport.js";
 import { SidePanel } from "./SidePanel.js";
 import {
@@ -48,7 +50,10 @@ export function App(): JSX.Element {
   const [mobileHudState, setMobileHudState] = useState<MobileHudState>("visible");
   const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("hidden");
   const [labelDensity, setLabelDensity] = useState<LabelDensity>("essential");
+  const [orbitVisibility, setOrbitVisibility] = useState<OrbitVisibility>("medium");
+  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("galactic");
   const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
+  const [showSimulationNotice, setShowSimulationNotice] = useState(true);
   const [zoomedIn, setZoomedIn] = useState(false);
   const mobileHudDimTimerRef = useRef<number | null>(null);
   const mobileHudIdleTimerRef = useRef<number | null>(null);
@@ -61,15 +66,15 @@ export function App(): JSX.Element {
   });
   const simulationClockRef = useRef<SimulationClockRef>({
     currentTimeMs: toSimulationTimeMs(new Date().toISOString()),
-    effectiveTimeScale: 1,
+    effectiveTimeScale: 100,
     orbitalElapsedSeconds: toOrbitalElapsedSeconds(toSimulationTimeMs(new Date().toISOString())),
     revision: 0,
     scaledDeltaSeconds: 0,
     smoothedDeltaSeconds: 0,
-    isPlaying: false,
-    mode: "realtime",
+    isPlaying: true,
+    mode: "simulation",
     timeDirection: 1,
-    timeScale: 1
+    timeScale: 100
   });
   const errorMessage = useSceneStore((state) => state.errorMessage);
   const educationalMode = useSceneStore((state) => state.educationalMode);
@@ -333,6 +338,16 @@ export function App(): JSX.Element {
   }, []);
 
   useEffect(() => {
+    const noticeTimerId = window.setTimeout(() => {
+      setShowSimulationNotice(false);
+    }, 9000);
+
+    return () => {
+      window.clearTimeout(noticeTimerId);
+    };
+  }, []);
+
+  useEffect(() => {
     if (mobileSheetState !== "hidden") {
       revealMobileHud(5200);
     }
@@ -349,6 +364,7 @@ export function App(): JSX.Element {
           clockRef={simulationClockRef}
           onSelectBody={handleSelectBody}
           onSelectObject={handleSelectObject}
+          orbitVisibility={orbitVisibility}
           objects={visibleObjects}
           selectedBodyId={selectedBodyId}
           selectedObjectId={selectedObjectId}
@@ -357,6 +373,7 @@ export function App(): JSX.Element {
           scaleMode={scaleMode}
           followSelection={followSelection}
           labelDensity={labelDensity}
+          backgroundMode={backgroundMode}
           zoomedIn={zoomedIn}
         />
         {focusTarget === null ? null : (
@@ -377,6 +394,24 @@ export function App(): JSX.Element {
           <aside className="scene-empty-state" aria-live="polite">
             <strong>No NEO data available</strong>
             <span>NASA NeoWs returned zero near-Earth objects for this scene window.</span>
+          </aside>
+        ) : null}
+        {showSimulationNotice ? (
+          <aside className="simulation-notice" aria-live="polite">
+            <strong>Animacao simulada</strong>
+            <span>
+              A cena iniciou em Simulation, Play e 100x. Para uma visao em tempo real, clique em
+              Realtime.
+            </span>
+            <button
+              aria-label="Fechar aviso de simulacao"
+              onClick={() => {
+                setShowSimulationNotice(false);
+              }}
+              type="button"
+            >
+              Fechar
+            </button>
           </aside>
         ) : null}
         <TimelineControls
@@ -538,10 +573,14 @@ export function App(): JSX.Element {
           }}
           objects={visibleObjects}
           labelDensity={labelDensity}
+          backgroundMode={backgroundMode}
+          orbitVisibility={orbitVisibility}
           sceneState={sceneState}
           scaleMode={scaleMode}
           scientificMode={scientificMode}
           setLabelDensity={setLabelDensity}
+          setBackgroundMode={setBackgroundMode}
+          setOrbitVisibility={setOrbitVisibility}
           setScaleMode={setScaleMode}
           selectedBody={selectedBody}
           selectedObject={selectedObject}

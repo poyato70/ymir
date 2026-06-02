@@ -3,7 +3,7 @@ import type { SceneObject } from "@ymir/domain";
 import type { JSX, MutableRefObject } from "react";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
-import { AdditiveBlending, IcosahedronGeometry } from "three";
+import { AdditiveBlending, Color, IcosahedronGeometry } from "three";
 
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import type { LabelDensity } from "./SolarSystemReference.js";
@@ -96,6 +96,28 @@ const getAsteroidRadius = (sceneObject: SceneObject, isSelected: boolean): numbe
   return clamp(normalizedRadius, 0.055, 0.28) * (isSelected ? 1.42 : 1);
 };
 
+const getAsteroidRockColor = (sceneObject: SceneObject): string => {
+  const seed = hashId(sceneObject.id);
+  const palette = ["#8f8376", "#a59a8d", "#73675f", "#b3a18c", "#7f766d"] as const;
+
+  return palette[seed % palette.length] ?? palette[0];
+};
+
+const getAsteroidScale = (sceneObject: SceneObject): readonly [number, number, number] => {
+  const seed = hashId(sceneObject.id);
+  const x = 0.86 + (seed % 17) / 70;
+  const y = 0.74 + (seed % 23) / 92;
+  const z = 0.8 + (seed % 29) / 84;
+
+  return [x, y, z];
+};
+
+const craterOffsets: readonly (readonly [number, number, number, number])[] = [
+  [0.42, 0.32, 0.72, 0.18],
+  [-0.52, 0.1, 0.62, 0.13],
+  [0.14, -0.58, 0.42, 0.11]
+];
+
 export function AsteroidMesh({
   clockRef,
   isSelected,
@@ -104,15 +126,15 @@ export function AsteroidMesh({
   sceneObject
 }: AsteroidMeshProps): JSX.Element {
   const geometry = useMemo(() => createAsteroidGeometry(sceneObject.id), [sceneObject.id]);
-  const orbitalElements = useMemo(
-    () => createAsteroidOrbitalElements(sceneObject),
-    [sceneObject]
-  );
+  const orbitalElements = useMemo(() => createAsteroidOrbitalElements(sceneObject), [sceneObject]);
   const orbitalSpeed = getOrbitalSpeed(orbitalElements);
   const groupRef = useRef<Group | null>(null);
   const radius = getAsteroidRadius(sceneObject, isSelected);
+  const rockColor = getAsteroidRockColor(sceneObject);
+  const asteroidScale = getAsteroidScale(sceneObject);
   const labelPosition = [0, radius + 0.16, 0] as const;
-  const distanceAu = sceneObject.neo.distanceAu ?? sceneObject.neo.closeApproach?.distanceAu ?? null;
+  const distanceAu =
+    sceneObject.neo.distanceAu ?? sceneObject.neo.closeApproach?.distanceAu ?? null;
   const labelText = `${sceneObject.label}\n${formatDistanceAu(distanceAu)}`;
   const shouldShowLabel =
     labelDensity === "all" ||
@@ -146,33 +168,54 @@ export function AsteroidMesh({
 
   return (
     <group ref={groupRef} position={[initialPosition.x, initialPosition.y, initialPosition.z]}>
-      <mesh onClick={handleClick} scale={[radius, radius, radius]}>
+      <mesh
+        onClick={handleClick}
+        scale={[radius * asteroidScale[0], radius * asteroidScale[1], radius * asteroidScale[2]]}
+      >
         <primitive attach="geometry" object={geometry} />
         <meshStandardMaterial
-          color={isSelected ? sceneObject.visual.color : "#9a9086"}
+          color={
+            isSelected
+              ? new Color(rockColor).lerp(new Color(sceneObject.visual.color), 0.34)
+              : rockColor
+          }
           emissive={sceneObject.visual.color}
-          emissiveIntensity={isSelected ? 0.28 : 0.055}
+          emissiveIntensity={isSelected ? 0.36 : 0.045}
           metalness={0.02}
-          opacity={isSelected ? 0.98 : 0.84}
-          roughness={0.92}
+          opacity={isSelected ? 1 : 0.9}
+          roughness={0.96}
           transparent
         />
       </mesh>
+      {craterOffsets.map(([x, y, z, size], index) => (
+        <mesh
+          key={`${sceneObject.id}-crater-${index}`}
+          position={[x * radius, y * radius, z * radius]}
+          scale={[radius * size, radius * size * 0.72, radius * size]}
+        >
+          <sphereGeometry args={[1, 10, 10]} />
+          <meshBasicMaterial color="#292524" opacity={0.34} transparent />
+        </mesh>
+      ))}
       {isSelected ? (
         <>
           <mesh>
-            <sphereGeometry args={[radius * 1.95, 28, 28]} />
+            <sphereGeometry args={[radius * 2.32, 32, 32]} />
             <meshBasicMaterial
               blending={AdditiveBlending}
               color={sceneObject.visual.color}
               depthWrite={false}
-              opacity={0.18}
+              opacity={0.26}
               transparent
             />
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[radius * 1.78, radius * 2.05, 64]} />
-            <meshBasicMaterial color="#e0f2fe" opacity={0.88} transparent />
+            <ringGeometry args={[radius * 1.92, radius * 2.32, 72]} />
+            <meshBasicMaterial color="#e0f2fe" opacity={0.94} transparent />
+          </mesh>
+          <mesh rotation={[0, Math.PI / 2, 0]}>
+            <ringGeometry args={[radius * 1.62, radius * 1.78, 64]} />
+            <meshBasicMaterial color={sceneObject.visual.color} opacity={0.56} transparent />
           </mesh>
         </>
       ) : null}
@@ -183,6 +226,7 @@ export function AsteroidMesh({
           maxVisibleDistance={isSelected ? 34 : 18}
           minVisibleDistance={radius * 2.8}
           position={labelPosition}
+          priority={isSelected ? 8 : sceneObject.riskLevel === "high" ? 5 : 1}
           size={isSelected ? 0.112 : 0.076}
           text={labelText}
         />

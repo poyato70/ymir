@@ -1,4 +1,4 @@
-import { OrbitControls, Stars } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { SceneObject } from "@ymir/domain";
 import type { ComponentRef } from "react";
@@ -9,6 +9,7 @@ import { Vector3 } from "three";
 
 import { AsteroidMesh } from "./AsteroidMesh.js";
 import { OrbitLine } from "./OrbitLine.js";
+import { SceneBackground, type BackgroundMode } from "./SceneBackground.js";
 import {
   getReferenceBodyPosition,
   getReferenceBodyPositionAtElapsedSeconds,
@@ -18,6 +19,7 @@ import {
   SolarSystemReference
 } from "./SolarSystemReference.js";
 import { getAsteroidPositionAtElapsedDays } from "./asteroid-orbit.js";
+import type { OrbitVisibility } from "./orbit-visibility.js";
 import { SimulationClock, type SimulationClockRef } from "./simulation-clock.js";
 
 interface SceneViewportProps {
@@ -25,6 +27,7 @@ interface SceneViewportProps {
   readonly objects: readonly SceneObject[];
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
+  readonly orbitVisibility: OrbitVisibility;
   readonly selectedBodyId: ReferenceBodyId | null;
   readonly selectedObjectId: string | null;
   readonly showOrbits: boolean;
@@ -32,6 +35,7 @@ interface SceneViewportProps {
   readonly scaleMode: SolarScaleMode;
   readonly followSelection: boolean;
   readonly labelDensity: LabelDensity;
+  readonly backgroundMode: BackgroundMode;
   readonly zoomedIn: boolean;
 }
 
@@ -116,10 +120,9 @@ function CameraRig({
     const shouldTrackLivePosition = (zoomedIn || followSelection) && liveFocusPosition !== null;
     const nextTarget = shouldTrackLivePosition ? liveFocusPosition : targetRef.current;
     const selectedOffset = CAMERA_FOLLOW_OFFSET.clone().multiplyScalar(0.42);
-    const nextCameraPosition =
-      shouldTrackLivePosition
-        ? liveFocusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
-        : cameraTargetRef.current;
+    const nextCameraPosition = shouldTrackLivePosition
+      ? liveFocusPosition.clone().add(zoomedIn ? selectedOffset : CAMERA_FOLLOW_OFFSET)
+      : cameraTargetRef.current;
 
     const deltaLerp = Math.max(clockRef.current.smoothedDeltaSeconds, 1 / 120);
     camera.position.lerp(nextCameraPosition, lerpFactorFromDelta(deltaLerp, 4.8));
@@ -153,6 +156,7 @@ export function SceneViewport({
   objects,
   onSelectBody,
   onSelectObject,
+  orbitVisibility,
   selectedBodyId,
   selectedObjectId,
   showOrbits,
@@ -160,6 +164,7 @@ export function SceneViewport({
   scaleMode,
   followSelection,
   labelDensity,
+  backgroundMode,
   zoomedIn
 }: SceneViewportProps): JSX.Element {
   const selectedObject = useMemo(
@@ -180,11 +185,7 @@ export function SceneViewport({
       clockRef.current.orbitalElapsedSeconds
     );
 
-    return new Vector3(
-      asteroidPosition.x,
-      asteroidPosition.y,
-      asteroidPosition.z
-    );
+    return new Vector3(asteroidPosition.x, asteroidPosition.y, asteroidPosition.z);
   }, [clockRef, scaleMode, selectedBodyId, selectedObject, simulationTime]);
   const focusKey =
     selectedBodyId !== null
@@ -204,14 +205,16 @@ export function SceneViewport({
     >
       <SimulationClock clockRef={clockRef} />
       <color attach="background" args={["#05070c"]} />
-      <ambientLight intensity={0.34} />
-      <pointLight color="#fff7d6" decay={1.15} distance={58} intensity={86} position={ORIGIN} />
-      <pointLight color="#67e8f9" intensity={3.2} position={COOL_LIGHT_POSITION} />
-      <Stars count={1200} depth={48} factor={2.6} fade radius={40} speed={0.08} />
+      <ambientLight intensity={0.22} />
+      <hemisphereLight args={["#dbeafe", "#020617", 0.18]} />
+      <pointLight color="#fff7d6" decay={1.05} distance={64} intensity={118} position={ORIGIN} />
+      <pointLight color="#67e8f9" intensity={2.4} position={COOL_LIGHT_POSITION} />
+      <SceneBackground mode={backgroundMode} />
       <SolarSystemReference
         clockRef={clockRef}
         labelDensity={labelDensity}
         onSelectBody={onSelectBody}
+        orbitVisibility={orbitVisibility}
         scaleMode={scaleMode}
         selectedBodyId={selectedBodyId}
         simulationTime={simulationTime}
@@ -222,6 +225,7 @@ export function SceneViewport({
               isSelected={sceneObject.id === selectedObjectId}
               key={`orbit-${sceneObject.id}`}
               sceneObject={sceneObject}
+              visibility={orbitVisibility}
             />
           ))
         : null}

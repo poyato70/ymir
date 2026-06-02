@@ -2,6 +2,11 @@ import type { JSX } from "react";
 import { useMemo } from "react";
 
 import { createEllipsePoints, OrbitPathLine } from "./OrbitPathLine.js";
+import {
+  applyOrbitOpacity,
+  getOrbitRenderStyle,
+  type OrbitVisibility
+} from "./orbit-visibility.js";
 
 interface PlanetOrbitLineProps {
   readonly cacheKey?: string;
@@ -10,6 +15,7 @@ interface PlanetOrbitLineProps {
   readonly inclinationDeg?: number;
   readonly opacity?: number;
   readonly radius: number;
+  readonly visibility: OrbitVisibility;
 }
 
 const SEGMENTS = 144;
@@ -22,9 +28,11 @@ export function PlanetOrbitLine({
   eccentricity = 0.04,
   inclinationDeg = 0,
   opacity = 0.2,
-  radius
+  radius,
+  visibility
 }: PlanetOrbitLineProps): JSX.Element {
   const inclination = toRadians(inclinationDeg);
+  const orbitStyle = getOrbitRenderStyle(visibility, false);
   const points = useMemo(
     () => createEllipsePoints(radius, eccentricity, inclination, SEGMENTS),
     [eccentricity, inclination, radius]
@@ -34,8 +42,12 @@ export function PlanetOrbitLine({
     <OrbitPathLine
       cacheKey={cacheKey ?? `planet:${radius}:${eccentricity}:${inclinationDeg}`}
       color={color}
-      opacity={opacity}
+      glowOpacity={orbitStyle.glowOpacity}
+      glowWidth={orbitStyle.glowWidth}
+      lineWidth={orbitStyle.lineWidth}
+      opacity={applyOrbitOpacity(opacity, orbitStyle)}
       points={points}
+      showGlow={orbitStyle.showGlow}
     />
   );
 }

@@ -4,14 +4,26 @@ import { useMemo } from "react";
 
 import { createAsteroidOrbitPoints } from "./asteroid-orbit.js";
 import { OrbitPathLine, type OrbitPoint } from "./OrbitPathLine.js";
+import {
+  applyOrbitOpacity,
+  getOrbitRenderStyle,
+  type OrbitVisibility
+} from "./orbit-visibility.js";
 
 interface OrbitLineProps {
   readonly isSelected: boolean;
   readonly sceneObject: SceneObject;
+  readonly visibility: OrbitVisibility;
 }
 
 const MAX_TRAJECTORY_POINTS = 96;
 const ORBIT_SAMPLE_COUNT = 128;
+const riskOrbitColor = {
+  high: "#fb7185",
+  low: "#67e8f9",
+  medium: "#fbbf24",
+  unknown: "#a7b3c5"
+} as const;
 
 const createTrajectoryPoints = (sceneObject: SceneObject): readonly OrbitPoint[] => {
   const trajectory = sceneObject.trajectory;
@@ -27,11 +39,16 @@ const createTrajectoryPoints = (sceneObject: SceneObject): readonly OrbitPoint[]
     .map((point) => [point.position.x, point.position.y, point.position.z] as const);
 };
 
-export function OrbitLine({ isSelected, sceneObject }: OrbitLineProps): JSX.Element | null {
+export function OrbitLine({
+  isSelected,
+  sceneObject,
+  visibility
+}: OrbitLineProps): JSX.Element | null {
   const points = useMemo(
     () => createAsteroidOrbitPoints(sceneObject, ORBIT_SAMPLE_COUNT),
     [sceneObject]
   );
+  const orbitStyle = getOrbitRenderStyle(visibility, isSelected);
   const fallbackPoints = points.length > 1 ? points : createTrajectoryPoints(sceneObject);
   const renderPoints = fallbackPoints.length > 1 ? fallbackPoints : null;
 
@@ -42,9 +59,13 @@ export function OrbitLine({ isSelected, sceneObject }: OrbitLineProps): JSX.Elem
   return (
     <OrbitPathLine
       cacheKey={`asteroid:${sceneObject.id}:${sceneObject.neo.orbitalElements?.epoch ?? "derived"}`}
-      color={isSelected ? "#e0f2fe" : "#94a3b8"}
-      opacity={isSelected ? 0.7 : 0.11}
+      color={isSelected ? "#e0f2fe" : riskOrbitColor[sceneObject.riskLevel]}
+      glowOpacity={orbitStyle.glowOpacity}
+      glowWidth={orbitStyle.glowWidth}
+      lineWidth={orbitStyle.lineWidth}
+      opacity={applyOrbitOpacity(isSelected ? 0.9 : 0.16, orbitStyle)}
       points={renderPoints}
+      showGlow={orbitStyle.showGlow}
     />
   );
 }

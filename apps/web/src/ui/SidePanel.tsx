@@ -3,6 +3,8 @@ import type { JSX } from "react";
 import { useMemo, useState } from "react";
 
 import { useSceneStore } from "../store/scene-store.js";
+import { ORBIT_VISIBILITY_OPTIONS, type OrbitVisibility } from "./orbit-visibility.js";
+import type { BackgroundMode } from "./SceneBackground.js";
 import type {
   LabelDensity,
   ReferenceBodyId,
@@ -16,16 +18,20 @@ interface SidePanelProps {
   readonly errorMessage: string | null;
   readonly isLoading: boolean;
   readonly labelDensity: LabelDensity;
+  readonly backgroundMode: BackgroundMode;
   readonly objects: readonly SceneObject[];
   readonly onClearSelection: () => void;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
+  readonly orbitVisibility: OrbitVisibility;
   readonly scaleMode: SolarScaleMode;
   readonly sceneState: SceneState;
   readonly scientificMode: boolean;
   readonly selectedBody: ReferenceBodySummary | null;
   readonly selectedObject: SceneObject | null;
   readonly setLabelDensity: (labelDensity: LabelDensity) => void;
+  readonly setBackgroundMode: (backgroundMode: BackgroundMode) => void;
+  readonly setOrbitVisibility: (orbitVisibility: OrbitVisibility) => void;
   readonly setScaleMode: (scaleMode: SolarScaleMode) => void;
 }
 
@@ -88,6 +94,28 @@ const labelDensityModes: readonly {
   { label: "All labels", value: "all" }
 ];
 
+const backgroundModes: readonly {
+  readonly description: string;
+  readonly label: string;
+  readonly value: BackgroundMode;
+}[] = [
+  {
+    description: "Turns off environmental background layers.",
+    label: "Off",
+    value: "off"
+  },
+  {
+    description: "Subtle starfield with a soft galactic band.",
+    label: "Galactic",
+    value: "galactic"
+  },
+  {
+    description: "Technical spatial grid with faint axes and coordinate ticks.",
+    label: "Grid",
+    value: "grid"
+  }
+];
+
 const bodyColor = (body: ReferenceBodySummary): string => body.displayColor;
 
 const bodyTypeFilterValue = (body: ReferenceBodySummary): CatalogFilter => {
@@ -104,16 +132,20 @@ export function SidePanel({
   errorMessage,
   isLoading,
   labelDensity,
+  backgroundMode,
   objects,
   onClearSelection,
   onSelectBody,
   onSelectObject,
+  orbitVisibility,
   scaleMode,
   sceneState,
   scientificMode,
   selectedBody,
   selectedObject,
   setLabelDensity,
+  setBackgroundMode,
+  setOrbitVisibility,
   setScaleMode
 }: SidePanelProps): JSX.Element {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
@@ -127,8 +159,7 @@ export function SidePanel({
   const visibleBodies = useMemo(
     () =>
       bodies.filter((body) => {
-        const matchesType =
-          catalogFilter === "all" || bodyTypeFilterValue(body) === catalogFilter;
+        const matchesType = catalogFilter === "all" || bodyTypeFilterValue(body) === catalogFilter;
         const matchesSearch =
           normalizedQuery.length === 0 || body.name.toLowerCase().includes(normalizedQuery);
 
@@ -281,6 +312,41 @@ export function SidePanel({
                 onClick={() => {
                   setLabelDensity(mode.value);
                 }}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Orbital visibility">
+          <span>Orbital Visibility</span>
+          <div className="segmented-control four-up">
+            {ORBIT_VISIBILITY_OPTIONS.map((mode) => (
+              <button
+                className={orbitVisibility === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setOrbitVisibility(mode.value);
+                }}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Scene background">
+          <span>Background</span>
+          <div className="segmented-control">
+            {backgroundModes.map((mode) => (
+              <button
+                className={backgroundMode === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setBackgroundMode(mode.value);
+                }}
+                title={mode.description}
                 type="button"
               >
                 {mode.label}
