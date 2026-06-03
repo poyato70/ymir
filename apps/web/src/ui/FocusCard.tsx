@@ -226,25 +226,29 @@ export function FocusCard({
     : (bodyMetadata?.curiosity ?? target.body.shortInfo);
   const physicalFacts = isObject
     ? filterFactsByLabel(expandedFacts, ["Diameter", "Risk"])
-    : filterFactsByLabel(encyclopediaFacts, [
-        "Radius",
-        "Mass",
-        "Mean temperature",
-        "Temperature",
-        "Gravity",
-        "Density"
-      ]);
+    : bodyMetadata?.type === "region"
+      ? filterFactsByLabel(encyclopediaFacts, ["Visual form", "Composition"])
+      : filterFactsByLabel(encyclopediaFacts, [
+          "Radius",
+          "Mass",
+          "Mean temperature",
+          "Temperature",
+          "Gravity",
+          "Density"
+        ]);
   const orbitFacts = isObject
     ? filterFactsByLabel(expandedFacts, ["Distance", "Velocity", "Close approach"])
-    : filterFactsByLabel(encyclopediaFacts, [
-        "Mean distance",
-        "Orbital period",
-        "Rotation period",
-        "Orbital velocity",
-        "Axial tilt",
-        "Distance",
-        "Orbit"
-      ]);
+    : bodyMetadata?.type === "region"
+      ? filterFactsByLabel(encyclopediaFacts, ["Range", "Orbital context", "Scale note"])
+      : filterFactsByLabel(encyclopediaFacts, [
+          "Mean distance",
+          "Orbital period",
+          "Rotation period",
+          "Orbital velocity",
+          "Axial tilt",
+          "Distance",
+          "Orbit"
+        ]);
   const atmosphereFacts = isObject
     ? [{ label: "Composition", value: "n/a for current NEO dataset" }]
     : filterFactsByLabel(encyclopediaFacts, ["Atmosphere", "Composition"]);
@@ -356,7 +360,10 @@ export function FocusCard({
             </button>
           </div>
           <div className="mobile-more-info-content">
-            <div className="mobile-more-info-hero" style={{ "--focus-color": color } as CSSProperties}>
+            <div
+              className="mobile-more-info-hero"
+              style={{ "--focus-color": color } as CSSProperties}
+            >
               {referenceImage !== null ? (
                 <img alt={referenceImage.alt} className="focus-image" src={referenceImage.url} />
               ) : (

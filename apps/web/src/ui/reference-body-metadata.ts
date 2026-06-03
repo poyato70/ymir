@@ -53,10 +53,18 @@ export interface StarReferenceBodyMetadata extends ReferenceBodyMetadataBase {
   readonly temperature: string;
 }
 
+export interface RegionReferenceBodyMetadata extends ReferenceBodyMetadataBase {
+  readonly type: "region";
+  readonly composition: string;
+  readonly distanceRange: string;
+  readonly visualForm: string;
+}
+
 export type ReferenceBodyMetadata =
   | PlanetReferenceBodyMetadata
   | MoonReferenceBodyMetadata
-  | StarReferenceBodyMetadata;
+  | StarReferenceBodyMetadata
+  | RegionReferenceBodyMetadata;
 
 const createPlanetMetadata = (
   metadata: Omit<PlanetReferenceBodyMetadata, "compactFacts" | "type">
@@ -94,6 +102,18 @@ const createStarMetadata = (
     { label: "Radius", value: metadata.radius },
     { label: "Mass", value: metadata.mass },
     { label: "Temperature", value: metadata.temperature }
+  ]
+});
+
+const createRegionMetadata = (
+  metadata: Omit<RegionReferenceBodyMetadata, "compactFacts" | "type">
+): RegionReferenceBodyMetadata => ({
+  ...metadata,
+  type: "region",
+  compactFacts: [
+    { label: "Range", value: metadata.distanceRange },
+    { label: "Visual", value: metadata.visualForm },
+    { label: "Composition", value: metadata.composition }
   ]
 });
 
@@ -423,6 +443,59 @@ export const REFERENCE_BODY_METADATA: Readonly<
     orbitalPeriod: "5.88 Earth days, retrograde",
     composition: "nitrogen ice, water ice and rock",
     curiosity: "Triton orbits backward, a clue that Neptune likely captured it."
+  }),
+  "asteroid-belt": createRegionMetadata({
+    id: "asteroid-belt",
+    distanceRange: "about 2.2-3.3 AU",
+    visualForm: "granular disk between Mars and Jupiter",
+    composition: "rocky and metallic small bodies with dust families",
+    curiosity:
+      "The asteroid belt is sparse in reality, but Ymir renders it denser so its location is readable.",
+    encyclopedia: {
+      composition: "Rocky, carbon-rich and metallic asteroids plus dust-size debris",
+      curiosities: [
+        "Ceres is the largest object in this region and is classified as a dwarf planet.",
+        "Jupiter's gravity helps shape gaps and families across the belt."
+      ],
+      description:
+        "The asteroid belt is the main rocky small-body region between Mars and Jupiter. Ymir represents it as a granular disk so users can see the boundary between the inner rocky planets and the outer giant planets.",
+      orbitalVelocity: "typical orbital periods from about 3 to 6 Earth years"
+    }
+  }),
+  "kuiper-belt": createRegionMetadata({
+    id: "kuiper-belt",
+    distanceRange: "about 30-50 AU",
+    visualForm: "cold blue outer ring beyond Neptune",
+    composition: "icy planetesimals, dwarf planets and comet-like bodies",
+    curiosity: "Pluto, Haumea, Makemake and many icy bodies belong to this distant region.",
+    encyclopedia: {
+      composition: "Ices of water, methane, ammonia and rock-rich dwarf planet material",
+      curiosities: [
+        "The Kuiper Belt begins near Neptune's orbit and is much wider than the planetary zone.",
+        "Some short-period comets likely originate from trans-Neptunian reservoirs."
+      ],
+      description:
+        "The Kuiper Belt is a broad icy population beyond Neptune. Ymir colors it cold blue and gives it its own particle density so it reads as a real outer Solar System structure rather than a background effect.",
+      orbitalVelocity: "hundreds of Earth years for many known objects"
+    }
+  }),
+  "oort-cloud": createRegionMetadata({
+    id: "oort-cloud",
+    distanceRange: "conceptually thousands to 100,000 AU",
+    visualForm: "distant diffuse spherical shell",
+    composition: "hypothetical icy comet reservoir",
+    curiosity:
+      "The Oort Cloud is inferred from long-period comets rather than directly imaged as a resolved cloud.",
+    encyclopedia: {
+      composition: "Icy comet nuclei distributed in a huge distant reservoir",
+      curiosities: [
+        "Nearby stars and galactic tides may disturb objects from this reservoir.",
+        "Ymir compresses the Oort Cloud dramatically; a true linear scale would place it far beyond this scene."
+      ],
+      description:
+        "The Oort Cloud is a conceptual spherical reservoir of long-period comets surrounding the Solar System at extreme distances. In Ymir it appears as a diffuse outer shell, intentionally compressed so users can compare it with the planetary system.",
+      orbitalVelocity: "extremely long-period comet orbits, often thousands to millions of years"
+    }
   })
 };
 
@@ -452,6 +525,14 @@ export const getExpandedFacts = (metadata: ReferenceBodyMetadata): readonly Meta
     ];
   }
 
+  if (metadata.type === "region") {
+    return [
+      { label: "Range", value: metadata.distanceRange },
+      { label: "Visual form", value: metadata.visualForm },
+      { label: "Composition", value: metadata.composition }
+    ];
+  }
+
   return [
     { label: "Parent planet", value: metadata.parentPlanet },
     { label: "Radius", value: metadata.radius },
@@ -467,6 +548,14 @@ export const getEncyclopediaCuriosities = (metadata: ReferenceBodyMetadata): rea
   metadata.encyclopedia?.curiosities ?? [metadata.curiosity];
 
 export const getEncyclopediaFacts = (metadata: ReferenceBodyMetadata): readonly MetadataFact[] => {
+  if (metadata.type === "region") {
+    return [
+      ...getExpandedFacts(metadata),
+      { label: "Orbital context", value: metadata.encyclopedia?.orbitalVelocity ?? "n/a" },
+      { label: "Scale note", value: metadata.curiosity }
+    ];
+  }
+
   const details = metadata.encyclopedia;
   const physicalFacts: readonly MetadataFact[] = [
     { label: "Gravity", value: details?.gravity ?? "n/a" },

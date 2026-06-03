@@ -8,10 +8,10 @@ import {
   PointsMaterial
 } from "three";
 
-export type BackgroundMode = "off" | "galactic" | "grid";
+export type BackgroundMode = "none" | "realistic" | "galactic" | "grid";
 
-const STAR_COUNT = 980;
-const MILKY_WAY_COUNT = 360;
+const STAR_COUNT = 1280;
+const MILKY_WAY_COUNT = 520;
 const STAR_RADIUS = 74;
 const GRID_RADIUS = 36;
 const GRID_STEP = 4;
@@ -143,7 +143,7 @@ const createAxisGeometry = (): BufferGeometry => {
   return geometry;
 };
 
-function GalacticStarfield(): JSX.Element {
+function GalacticStarfield({ realistic = false }: { readonly realistic?: boolean }): JSX.Element {
   const starGeometry = useMemo(createStarfieldGeometry, []);
   const bandGeometry = useMemo(createMilkyWayBandGeometry, []);
   const starMaterial = useMemo(
@@ -151,24 +151,24 @@ function GalacticStarfield(): JSX.Element {
       new PointsMaterial({
         blending: AdditiveBlending,
         depthWrite: false,
-        opacity: 0.58,
-        size: 0.045,
+        opacity: realistic ? 0.66 : 0.72,
+        size: realistic ? 0.04 : 0.052,
         sizeAttenuation: true,
         transparent: true,
         vertexColors: true
       }),
-    []
+    [realistic]
   );
   const bandMaterial = useMemo(
     () =>
       new LineBasicMaterial({
         blending: AdditiveBlending,
-        color: "#8db7ff",
+        color: realistic ? "#c7d2fe" : "#8db7ff",
         depthWrite: false,
-        opacity: 0.038,
+        opacity: realistic ? 0.026 : 0.072,
         transparent: true
       }),
-    []
+    [realistic]
   );
 
   return (
@@ -185,9 +185,9 @@ function SpatialGrid(): JSX.Element {
   const gridMaterial = useMemo(
     () =>
       new LineBasicMaterial({
-        color: "#5eead4",
+        color: "#38bdf8",
         depthWrite: false,
-        opacity: 0.085,
+        opacity: 0.18,
         transparent: true
       }),
     []
@@ -195,9 +195,9 @@ function SpatialGrid(): JSX.Element {
   const axisMaterial = useMemo(
     () =>
       new LineBasicMaterial({
-        color: "#93c5fd",
+        color: "#67e8f9",
         depthWrite: false,
-        opacity: 0.18,
+        opacity: 0.34,
         transparent: true
       }),
     []
@@ -216,7 +216,7 @@ interface SceneBackgroundProps {
 }
 
 export function SceneBackground({ mode }: SceneBackgroundProps): JSX.Element | null {
-  if (mode === "off") {
+  if (mode === "none") {
     return null;
   }
 
@@ -224,5 +224,5 @@ export function SceneBackground({ mode }: SceneBackgroundProps): JSX.Element | n
     return <SpatialGrid />;
   }
 
-  return <GalacticStarfield />;
+  return <GalacticStarfield realistic={mode === "realistic"} />;
 }

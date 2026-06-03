@@ -12,6 +12,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "validate:mobile": "node scripts/mobile-refactor-validation.cjs",
     "vercel:bundle-api": "ncc build scripts/vercel-api-handler.js -o api/.bundle --target es2022 --no-cache && node scripts/install-vercel-api-bundle.mjs",
     "vercel:check": "node --check scripts/vercel-api-handler.js && node --check api/vercel-handler.js"
   },

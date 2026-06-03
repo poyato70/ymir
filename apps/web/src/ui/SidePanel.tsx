@@ -4,6 +4,13 @@ import { useMemo, useState } from "react";
 
 import { useSceneStore } from "../store/scene-store.js";
 import { ORBIT_VISIBILITY_OPTIONS, type OrbitVisibility } from "./orbit-visibility.js";
+import {
+  SCENE_STYLE_PRESETS,
+  type ActiveSceneStylePreset,
+  type BodyRenderMode,
+  type RegionDisplayMode,
+  type SceneStylePreset
+} from "./scene-style.js";
 import type { BackgroundMode } from "./SceneBackground.js";
 import type {
   LabelDensity,
@@ -19,19 +26,25 @@ interface SidePanelProps {
   readonly isLoading: boolean;
   readonly labelDensity: LabelDensity;
   readonly backgroundMode: BackgroundMode;
+  readonly bodyRenderMode: BodyRenderMode;
   readonly objects: readonly SceneObject[];
   readonly onClearSelection: () => void;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
   readonly orbitVisibility: OrbitVisibility;
+  readonly regionDisplayMode: RegionDisplayMode;
   readonly scaleMode: SolarScaleMode;
   readonly sceneState: SceneState;
+  readonly sceneStylePreset: ActiveSceneStylePreset;
   readonly scientificMode: boolean;
   readonly selectedBody: ReferenceBodySummary | null;
   readonly selectedObject: SceneObject | null;
   readonly setLabelDensity: (labelDensity: LabelDensity) => void;
   readonly setBackgroundMode: (backgroundMode: BackgroundMode) => void;
+  readonly setBodyRenderMode: (bodyRenderMode: BodyRenderMode) => void;
   readonly setOrbitVisibility: (orbitVisibility: OrbitVisibility) => void;
+  readonly setRegionDisplayMode: (regionDisplayMode: RegionDisplayMode) => void;
+  readonly setSceneStylePreset: (sceneStylePreset: SceneStylePreset) => void;
   readonly setScaleMode: (scaleMode: SolarScaleMode) => void;
 }
 
@@ -83,6 +96,70 @@ const scaleModes: readonly {
     description: "Uses a logarithmic distance curve for the full system.",
     label: "Log AU",
     value: "logarithmic"
+  },
+  {
+    description: "Keeps AU spacing closer to real proportions where the scene remains navigable.",
+    label: "Realistic",
+    value: "realistic"
+  }
+];
+
+const presetModes: readonly {
+  readonly label: string;
+  readonly value: SceneStylePreset;
+}[] = [
+  { label: "Explorer", value: "explorer" },
+  { label: "Scientific", value: "scientific" },
+  { label: "Blueprint", value: "blueprint" },
+  { label: "Educational", value: "educational" }
+];
+
+const bodyRenderModes: readonly {
+  readonly description: string;
+  readonly label: string;
+  readonly value: BodyRenderMode;
+}[] = [
+  {
+    description: "Textured/procedural planets for natural exploration.",
+    label: "Realistic",
+    value: "realistic"
+  },
+  {
+    description: "Clean colored bodies with reduced texture detail.",
+    label: "Simplified",
+    value: "simplified"
+  },
+  {
+    description: "Wireframe geometry for structure and orbital reading.",
+    label: "Wireframe",
+    value: "wireframe"
+  },
+  {
+    description: "Cyan technical wireframe designed to pair with Grid background.",
+    label: "Blueprint",
+    value: "blueprint"
+  }
+];
+
+const regionDisplayModes: readonly {
+  readonly description: string;
+  readonly label: string;
+  readonly value: RegionDisplayMode;
+}[] = [
+  {
+    description: "Show Solar System regions with their normal visual weight.",
+    label: "Visible",
+    value: "visible"
+  },
+  {
+    description: "Increase region density, opacity and label priority.",
+    label: "Highlight",
+    value: "highlight"
+  },
+  {
+    description: "Hide region layers from the 3D scene.",
+    label: "Hidden",
+    value: "hidden"
   }
 ];
 
@@ -101,16 +178,21 @@ const backgroundModes: readonly {
 }[] = [
   {
     description: "Turns off environmental background layers.",
-    label: "Off",
-    value: "off"
+    label: "None",
+    value: "none"
   },
   {
-    description: "Subtle starfield with a soft galactic band.",
+    description: "Sparse starfield for a quieter physical-space reading.",
+    label: "Realistic",
+    value: "realistic"
+  },
+  {
+    description: "Visible starfield with a soft Milky Way band.",
     label: "Galactic",
     value: "galactic"
   },
   {
-    description: "Technical spatial grid with faint axes and coordinate ticks.",
+    description: "Technical spatial grid with blue axes and coordinate ticks.",
     label: "Grid",
     value: "grid"
   }
@@ -133,19 +215,25 @@ export function SidePanel({
   isLoading,
   labelDensity,
   backgroundMode,
+  bodyRenderMode,
   objects,
   onClearSelection,
   onSelectBody,
   onSelectObject,
   orbitVisibility,
+  regionDisplayMode,
   scaleMode,
   sceneState,
+  sceneStylePreset,
   scientificMode,
   selectedBody,
   selectedObject,
   setLabelDensity,
   setBackgroundMode,
+  setBodyRenderMode,
   setOrbitVisibility,
+  setRegionDisplayMode,
+  setSceneStylePreset,
   setScaleMode
 }: SidePanelProps): JSX.Element {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
@@ -285,8 +373,26 @@ export function SidePanel({
           ))}
         </div>
         <div className="scale-control" aria-label="Solar distance scale">
+          <span>Style Preset</span>
+          <div className="segmented-control four-up">
+            {presetModes.map((preset) => (
+              <button
+                className={sceneStylePreset === preset.value ? "filter-chip active" : "filter-chip"}
+                key={preset.value}
+                onClick={() => {
+                  setSceneStylePreset(preset.value);
+                }}
+                title={`Applies ${SCENE_STYLE_PRESETS[preset.value].backgroundMode} background, ${SCENE_STYLE_PRESETS[preset.value].bodyRenderMode} bodies and ${SCENE_STYLE_PRESETS[preset.value].orbitVisibility} orbit visibility.`}
+                type="button"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Solar distance scale">
           <span>Scale</span>
-          <div className="segmented-control">
+          <div className="segmented-control four-up">
             {scaleModes.map((mode) => (
               <button
                 className={scaleMode === mode.value ? "filter-chip active" : "filter-chip"}
@@ -338,13 +444,49 @@ export function SidePanel({
         </div>
         <div className="scale-control" aria-label="Scene background">
           <span>Background</span>
-          <div className="segmented-control">
+          <div className="segmented-control four-up">
             {backgroundModes.map((mode) => (
               <button
                 className={backgroundMode === mode.value ? "filter-chip active" : "filter-chip"}
                 key={mode.value}
                 onClick={() => {
                   setBackgroundMode(mode.value);
+                }}
+                title={mode.description}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Body render mode">
+          <span>Body Render</span>
+          <div className="segmented-control four-up">
+            {bodyRenderModes.map((mode) => (
+              <button
+                className={bodyRenderMode === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setBodyRenderMode(mode.value);
+                }}
+                title={mode.description}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="scale-control" aria-label="Region display mode">
+          <span>Regions</span>
+          <div className="segmented-control">
+            {regionDisplayModes.map((mode) => (
+              <button
+                className={regionDisplayMode === mode.value ? "filter-chip active" : "filter-chip"}
+                key={mode.value}
+                onClick={() => {
+                  setRegionDisplayMode(mode.value);
                 }}
                 title={mode.description}
                 type="button"

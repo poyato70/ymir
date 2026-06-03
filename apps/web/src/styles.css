@@ -1346,12 +1346,32 @@ dd {
   }
 
   .simulation-notice {
-    top: 14px;
-    right: 14px;
-    left: 14px;
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
     width: auto;
     min-width: 0;
+    padding: 8px 10px;
     transform: none;
+  }
+
+  .simulation-notice strong {
+    font-size: 0.68rem;
+  }
+
+  .simulation-notice span {
+    grid-column: 1;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .simulation-notice button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    min-height: 34px;
+    padding: 4px 9px;
   }
 
   .mobile-timeline-panel {
@@ -1613,20 +1633,6 @@ dd {
     grid-template-columns: 1fr;
     max-height: calc(100dvh - 124px - env(safe-area-inset-bottom));
     overflow: auto;
-  }
-
-  .simulation-notice {
-    grid-template-columns: 1fr;
-  }
-
-  .simulation-notice span {
-    grid-column: auto;
-  }
-
-  .simulation-notice button {
-    grid-row: auto;
-    grid-column: auto;
-    justify-self: start;
   }
 
   .focus-card.expanded {

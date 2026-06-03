@@ -17,6 +17,23 @@ Trade-offs:
 - Reduz velocidade aparente no curto prazo.
 - Aumenta clareza, rastreabilidade e manutencao nas proximas etapas.
 
+## 2026-06-03: Modos visuais oficiais da cena
+
+Decisao:
+
+- Formalizar controles de cena para `Scale`, `Background`, `Body Render`, `Regions` e `Style Preset`.
+- Tratar `Blueprint` como preset oficial: background `Grid`, astros `Wireframe`, orbitas em alta visibilidade e regioes em destaque.
+
+Motivo:
+
+- O usuario compara a cena com o Sistema Solar real. Os modos precisam explicar quando Ymir esta priorizando legibilidade visual e quando tenta preservar proporcoes cientificas onde possivel.
+- Regioes como Asteroid Belt, Kuiper Belt e Oort Cloud devem ser entidades visuais proprias, nao efeitos de fundo.
+
+Trade-offs:
+
+- O modo `Realistic` de escala ainda comprime regioes extremas para manter a cena navegavel.
+- `Motion Mode` fica como evolucao futura para evitar misturar a refatoracao visual com regras temporais/follow mode.
+
 ## Pendentes
 
 - Definir stack principal do backend.

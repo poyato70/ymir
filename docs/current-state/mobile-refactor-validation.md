@@ -90,14 +90,67 @@ Non-blocking observations:
 
 None. This pass did not require code fixes.
 
+## Polish 11.5a
+
+Status: implemented.
+
+- Mobile simulation notice is shorter, lower height, dismissible, and auto-hides faster on mobile.
+- Mobile HUD now shows `--/--` while scene data is loading, instead of briefly showing `0/0`.
+- The mobile Playwright validation flow is versioned at `scripts/mobile-refactor-validation.cjs`.
+
+## Versioned Validation Script
+
+Script:
+
+- `scripts/mobile-refactor-validation.cjs`
+
+Output:
+
+- screenshots: `docs/current-state/screenshots/mobile-refactor/`
+- results JSON: `docs/current-state/screenshots/mobile-refactor/validation-results.json`
+
+How to run:
+
+1. Start the app locally:
+
+```powershell
+pnpm --filter @ymir/web dev
+```
+
+2. In another terminal, run the mobile validation:
+
+```powershell
+pnpm validate:mobile
+```
+
+The script expects the `playwright` package to be available in the validation runner. It is intentionally not committed as a project dependency, so Vercel builds stay focused on the application runtime.
+
+Optional target URL:
+
+```powershell
+$env:YMIR_BASE_URL="https://ymir-two.vercel.app/"
+pnpm validate:mobile
+```
+
+Latest 11.5a run:
+
+- Date: 2026-06-03
+- Target: `http://localhost:5173/`
+- Local API: `http://127.0.0.1:3333/api/scene` returned `200`
+- Console errors: `0` across mobile and desktop runs
+- Canvas count: `1` in all validated viewports
+- Mobile canvas dimensions: `390x844`, `414x896`, `430x932`
+- Desktop canvas dimensions: `1080x900` inside the desktop shell
+- Mobile hidden sheet pointer events: `none`
+- NEO catalog rows observed: `4`
+- Network notes: each viewport recorded one aborted `/api/scene` request during navigation lifecycle; final scene data loaded successfully.
+
 ## Bugs Pendentes
 
 - Follow Mode UX remains tracked separately in `docs/current-state/follow-mode-real-user-repro.md`. It is not considered resolved by this mobile validation pass.
-- Consider reducing or repositioning the initial simulation notice on small screens so the scene is fully dominant immediately.
 
 ## Recomendações Futuras
 
-- Add a dedicated Playwright script to the repository for this mobile validation flow instead of keeping it as an ad hoc audit run.
 - Add deterministic scene hit-test helpers for direct planet tapping, so future tests do not depend on visual coordinates.
 - Keep the mobile card compact while Follow is active, or auto-minimize it, to maximize available camera gesture area.
 

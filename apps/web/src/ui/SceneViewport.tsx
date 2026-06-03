@@ -20,6 +20,7 @@ import {
 } from "./SolarSystemReference.js";
 import { getAsteroidPositionAtElapsedDays } from "./asteroid-orbit.js";
 import type { OrbitVisibility } from "./orbit-visibility.js";
+import type { BodyRenderMode, RegionDisplayMode } from "./scene-style.js";
 import { SimulationClock, type SimulationClockRef } from "./simulation-clock.js";
 
 interface SceneViewportProps {
@@ -36,6 +37,8 @@ interface SceneViewportProps {
   readonly followSelection: boolean;
   readonly labelDensity: LabelDensity;
   readonly backgroundMode: BackgroundMode;
+  readonly bodyRenderMode: BodyRenderMode;
+  readonly regionDisplayMode: RegionDisplayMode;
   readonly zoomedIn: boolean;
   readonly zoomRequestId: number;
 }
@@ -345,6 +348,8 @@ export function SceneViewport({
   followSelection,
   labelDensity,
   backgroundMode,
+  bodyRenderMode,
+  regionDisplayMode,
   zoomedIn,
   zoomRequestId
 }: SceneViewportProps): JSX.Element {
@@ -392,10 +397,12 @@ export function SceneViewport({
       <pointLight color="#67e8f9" intensity={2.4} position={COOL_LIGHT_POSITION} />
       <SceneBackground mode={backgroundMode} />
       <SolarSystemReference
+        bodyRenderMode={bodyRenderMode}
         clockRef={clockRef}
         labelDensity={labelDensity}
         onSelectBody={onSelectBody}
         orbitVisibility={orbitVisibility}
+        regionDisplayMode={regionDisplayMode}
         scaleMode={scaleMode}
         selectedBodyId={selectedBodyId}
         simulationTime={simulationTime}
