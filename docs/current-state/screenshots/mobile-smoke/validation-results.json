@@ -1,0 +1,81 @@
+{
+  "baseUrl": "http://localhost:5173/",
+  "mode": "mobile-smoke",
+  "desktop": null,
+  "mobile": [],
+  "smoke": {
+    "firstScene": {
+      "firstSceneStatus": 200,
+      "firstSceneUrl": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A20%3A15.451Z&speedMultiplier=100&showOrbits=true"
+    },
+    "objectSelection": "Earth",
+    "screenshots": [
+      "smoke-mobile-390x844-01-initial.png",
+      "smoke-mobile-390x844-02-menu-open.png"
+    ],
+    "state": {
+      "bottomSheetClassName": "mobile-controls-sheet hidden",
+      "bottomSheetPointerEvents": "none",
+      "canvasCount": 1,
+      "canvasHeight": 844,
+      "canvasWidth": 390,
+      "hiddenBackdropPointerEvents": "none",
+      "hudText": "Pause100x28 bodiesMenuHide",
+      "mobileHudDisplay": "grid",
+      "sceneElementAtCenter": "CANVAS",
+      "sidePanelDisplay": null,
+      "viewportHeight": 844,
+      "viewportWidth": 390
+    },
+    "telemetry": {
+      "abortedRequests": [
+        {
+          "errorText": "net::ERR_ABORTED",
+          "method": "GET",
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A20%3A15.451Z&speedMultiplier=100&showOrbits=true"
+        }
+      ],
+      "blockingNetworkFailures": [],
+      "consoleErrors": [],
+      "networkWarnings": [
+        {
+          "errorText": "net::ERR_ABORTED",
+          "method": "GET",
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A20%3A15.451Z&speedMultiplier=100&showOrbits=true",
+          "reason": "scene-request-aborted-during-transition"
+        }
+      ],
+      "sceneResponses": [
+        {
+          "ok": true,
+          "status": 200,
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A20%3A15.451Z&speedMultiplier=100&showOrbits=true"
+        }
+      ]
+    },
+    "timingsMs": {
+      "pageLoad": 1299,
+      "firstSceneResponse": 2087,
+      "mobileHudValidation": 299,
+      "screenshots": 1611,
+      "menuValidation": 5850,
+      "cleanup": 60,
+      "total": 16376
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "visualChecks": {
+      "menuOpened": true,
+      "mobileHudVisible": true
+    }
+  },
+  "startedAt": "2026-06-06T05:20:14.210Z",
+  "timingsMs": {
+    "startup": 283,
+    "cleanup": 229,
+    "total": 16889
+  },
+  "completedAt": "2026-06-06T05:20:30.816Z"
+}

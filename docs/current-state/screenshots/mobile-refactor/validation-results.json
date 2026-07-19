@@ -1,10 +1,11 @@
 {
   "baseUrl": "http://localhost:5173/",
+  "mode": "mobile-full",
   "desktop": {
-    "consoleErrors": [],
-    "networkErrors": [
-      "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-03T05%3A49%3A58.726Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
-    ],
+    "firstScene": {
+      "firstSceneStatus": 200,
+      "firstSceneUrl": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A26%3A19.026Z&speedMultiplier=100&showOrbits=true"
+    },
     "screenshots": [
       "desktop-1440x900-01-initial.png",
       "desktop-1440x900-02-earth-selected.png",
@@ -15,14 +16,47 @@
       "bottomSheetPointerEvents": null,
       "canvasCount": 1,
       "canvasHeight": 900,
-      "canvasWidth": 1080,
+      "canvasWidth": 1440,
       "hiddenBackdropPointerEvents": null,
-      "hudText": "Pause100x4/4MenuHide",
+      "hudText": "Pause100x28 bodiesMenuHide",
       "mobileHudDisplay": "none",
-      "sceneElementAtCenter": "CANVAS",
+      "sceneElementAtCenter": "DIV",
       "sidePanelDisplay": "flex",
       "viewportHeight": 900,
       "viewportWidth": 1440
+    },
+    "telemetry": {
+      "abortedRequests": [
+        {
+          "errorText": "net::ERR_ABORTED",
+          "method": "GET",
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A26%3A19.026Z&speedMultiplier=100&showOrbits=true"
+        }
+      ],
+      "blockingNetworkFailures": [],
+      "consoleErrors": [],
+      "networkWarnings": [
+        {
+          "errorText": "net::ERR_ABORTED",
+          "method": "GET",
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A26%3A19.026Z&speedMultiplier=100&showOrbits=true",
+          "reason": "scene-request-aborted-during-transition"
+        }
+      ],
+      "sceneResponses": [
+        {
+          "ok": true,
+          "status": 200,
+          "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A26%3A19.026Z&speedMultiplier=100&showOrbits=true"
+        }
+      ]
+    },
+    "timingsMs": {
+      "pageLoad": 1045,
+      "firstSceneResponse": 2093,
+      "screenshots": 12606,
+      "cleanup": 13,
+      "total": 25736
     },
     "viewport": {
       "width": 1440,
@@ -31,11 +65,11 @@
   },
   "mobile": [
     {
-      "consoleErrors": [],
-      "networkErrors": [
-        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-03T05%3A46%3A23.555Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
-      ],
-      "neoRows": 4,
+      "firstScene": {
+        "firstSceneStatus": 200,
+        "firstSceneUrl": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A21%3A03.795Z&speedMultiplier=100&showOrbits=true"
+      },
+      "neoRows": 5,
       "screenshots": [
         "mobile-390x844-01-initial.png",
         "mobile-390x844-02-sheet-compact.png",
@@ -53,12 +87,47 @@
         "canvasHeight": 844,
         "canvasWidth": 390,
         "hiddenBackdropPointerEvents": "none",
-        "hudText": "Pause1,000x4/4MenuHide",
+        "hudText": "Pause1,000x5/5MenuHide",
         "mobileHudDisplay": "grid",
         "sceneElementAtCenter": "CANVAS",
         "sidePanelDisplay": null,
         "viewportHeight": 844,
         "viewportWidth": 390
+      },
+      "telemetry": {
+        "abortedRequests": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A21%3A03.795Z&speedMultiplier=100&showOrbits=true"
+          }
+        ],
+        "blockingNetworkFailures": [],
+        "consoleErrors": [],
+        "networkWarnings": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A21%3A03.795Z&speedMultiplier=100&showOrbits=true",
+            "reason": "scene-request-aborted-during-transition"
+          }
+        ],
+        "sceneResponses": [
+          {
+            "ok": true,
+            "status": 200,
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A21%3A03.795Z&speedMultiplier=100&showOrbits=true"
+          }
+        ]
+      },
+      "timingsMs": {
+        "pageLoad": 1111,
+        "firstSceneResponse": 286,
+        "mobileHudValidation": 305,
+        "screenshots": 11818,
+        "menuValidation": 34080,
+        "cleanup": 29,
+        "total": 100934
       },
       "viewport": {
         "width": 390,
@@ -66,11 +135,11 @@
       }
     },
     {
-      "consoleErrors": [],
-      "networkErrors": [
-        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-03T05%3A47%3A35.717Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
-      ],
-      "neoRows": 4,
+      "firstScene": {
+        "firstSceneStatus": 200,
+        "firstSceneUrl": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A22%3A44.779Z&speedMultiplier=100&showOrbits=true"
+      },
+      "neoRows": 5,
       "screenshots": [
         "mobile-414x896-01-initial.png",
         "mobile-414x896-02-sheet-compact.png",
@@ -88,12 +157,47 @@
         "canvasHeight": 896,
         "canvasWidth": 414,
         "hiddenBackdropPointerEvents": "none",
-        "hudText": "Pause1,000x4/4MenuHide",
+        "hudText": "Pause1,000x5/5MenuHide",
         "mobileHudDisplay": "grid",
-        "sceneElementAtCenter": "CANVAS",
+        "sceneElementAtCenter": "DIV",
         "sidePanelDisplay": null,
         "viewportHeight": 896,
         "viewportWidth": 414
+      },
+      "telemetry": {
+        "abortedRequests": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A22%3A44.779Z&speedMultiplier=100&showOrbits=true"
+          }
+        ],
+        "blockingNetworkFailures": [],
+        "consoleErrors": [],
+        "networkWarnings": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A22%3A44.779Z&speedMultiplier=100&showOrbits=true",
+            "reason": "scene-request-aborted-during-transition"
+          }
+        ],
+        "sceneResponses": [
+          {
+            "ok": true,
+            "status": 200,
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A22%3A44.779Z&speedMultiplier=100&showOrbits=true"
+          }
+        ]
+      },
+      "timingsMs": {
+        "pageLoad": 1022,
+        "firstSceneResponse": 1942,
+        "mobileHudValidation": 347,
+        "screenshots": 14995,
+        "menuValidation": 31307,
+        "cleanup": 12,
+        "total": 101747
       },
       "viewport": {
         "width": 414,
@@ -101,11 +205,11 @@
       }
     },
     {
-      "consoleErrors": [],
-      "networkErrors": [
-        "GET http://localhost:5173/api/scene?mode=simulation&time=2026-06-03T05%3A48%3A46.972Z&speedMultiplier=100&showOrbits=true net::ERR_ABORTED"
-      ],
-      "neoRows": 4,
+      "firstScene": {
+        "firstSceneStatus": 200,
+        "firstSceneUrl": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A24%3A26.656Z&speedMultiplier=100&showOrbits=true"
+      },
+      "neoRows": 5,
       "screenshots": [
         "mobile-430x932-01-initial.png",
         "mobile-430x932-02-sheet-compact.png",
@@ -123,12 +227,47 @@
         "canvasHeight": 932,
         "canvasWidth": 430,
         "hiddenBackdropPointerEvents": "none",
-        "hudText": "Pause1,000x4/4MenuHide",
+        "hudText": "Pause1,000x5/5MenuHide",
         "mobileHudDisplay": "grid",
         "sceneElementAtCenter": "CANVAS",
         "sidePanelDisplay": null,
         "viewportHeight": 932,
         "viewportWidth": 430
+      },
+      "telemetry": {
+        "abortedRequests": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A24%3A26.656Z&speedMultiplier=100&showOrbits=true"
+          }
+        ],
+        "blockingNetworkFailures": [],
+        "consoleErrors": [],
+        "networkWarnings": [
+          {
+            "errorText": "net::ERR_ABORTED",
+            "method": "GET",
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A24%3A26.656Z&speedMultiplier=100&showOrbits=true",
+            "reason": "scene-request-aborted-during-transition"
+          }
+        ],
+        "sceneResponses": [
+          {
+            "ok": true,
+            "status": 200,
+            "url": "http://localhost:5173/api/scene?mode=simulation&time=2026-06-06T05%3A24%3A26.656Z&speedMultiplier=100&showOrbits=true"
+          }
+        ]
+      },
+      "timingsMs": {
+        "pageLoad": 1112,
+        "firstSceneResponse": 1614,
+        "mobileHudValidation": 309,
+        "screenshots": 16113,
+        "menuValidation": 35520,
+        "cleanup": 5,
+        "total": 112474
       },
       "viewport": {
         "width": 430,
@@ -136,6 +275,12 @@
       }
     }
   ],
-  "startedAt": "2026-06-03T05:46:22.776Z",
-  "completedAt": "2026-06-03T05:50:15.815Z"
+  "smoke": null,
+  "startedAt": "2026-06-06T05:21:02.773Z",
+  "timingsMs": {
+    "startup": 204,
+    "cleanup": 1567,
+    "total": 342665
+  },
+  "completedAt": "2026-06-06T05:26:45.234Z"
 }
