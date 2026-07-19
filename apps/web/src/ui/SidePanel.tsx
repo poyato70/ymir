@@ -5,11 +5,13 @@ import { useMemo, useState } from "react";
 import { useSceneStore } from "../store/scene-store.js";
 import { ORBIT_VISIBILITY_OPTIONS, type OrbitVisibility } from "./orbit-visibility.js";
 import {
-  SCENE_STYLE_PRESETS,
-  type ActiveSceneStylePreset,
+  AU_EXPLANATION,
+  DISTANCE_COMPRESSION_NOTE,
+  VIEW_MODE_OPTIONS,
+  VIEW_MODE_PRESETS,
   type BodyRenderMode,
   type RegionDisplayMode,
-  type SceneStylePreset
+  type ViewMode
 } from "./scene-style.js";
 import type { BackgroundMode } from "./SceneBackground.js";
 import type {
@@ -21,7 +23,6 @@ import type {
 
 interface SidePanelProps {
   readonly bodies: readonly ReferenceBodySummary[];
-  readonly educationalMode: boolean;
   readonly errorMessage: string | null;
   readonly isLoading: boolean;
   readonly labelDensity: LabelDensity;
@@ -29,14 +30,13 @@ interface SidePanelProps {
   readonly bodyRenderMode: BodyRenderMode;
   readonly objects: readonly SceneObject[];
   readonly onClearSelection: () => void;
+  readonly onRequestCollapse: () => void;
   readonly onSelectBody: (bodyId: ReferenceBodyId) => void;
   readonly onSelectObject: (objectId: string) => void;
   readonly orbitVisibility: OrbitVisibility;
   readonly regionDisplayMode: RegionDisplayMode;
   readonly scaleMode: SolarScaleMode;
   readonly sceneState: SceneState;
-  readonly sceneStylePreset: ActiveSceneStylePreset;
-  readonly scientificMode: boolean;
   readonly selectedBody: ReferenceBodySummary | null;
   readonly selectedObject: SceneObject | null;
   readonly setLabelDensity: (labelDensity: LabelDensity) => void;
@@ -44,8 +44,9 @@ interface SidePanelProps {
   readonly setBodyRenderMode: (bodyRenderMode: BodyRenderMode) => void;
   readonly setOrbitVisibility: (orbitVisibility: OrbitVisibility) => void;
   readonly setRegionDisplayMode: (regionDisplayMode: RegionDisplayMode) => void;
-  readonly setSceneStylePreset: (sceneStylePreset: SceneStylePreset) => void;
   readonly setScaleMode: (scaleMode: SolarScaleMode) => void;
+  readonly setViewMode: (viewMode: ViewMode) => void;
+  readonly viewMode: ViewMode;
 }
 
 type CatalogFilter =
@@ -60,6 +61,9 @@ type CatalogFilter =
 
 const formatNumber = (value: number | null, digits = 3): string =>
   value === null ? "n/a" : value.toLocaleString("en-US", { maximumFractionDigits: digits });
+
+const getObjectEarthDistanceAu = (object: SceneObject | null): number | null =>
+  object?.neo.distanceAu ?? object?.neo.closeApproach?.distanceAu ?? null;
 
 const riskOptions: readonly RiskLevel[] = ["low", "medium", "high", "unknown"];
 
@@ -102,16 +106,6 @@ const scaleModes: readonly {
     label: "Realistic",
     value: "realistic"
   }
-];
-
-const presetModes: readonly {
-  readonly label: string;
-  readonly value: SceneStylePreset;
-}[] = [
-  { label: "Explorer", value: "explorer" },
-  { label: "Scientific", value: "scientific" },
-  { label: "Blueprint", value: "blueprint" },
-  { label: "Educational", value: "educational" }
 ];
 
 const bodyRenderModes: readonly {
@@ -210,7 +204,6 @@ const bodyTypeFilterValue = (body: ReferenceBodySummary): CatalogFilter => {
 
 export function SidePanel({
   bodies,
-  educationalMode,
   errorMessage,
   isLoading,
   labelDensity,
@@ -218,14 +211,13 @@ export function SidePanel({
   bodyRenderMode,
   objects,
   onClearSelection,
+  onRequestCollapse,
   onSelectBody,
   onSelectObject,
   orbitVisibility,
   regionDisplayMode,
   scaleMode,
   sceneState,
-  sceneStylePreset,
-  scientificMode,
   selectedBody,
   selectedObject,
   setLabelDensity,
@@ -233,75 +225,80 @@ export function SidePanel({
   setBodyRenderMode,
   setOrbitVisibility,
   setRegionDisplayMode,
-  setSceneStylePreset,
-  setScaleMode
+  setScaleMode,
+  setViewMode,
+  viewMode
 }: SidePanelProps): JSX.Element {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
-  const setEducationalMode = useSceneStore((state) => state.setEducationalMode);
   const setMaxDistanceAu = useSceneStore((state) => state.setMaxDistanceAu);
   const setRiskFilter = useSceneStore((state) => state.setRiskFilter);
   const setSearchQuery = useSceneStore((state) => state.setSearchQuery);
-  const setScientificMode = useSceneStore((state) => state.setScientificMode);
   const setSortBy = useSceneStore((state) => state.setSortBy);
+  const viewModePreset = VIEW_MODE_PRESETS[viewMode];
+  const availableCatalogFilters = viewModePreset.showNeoObjects
+    ? catalogFilters
+    : catalogFilters.filter((filter) => filter.value !== "asteroid");
+  const effectiveCatalogFilter =
+    !viewModePreset.showNeoObjects && catalogFilter === "asteroid" ? "all" : catalogFilter;
   const normalizedQuery = sceneState.searchQuery.trim().toLowerCase();
   const visibleBodies = useMemo(
     () =>
       bodies.filter((body) => {
-        const matchesType = catalogFilter === "all" || bodyTypeFilterValue(body) === catalogFilter;
+        const matchesType =
+          effectiveCatalogFilter === "all" || bodyTypeFilterValue(body) === effectiveCatalogFilter;
         const matchesSearch =
           normalizedQuery.length === 0 || body.name.toLowerCase().includes(normalizedQuery);
 
         return matchesType && matchesSearch;
       }),
-    [bodies, catalogFilter, normalizedQuery]
+    [bodies, effectiveCatalogFilter, normalizedQuery]
   );
-  const showBodies = catalogFilter !== "asteroid";
-  const showAsteroids = catalogFilter === "all" || catalogFilter === "asteroid";
+  const showBodies = effectiveCatalogFilter !== "asteroid";
+  const showAsteroids =
+    viewModePreset.showNeoObjects &&
+    (effectiveCatalogFilter === "all" || effectiveCatalogFilter === "asteroid");
   const selectedTitle = selectedBody?.name ?? selectedObject?.label ?? "No object selected";
 
   return (
     <aside className="side-panel" aria-label="Scene object details">
       <header className="panel-header">
-        <p className="eyebrow">Ymir</p>
-        <h1>Solar System Explorer</h1>
+        <div>
+          <p className="eyebrow">Ymir</p>
+          <h1>Solar System Explorer</h1>
+        </div>
+        <button className="panel-collapse-button" onClick={onRequestCollapse} type="button">
+          Minimize
+        </button>
       </header>
 
       {errorMessage === null ? null : <p className="error-text">{errorMessage}</p>}
       {isLoading ? <p className="muted-text">Loading scene...</p> : null}
 
-      <section className="risk-legend" aria-label="Risk legend">
-        {riskOptions.map((risk) => (
-          <span className={`risk-badge risk-${risk}`} key={risk}>
-            {risk}
-          </span>
-        ))}
-      </section>
-
       <section className="filter-block" aria-label="Scene filters">
-        <label className="toggle-control">
-          <input
-            checked={scientificMode}
-            id="scientific-mode"
-            name="scientific-mode"
-            onChange={(event) => {
-              setScientificMode(event.currentTarget.checked);
-            }}
-            type="checkbox"
-          />
-          <span>Scientific mode</span>
-        </label>
-        <label className="toggle-control">
-          <input
-            checked={educationalMode}
-            id="educational-mode"
-            name="educational-mode"
-            onChange={(event) => {
-              setEducationalMode(event.currentTarget.checked);
-            }}
-            type="checkbox"
-          />
-          <span>Educational mode</span>
-        </label>
+        <div className="scale-control" aria-label="View mode">
+          <span>View Mode</span>
+          <div className="segmented-control three-up">
+            {VIEW_MODE_OPTIONS.map((mode) => (
+              <button
+                className={viewMode === mode ? "filter-chip active" : "filter-chip"}
+                key={mode}
+                onClick={() => {
+                  setViewMode(mode);
+                }}
+                title={VIEW_MODE_PRESETS[mode].description}
+                type="button"
+              >
+                {VIEW_MODE_PRESETS[mode].label}
+              </button>
+            ))}
+          </div>
+          <p className="mode-note">{viewModePreset.description}</p>
+        </div>
+        {viewModePreset.showEducationalHints ? (
+          <p className="mode-note">
+            {AU_EXPLANATION} {DISTANCE_COMPRESSION_NOTE}
+          </p>
+        ) : null}
         <label>
           <span>Search</span>
           <input
@@ -314,188 +311,183 @@ export function SidePanel({
             value={sceneState.searchQuery}
           />
         </label>
-        <label>
-          <span>Distance</span>
-          <select
-            id="distance-filter"
-            name="distance-filter"
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setMaxDistanceAu(value === "all" ? null : Number(value));
-            }}
-            value={sceneState.maxDistanceAu === null ? "all" : String(sceneState.maxDistanceAu)}
-          >
-            <option value="all">All</option>
-            <option value="0.05">0.05 AU</option>
-            <option value="0.1">0.10 AU</option>
-            <option value="0.2">0.20 AU</option>
-            <option value="0.5">0.50 AU</option>
-          </select>
-        </label>
-        <label>
-          <span>Sort</span>
-          <select
-            id="sort-mode"
-            name="sort-mode"
-            onChange={(event) => {
-              setSortBy(event.currentTarget.value as SceneState["sortBy"]);
-            }}
-            value={sceneState.sortBy}
-          >
-            <option value="proximity">Proximity</option>
-            <option value="risk">Risk</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
-        <div className="risk-filter" aria-label="Risk filter">
-          <button
-            className={sceneState.riskFilter.length === 0 ? "filter-chip active" : "filter-chip"}
-            onClick={() => {
-              setRiskFilter([]);
-            }}
-            type="button"
-          >
-            All
-          </button>
-          {riskOptions.map((risk) => (
-            <button
-              className={
-                sceneState.riskFilter.includes(risk) ? "filter-chip active" : "filter-chip"
-              }
-              key={risk}
-              onClick={() => {
-                setRiskFilter(sceneState.riskFilter.includes(risk) ? [] : [risk]);
-              }}
-              type="button"
-            >
-              {risk}
-            </button>
-          ))}
-        </div>
-        <div className="scale-control" aria-label="Solar distance scale">
-          <span>Style Preset</span>
-          <div className="segmented-control four-up">
-            {presetModes.map((preset) => (
-              <button
-                className={sceneStylePreset === preset.value ? "filter-chip active" : "filter-chip"}
-                key={preset.value}
-                onClick={() => {
-                  setSceneStylePreset(preset.value);
-                }}
-                title={`Applies ${SCENE_STYLE_PRESETS[preset.value].backgroundMode} background, ${SCENE_STYLE_PRESETS[preset.value].bodyRenderMode} bodies and ${SCENE_STYLE_PRESETS[preset.value].orbitVisibility} orbit visibility.`}
-                type="button"
-              >
-                {preset.label}
-              </button>
-            ))}
+        <details className="advanced-settings">
+          <summary>Advanced Settings</summary>
+          {viewModePreset.showAdvancedFilters ? (
+            <>
+              <label>
+                <span>Earth close approach distance</span>
+                <select
+                  id="distance-filter"
+                  name="distance-filter"
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    setMaxDistanceAu(value === "all" ? null : Number(value));
+                  }}
+                  value={
+                    sceneState.maxDistanceAu === null ? "all" : String(sceneState.maxDistanceAu)
+                  }
+                >
+                  <option value="all">All</option>
+                  <option value="0.05">0.05 AU</option>
+                  <option value="0.1">0.10 AU</option>
+                  <option value="0.2">0.20 AU</option>
+                  <option value="0.5">0.50 AU</option>
+                </select>
+              </label>
+              <label>
+                <span>Sort</span>
+                <select
+                  id="sort-mode"
+                  name="sort-mode"
+                  onChange={(event) => {
+                    setSortBy(event.currentTarget.value as SceneState["sortBy"]);
+                  }}
+                  value={sceneState.sortBy}
+                >
+                  <option value="proximity">Proximity</option>
+                  <option value="risk">Risk</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
+              <div className="risk-filter" aria-label="Risk filter">
+                <button
+                  className={
+                    sceneState.riskFilter.length === 0 ? "filter-chip active" : "filter-chip"
+                  }
+                  onClick={() => {
+                    setRiskFilter([]);
+                  }}
+                  type="button"
+                >
+                  All risk
+                </button>
+                {riskOptions.map((risk) => (
+                  <button
+                    className={
+                      sceneState.riskFilter.includes(risk) ? "filter-chip active" : "filter-chip"
+                    }
+                    key={risk}
+                    onClick={() => {
+                      setRiskFilter(sceneState.riskFilter.includes(risk) ? [] : [risk]);
+                    }}
+                    type="button"
+                  >
+                    {risk}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <div className="scale-control" aria-label="Solar distance scale">
+            <span>Scale</span>
+            <div className="segmented-control four-up">
+              {scaleModes.map((mode) => (
+                <button
+                  className={scaleMode === mode.value ? "filter-chip active" : "filter-chip"}
+                  key={mode.value}
+                  onClick={() => {
+                    setScaleMode(mode.value);
+                  }}
+                  title={mode.description}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Solar distance scale">
-          <span>Scale</span>
-          <div className="segmented-control four-up">
-            {scaleModes.map((mode) => (
-              <button
-                className={scaleMode === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setScaleMode(mode.value);
-                }}
-                title={mode.description}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="scale-control" aria-label="Label density">
+            <span>Labels</span>
+            <div className="segmented-control two-up">
+              {labelDensityModes.map((mode) => (
+                <button
+                  className={labelDensity === mode.value ? "filter-chip active" : "filter-chip"}
+                  key={mode.value}
+                  onClick={() => {
+                    setLabelDensity(mode.value);
+                  }}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Label density">
-          <span>Labels</span>
-          <div className="segmented-control two-up">
-            {labelDensityModes.map((mode) => (
-              <button
-                className={labelDensity === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setLabelDensity(mode.value);
-                }}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="scale-control" aria-label="Orbital visibility">
+            <span>Orbital Visibility</span>
+            <div className="segmented-control four-up">
+              {ORBIT_VISIBILITY_OPTIONS.map((mode) => (
+                <button
+                  className={orbitVisibility === mode.value ? "filter-chip active" : "filter-chip"}
+                  key={mode.value}
+                  onClick={() => {
+                    setOrbitVisibility(mode.value);
+                  }}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Orbital visibility">
-          <span>Orbital Visibility</span>
-          <div className="segmented-control four-up">
-            {ORBIT_VISIBILITY_OPTIONS.map((mode) => (
-              <button
-                className={orbitVisibility === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setOrbitVisibility(mode.value);
-                }}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="scale-control" aria-label="Scene background">
+            <span>Background</span>
+            <div className="segmented-control four-up">
+              {backgroundModes.map((mode) => (
+                <button
+                  className={backgroundMode === mode.value ? "filter-chip active" : "filter-chip"}
+                  key={mode.value}
+                  onClick={() => {
+                    setBackgroundMode(mode.value);
+                  }}
+                  title={mode.description}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Scene background">
-          <span>Background</span>
-          <div className="segmented-control four-up">
-            {backgroundModes.map((mode) => (
-              <button
-                className={backgroundMode === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setBackgroundMode(mode.value);
-                }}
-                title={mode.description}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="scale-control" aria-label="Body render mode">
+            <span>Body Render</span>
+            <div className="segmented-control four-up">
+              {bodyRenderModes.map((mode) => (
+                <button
+                  className={bodyRenderMode === mode.value ? "filter-chip active" : "filter-chip"}
+                  key={mode.value}
+                  onClick={() => {
+                    setBodyRenderMode(mode.value);
+                  }}
+                  title={mode.description}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Body render mode">
-          <span>Body Render</span>
-          <div className="segmented-control four-up">
-            {bodyRenderModes.map((mode) => (
-              <button
-                className={bodyRenderMode === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setBodyRenderMode(mode.value);
-                }}
-                title={mode.description}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="scale-control" aria-label="Region display mode">
+            <span>Regions</span>
+            <div className="segmented-control">
+              {regionDisplayModes.map((mode) => (
+                <button
+                  className={
+                    regionDisplayMode === mode.value ? "filter-chip active" : "filter-chip"
+                  }
+                  key={mode.value}
+                  onClick={() => {
+                    setRegionDisplayMode(mode.value);
+                  }}
+                  title={mode.description}
+                  type="button"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="scale-control" aria-label="Region display mode">
-          <span>Regions</span>
-          <div className="segmented-control">
-            {regionDisplayModes.map((mode) => (
-              <button
-                className={regionDisplayMode === mode.value ? "filter-chip active" : "filter-chip"}
-                key={mode.value}
-                onClick={() => {
-                  setRegionDisplayMode(mode.value);
-                }}
-                title={mode.description}
-                type="button"
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        </details>
       </section>
 
       {selectedBody === null && selectedObject === null ? null : (
@@ -526,8 +518,8 @@ export function SidePanel({
                   </dd>
                 </div>
                 <div>
-                  <dt>Distance</dt>
-                  <dd>{formatNumber(selectedObject?.neo.distanceAu ?? null)} AU</dd>
+                  <dt>Earth close approach distance</dt>
+                  <dd>{formatNumber(getObjectEarthDistanceAu(selectedObject))} AU</dd>
                 </div>
                 <div>
                   <dt>Velocity</dt>
@@ -565,10 +557,12 @@ export function SidePanel({
 
       <section className="catalog-block" aria-label="Object catalog">
         <div className="catalog-tabs" role="tablist" aria-label="Catalog type">
-          {catalogFilters.map((filter) => (
+          {availableCatalogFilters.map((filter) => (
             <button
-              aria-selected={catalogFilter === filter.value}
-              className={catalogFilter === filter.value ? "filter-chip active" : "filter-chip"}
+              aria-selected={effectiveCatalogFilter === filter.value}
+              className={
+                effectiveCatalogFilter === filter.value ? "filter-chip active" : "filter-chip"
+              }
               key={filter.value}
               onClick={() => {
                 setCatalogFilter(filter.value);
@@ -620,7 +614,7 @@ export function SidePanel({
         </nav>
       </section>
 
-      {scientificMode ? (
+      {viewModePreset.showTechnicalData ? (
         <section className="selection-block scientific-block">
           <h2>Orbital parameters</h2>
           {selectedBody !== null ? (
@@ -661,7 +655,7 @@ export function SidePanel({
         </section>
       ) : null}
 
-      {educationalMode ? (
+      {viewModePreset.showEducationalHints ? (
         <section className="selection-block educational-block">
           <h2>Guided exploration</h2>
           {selectedBody !== null ? (

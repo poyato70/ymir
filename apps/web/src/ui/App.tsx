@@ -7,11 +7,11 @@ import { selectSelectedObject, selectVisibleObjects, useSceneStore } from "../st
 import { FocusCard } from "./FocusCard.js";
 import type { OrbitVisibility } from "./orbit-visibility.js";
 import {
-  SCENE_STYLE_PRESETS,
-  type ActiveSceneStylePreset,
+  VIEW_MODE_PRESETS,
+  VIEW_MODE_OPTIONS,
   type BodyRenderMode,
   type RegionDisplayMode,
-  type SceneStylePreset
+  type ViewMode
 } from "./scene-style.js";
 import type { BackgroundMode } from "./SceneBackground.js";
 import { SceneViewport } from "./SceneViewport.js";
@@ -89,18 +89,30 @@ const bodyMatchesMobileFilter = (
 
 export function App(): JSX.Element {
   const [followSelection, setFollowSelection] = useState(false);
+  const [isDesktopMenuCollapsed, setIsDesktopMenuCollapsed] = useState(true);
+  const [isTimelineCollapsed, setIsTimelineCollapsed] = useState(true);
   const [mobileHudState, setMobileHudState] = useState<MobileHudState>("visible");
   const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("hidden");
   const [mobileCatalogFilter, setMobileCatalogFilter] = useState<MobileCatalogFilter>("all");
   const [isMobile, setIsMobile] = useState(getInitialMobileMatch);
-  const [labelDensity, setLabelDensity] = useState<LabelDensity>("essential");
-  const [orbitVisibility, setOrbitVisibility] = useState<OrbitVisibility>("medium");
-  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("galactic");
-  const [bodyRenderMode, setBodyRenderMode] = useState<BodyRenderMode>("realistic");
+  const [viewMode, setViewMode] = useState<ViewMode>("normal");
+  const [labelDensity, setLabelDensity] = useState<LabelDensity>(
+    VIEW_MODE_PRESETS.normal.labelDensity
+  );
+  const [orbitVisibility, setOrbitVisibility] = useState<OrbitVisibility>(
+    VIEW_MODE_PRESETS.normal.orbitVisibility
+  );
+  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(
+    VIEW_MODE_PRESETS.normal.backgroundMode
+  );
+  const [bodyRenderMode, setBodyRenderMode] = useState<BodyRenderMode>(
+    VIEW_MODE_PRESETS.normal.bodyRenderMode
+  );
   const [focusExpandRequestId, setFocusExpandRequestId] = useState(0);
-  const [regionDisplayMode, setRegionDisplayMode] = useState<RegionDisplayMode>("visible");
-  const [scaleMode, setScaleMode] = useState<SolarScaleMode>("cognitive");
-  const [sceneStylePreset, setSceneStylePreset] = useState<ActiveSceneStylePreset>("explorer");
+  const [regionDisplayMode, setRegionDisplayMode] = useState<RegionDisplayMode>(
+    VIEW_MODE_PRESETS.normal.regionDisplayMode
+  );
+  const [scaleMode, setScaleMode] = useState<SolarScaleMode>(VIEW_MODE_PRESETS.normal.scaleMode);
   const [showSimulationNotice, setShowSimulationNotice] = useState(true);
   const [zoomedIn, setZoomedIn] = useState(false);
   const [zoomRequestId, setZoomRequestId] = useState(0);
@@ -120,11 +132,9 @@ export function App(): JSX.Element {
     timeScale: 100
   });
   const errorMessage = useSceneStore((state) => state.errorMessage);
-  const educationalMode = useSceneStore((state) => state.educationalMode);
   const isPlaying = useSceneStore((state) => state.isPlaying);
   const isLoading = useSceneStore((state) => state.isLoading);
   const scene = useSceneStore((state) => state.scene);
-  const scientificMode = useSceneStore((state) => state.scientificMode);
   const selection = useSceneStore((state) => state.selection);
   const sceneState = useSceneStore((state) => state.state);
   const initialSceneStateRef = useRef(sceneState);
@@ -149,10 +159,16 @@ export function App(): JSX.Element {
     () => selectVisibleObjects(scene, sceneState),
     [scene, sceneState]
   );
+  const viewModePreset = VIEW_MODE_PRESETS[viewMode];
+  const presentedObjects = useMemo(
+    () => (viewModePreset.showNeoObjects ? visibleObjects : []),
+    [viewModePreset.showNeoObjects, visibleObjects]
+  );
   const selectedObjectId = selection?.type === "neo" ? selection.id : null;
-  const selectedObject =
-    visibleObjects.find((sceneObject) => sceneObject.id === selectedObjectId) ??
-    selectSelectedObject(scene, selectedObjectId);
+  const selectedObject = viewModePreset.showNeoObjects
+    ? (presentedObjects.find((sceneObject) => sceneObject.id === selectedObjectId) ??
+      selectSelectedObject(scene, selectedObjectId))
+    : null;
   const selectedBody =
     selection?.type === "body"
       ? (REFERENCE_BODIES.find((body) => body.id === selection.id) ?? null)
@@ -162,11 +178,30 @@ export function App(): JSX.Element {
     [mobileCatalogFilter]
   );
   const showMobileBodies = mobileCatalogFilter !== "asteroid";
-  const showMobileObjects = mobileCatalogFilter === "all" || mobileCatalogFilter === "asteroid";
+  const showMobileObjects =
+    viewModePreset.showNeoObjects &&
+    (mobileCatalogFilter === "all" || mobileCatalogFilter === "asteroid");
+  const availableMobileCatalogFilters = useMemo(
+    () =>
+      viewModePreset.showNeoObjects
+        ? mobileCatalogFilters
+        : mobileCatalogFilters.filter((filter) => filter.value !== "asteroid"),
+    [viewModePreset.showNeoObjects]
+  );
   const noNeoDataAvailable =
     scene !== null && scene.objects.length === 0 && scene.apiStatus.feedStatus === "empty";
+  const visibleSceneObjectCount = viewModePreset.showNeoObjects
+    ? presentedObjects.length
+    : REFERENCE_BODIES.length;
+  const totalSceneObjectCount = viewModePreset.showNeoObjects
+    ? (scene?.objects.length ?? 0)
+    : REFERENCE_BODIES.length;
   const mobileObjectCountLabel =
-    isLoading || scene === null ? "--/--" : `${visibleObjects.length}/${scene.objects.length}`;
+    isLoading || scene === null
+      ? "--/--"
+      : viewModePreset.showNeoObjects
+        ? `${presentedObjects.length}/${scene.objects.length}`
+        : `${REFERENCE_BODIES.length} bodies`;
   const selectedBodyId = selectedBody?.id ?? null;
   const focusTarget =
     selection?.focused === true && selection.type === "body" && selectedBody !== null
@@ -193,16 +228,18 @@ export function App(): JSX.Element {
     setZoomedIn(false);
   };
 
-  const applySceneStylePreset = (preset: SceneStylePreset): void => {
-    const nextPreset = SCENE_STYLE_PRESETS[preset];
+  const applyViewMode = (mode: ViewMode): void => {
+    const nextPreset = VIEW_MODE_PRESETS[mode];
 
-    setSceneStylePreset(preset);
+    setViewMode(mode);
     setBackgroundMode(nextPreset.backgroundMode);
     setBodyRenderMode(nextPreset.bodyRenderMode);
     setLabelDensity(nextPreset.labelDensity);
     setOrbitVisibility(nextPreset.orbitVisibility);
     setRegionDisplayMode(nextPreset.regionDisplayMode);
     setScaleMode(nextPreset.scaleMode);
+    setEducationalMode(mode === "educational");
+    setScientificMode(mode === "scientific");
   };
 
   const clearMobileHudTimers = (): void => {
@@ -345,8 +382,14 @@ export function App(): JSX.Element {
     }
   }, [mobileSheetState]);
 
+  useEffect(() => {
+    if (!viewModePreset.showNeoObjects && mobileCatalogFilter === "asteroid") {
+      setMobileCatalogFilter("all");
+    }
+  }, [mobileCatalogFilter, viewModePreset.showNeoObjects]);
+
   return (
-    <main className="app-shell">
+    <main className={isDesktopMenuCollapsed ? "app-shell side-panel-collapsed" : "app-shell"}>
       <section
         className="scene-stage"
         aria-label="Ymir 3D scene"
@@ -357,7 +400,7 @@ export function App(): JSX.Element {
           onSelectBody={handleSelectBody}
           onSelectObject={handleSelectObject}
           orbitVisibility={orbitVisibility}
-          objects={visibleObjects}
+          objects={presentedObjects}
           selectedBodyId={selectedBodyId}
           selectedObjectId={selectedObjectId}
           showOrbits={sceneState.showOrbits}
@@ -368,9 +411,21 @@ export function App(): JSX.Element {
           backgroundMode={backgroundMode}
           bodyRenderMode={bodyRenderMode}
           regionDisplayMode={regionDisplayMode}
+          viewMode={viewMode}
           zoomedIn={zoomedIn}
           zoomRequestId={zoomRequestId}
         />
+        {!isMobile && isDesktopMenuCollapsed ? (
+          <button
+            className="desktop-panel-toggle"
+            onClick={() => {
+              setIsDesktopMenuCollapsed(false);
+            }}
+            type="button"
+          >
+            Menu
+          </button>
+        ) : null}
         {focusTarget === null ? null : (
           <FocusCard
             expandRequestId={focusExpandRequestId}
@@ -413,10 +468,24 @@ export function App(): JSX.Element {
             </button>
           </aside>
         ) : null}
-        {!isMobile ? (
+        {!isMobile && isTimelineCollapsed ? (
+          <button
+            className="timeline-toggle"
+            onClick={() => {
+              setIsTimelineCollapsed(false);
+            }}
+            type="button"
+          >
+            Time
+          </button>
+        ) : null}
+        {!isMobile && !isTimelineCollapsed ? (
           <TimelineControls
             clockRef={simulationClockRef}
             isPlaying={isPlaying}
+            onMinimize={() => {
+              setIsTimelineCollapsed(true);
+            }}
             state={sceneState}
             timeDirection={timeDirection}
             timeOffsetHours={timeOffsetHours}
@@ -491,9 +560,9 @@ export function App(): JSX.Element {
           generatedAt={scene?.generatedAt ?? null}
           isLoading={isLoading}
           mode={sceneState.mode}
-          objectCount={visibleObjects.length}
+          objectCount={visibleSceneObjectCount}
           simulationTime={sceneState.simulationTime}
-          totalObjectCount={scene?.objects.length ?? 0}
+          totalObjectCount={totalSceneObjectCount}
           timeScale={sceneState.speedMultiplier}
         />
       </section>
@@ -617,210 +686,196 @@ export function App(): JSX.Element {
                   <section className="mobile-sheet-section" aria-label="Mobile scene controls">
                     <h2>Scene</h2>
                     <div className="mobile-control-group">
-                      <span>Background</span>
-                      <button
-                        className="filter-chip active"
-                        onClick={() => {
-                          setBackgroundMode((currentMode) =>
-                            currentMode === "galactic"
-                              ? "grid"
-                              : currentMode === "grid"
-                                ? "realistic"
-                                : currentMode === "realistic"
-                                  ? "none"
-                                  : "galactic"
-                          );
-                          setSceneStylePreset("custom");
-                        }}
-                        type="button"
-                      >
-                        {backgroundMode}
-                      </button>
-                    </div>
-                    <div className="mobile-control-group">
-                      <span>Body Style</span>
-                      <button
-                        className="filter-chip active"
-                        onClick={() => {
-                          setBodyRenderMode((currentMode) =>
-                            currentMode === "realistic"
-                              ? "simplified"
-                              : currentMode === "simplified"
-                                ? "wireframe"
-                                : currentMode === "wireframe"
-                                  ? "blueprint"
-                                  : "realistic"
-                          );
-                          setSceneStylePreset("custom");
-                        }}
-                        type="button"
-                      >
-                        {bodyRenderMode}
-                      </button>
-                    </div>
-                    <div className="mobile-control-group">
-                      <span>Preset</span>
-                      <button
-                        className="filter-chip active"
-                        onClick={() => {
-                          applySceneStylePreset(
-                            sceneStylePreset === "explorer" || sceneStylePreset === "custom"
-                              ? "scientific"
-                              : sceneStylePreset === "scientific"
-                                ? "blueprint"
-                                : sceneStylePreset === "blueprint"
-                                  ? "educational"
-                                  : "explorer"
-                          );
-                        }}
-                        type="button"
-                      >
-                        {sceneStylePreset}
-                      </button>
-                    </div>
-                    <div className="mobile-control-group">
-                      <span>Scale Mode</span>
+                      <span>View Mode</span>
                       <div className="mobile-chip-row">
-                        {(["cognitive", "compressed", "logarithmic", "realistic"] as const).map(
-                          (mode) => (
-                            <button
-                              className={scaleMode === mode ? "filter-chip active" : "filter-chip"}
-                              key={mode}
-                              onClick={() => {
-                                setScaleMode(mode);
-                                setSceneStylePreset("custom");
-                              }}
-                              type="button"
-                            >
-                              {mode === "cognitive"
-                                ? "Readable"
-                                : mode === "compressed"
-                                  ? "Compressed"
-                                  : mode === "logarithmic"
-                                    ? "Log"
-                                    : "Realistic"}
-                            </button>
-                          )
-                        )}
+                        {VIEW_MODE_OPTIONS.map((mode) => (
+                          <button
+                            className={viewMode === mode ? "filter-chip active" : "filter-chip"}
+                            key={mode}
+                            onClick={() => {
+                              applyViewMode(mode);
+                            }}
+                            type="button"
+                          >
+                            {VIEW_MODE_PRESETS[mode].label}
+                          </button>
+                        ))}
                       </div>
+                      <p className="mode-note">{VIEW_MODE_PRESETS[viewMode].description}</p>
                     </div>
-                    <div className="mobile-control-group">
-                      <span>Regions</span>
-                      <button
-                        className={
-                          regionDisplayMode === "highlight" ? "filter-chip active" : "filter-chip"
-                        }
-                        onClick={() => {
-                          setRegionDisplayMode((currentMode) =>
-                            currentMode === "visible"
-                              ? "highlight"
-                              : currentMode === "highlight"
-                                ? "hidden"
-                                : "visible"
-                          );
-                          setSceneStylePreset("custom");
-                        }}
-                        type="button"
-                      >
-                        {regionDisplayMode}
-                      </button>
-                    </div>
-                    <div className="mobile-chip-row">
-                      <button
-                        className={labelDensity === "all" ? "filter-chip active" : "filter-chip"}
-                        onClick={() => {
-                          setLabelDensity(labelDensity === "essential" ? "all" : "essential");
-                        }}
-                        type="button"
-                      >
-                        Labels
-                      </button>
-                      <button
-                        className={sceneState.showOrbits ? "filter-chip active" : "filter-chip"}
-                        onClick={() => {
-                          setShowOrbits(!sceneState.showOrbits);
-                        }}
-                        type="button"
-                      >
-                        Orbits
-                      </button>
-                      <button
-                        className={scientificMode ? "filter-chip active" : "filter-chip"}
-                        onClick={() => {
-                          setScientificMode(!scientificMode);
-                        }}
-                        type="button"
-                      >
-                        Scientific
-                      </button>
-                      <button
-                        className={educationalMode ? "filter-chip active" : "filter-chip"}
-                        onClick={() => {
-                          setEducationalMode(!educationalMode);
-                        }}
-                        type="button"
-                      >
-                        Educational
-                      </button>
-                    </div>
-                  </section>
-                  <section className="mobile-sheet-section" aria-label="Mobile filters">
-                    <h2>Filters</h2>
-                    <div className="mobile-chip-row">
-                      {riskOptions.map((risk) => (
+                    {viewModePreset.showEducationalHints ? (
+                      <p className="mode-note">
+                        AU means Astronomical Unit. 1 AU is about the average Earth-Sun distance:
+                        149.6 million km.
+                      </p>
+                    ) : null}
+                    <details className="advanced-settings">
+                      <summary>Advanced Settings</summary>
+                      <div className="mobile-control-group">
+                        <span>Background</span>
                         <button
-                          className={
-                            sceneState.riskFilter.includes(risk)
-                              ? "filter-chip active"
-                              : "filter-chip"
-                          }
-                          key={risk}
+                          className="filter-chip active"
                           onClick={() => {
-                            setRiskFilter(sceneState.riskFilter.includes(risk) ? [] : [risk]);
+                            setBackgroundMode((currentMode) =>
+                              currentMode === "galactic"
+                                ? "grid"
+                                : currentMode === "grid"
+                                  ? "realistic"
+                                  : currentMode === "realistic"
+                                    ? "none"
+                                    : "galactic"
+                            );
                           }}
                           type="button"
                         >
-                          {risk}
+                          {backgroundMode}
                         </button>
-                      ))}
-                    </div>
-                    <div className="mobile-filter-grid">
-                      <label>
-                        <span>Distance</span>
-                        <select
-                          onChange={(event) => {
-                            const value = event.currentTarget.value;
-                            setMaxDistanceAu(value === "all" ? null : Number(value));
+                      </div>
+                      <div className="mobile-control-group">
+                        <span>Body Style</span>
+                        <button
+                          className="filter-chip active"
+                          onClick={() => {
+                            setBodyRenderMode((currentMode) =>
+                              currentMode === "realistic"
+                                ? "simplified"
+                                : currentMode === "simplified"
+                                  ? "wireframe"
+                                  : currentMode === "wireframe"
+                                    ? "blueprint"
+                                    : "realistic"
+                            );
                           }}
-                          value={
-                            sceneState.maxDistanceAu === null
-                              ? "all"
-                              : String(sceneState.maxDistanceAu)
-                          }
+                          type="button"
                         >
-                          <option value="all">All</option>
-                          <option value="0.05">0.05 AU</option>
-                          <option value="0.1">0.10 AU</option>
-                          <option value="0.2">0.20 AU</option>
-                          <option value="0.5">0.50 AU</option>
-                        </select>
-                      </label>
-                      <label>
-                        <span>Search</span>
-                        <input
-                          onChange={(event) => {
-                            setSearchQuery(event.currentTarget.value);
+                          {bodyRenderMode}
+                        </button>
+                      </div>
+                      <div className="mobile-control-group">
+                        <span>Scale Mode</span>
+                        <div className="mobile-chip-row">
+                          {(["cognitive", "compressed", "logarithmic", "realistic"] as const).map(
+                            (mode) => (
+                              <button
+                                className={
+                                  scaleMode === mode ? "filter-chip active" : "filter-chip"
+                                }
+                                key={mode}
+                                onClick={() => {
+                                  setScaleMode(mode);
+                                }}
+                                type="button"
+                              >
+                                {mode === "cognitive"
+                                  ? "Readable"
+                                  : mode === "compressed"
+                                    ? "Compressed"
+                                    : mode === "logarithmic"
+                                      ? "Log"
+                                      : "Realistic"}
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+                      <div className="mobile-chip-row">
+                        <button
+                          className={labelDensity === "all" ? "filter-chip active" : "filter-chip"}
+                          onClick={() => {
+                            setLabelDensity(labelDensity === "essential" ? "all" : "essential");
                           }}
-                          type="search"
-                          value={sceneState.searchQuery}
-                        />
-                      </label>
-                    </div>
+                          type="button"
+                        >
+                          Labels
+                        </button>
+                        <button
+                          className={sceneState.showOrbits ? "filter-chip active" : "filter-chip"}
+                          onClick={() => {
+                            setShowOrbits(!sceneState.showOrbits);
+                          }}
+                          type="button"
+                        >
+                          Orbits
+                        </button>
+                        <button
+                          className={
+                            regionDisplayMode === "highlight" ? "filter-chip active" : "filter-chip"
+                          }
+                          onClick={() => {
+                            setRegionDisplayMode((currentMode) =>
+                              currentMode === "visible"
+                                ? "highlight"
+                                : currentMode === "highlight"
+                                  ? "hidden"
+                                  : "visible"
+                            );
+                          }}
+                          type="button"
+                        >
+                          Regions: {regionDisplayMode}
+                        </button>
+                      </div>
+                    </details>
                   </section>
+                  {viewModePreset.showAdvancedFilters ? (
+                    <section className="mobile-sheet-section" aria-label="Mobile filters">
+                      <h2>Filters</h2>
+                      <div className="mobile-chip-row">
+                        {riskOptions.map((risk) => (
+                          <button
+                            className={
+                              sceneState.riskFilter.includes(risk)
+                                ? "filter-chip active"
+                                : "filter-chip"
+                            }
+                            key={risk}
+                            onClick={() => {
+                              setRiskFilter(sceneState.riskFilter.includes(risk) ? [] : [risk]);
+                            }}
+                            type="button"
+                          >
+                            {risk}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="mobile-filter-grid">
+                        <label>
+                          <span>Earth close approach distance</span>
+                          <select
+                            onChange={(event) => {
+                              const value = event.currentTarget.value;
+                              setMaxDistanceAu(value === "all" ? null : Number(value));
+                            }}
+                            value={
+                              sceneState.maxDistanceAu === null
+                                ? "all"
+                                : String(sceneState.maxDistanceAu)
+                            }
+                          >
+                            <option value="all">All</option>
+                            <option value="0.05">0.05 AU</option>
+                            <option value="0.1">0.10 AU</option>
+                            <option value="0.2">0.20 AU</option>
+                            <option value="0.5">0.50 AU</option>
+                          </select>
+                        </label>
+                        <label>
+                          <span>Search</span>
+                          <input
+                            onChange={(event) => {
+                              setSearchQuery(event.currentTarget.value);
+                            }}
+                            type="search"
+                            value={sceneState.searchQuery}
+                          />
+                        </label>
+                      </div>
+                    </section>
+                  ) : null}
                   <section className="mobile-sheet-section" aria-label="Mobile catalog">
                     <h2>Catalog</h2>
                     <div className="mobile-chip-row">
-                      {mobileCatalogFilters.map((filter) => (
+                      {availableMobileCatalogFilters.map((filter) => (
                         <button
                           className={
                             mobileCatalogFilter === filter.value
@@ -862,7 +917,7 @@ export function App(): JSX.Element {
                           ))
                         : null}
                       {showMobileObjects
-                        ? visibleObjects.map((sceneObject) => (
+                        ? presentedObjects.map((sceneObject) => (
                             <button
                               aria-label={`Select ${sceneObject.label}`}
                               className={
@@ -938,45 +993,38 @@ export function App(): JSX.Element {
           <SidePanel
             bodies={REFERENCE_BODIES}
             errorMessage={errorMessage}
-            educationalMode={educationalMode}
             isLoading={isLoading}
             onClearSelection={clearSelection}
             onSelectBody={handleSelectBody}
             onSelectObject={handleSelectObject}
-            objects={visibleObjects}
+            objects={presentedObjects}
             labelDensity={labelDensity}
             backgroundMode={backgroundMode}
             bodyRenderMode={bodyRenderMode}
             orbitVisibility={orbitVisibility}
             regionDisplayMode={regionDisplayMode}
             sceneState={sceneState}
-            sceneStylePreset={sceneStylePreset}
             scaleMode={scaleMode}
-            scientificMode={scientificMode}
-            setLabelDensity={(density) => {
-              setLabelDensity(density);
-              setSceneStylePreset("custom");
-            }}
+            setLabelDensity={setLabelDensity}
             setBackgroundMode={(mode) => {
               setBackgroundMode(mode);
-              setSceneStylePreset("custom");
             }}
             setBodyRenderMode={(mode) => {
               setBodyRenderMode(mode);
-              setSceneStylePreset("custom");
             }}
             setOrbitVisibility={(visibility) => {
               setOrbitVisibility(visibility);
-              setSceneStylePreset("custom");
             }}
             setRegionDisplayMode={(mode) => {
               setRegionDisplayMode(mode);
-              setSceneStylePreset("custom");
             }}
-            setSceneStylePreset={applySceneStylePreset}
             setScaleMode={(mode) => {
               setScaleMode(mode);
-              setSceneStylePreset("custom");
+            }}
+            setViewMode={applyViewMode}
+            viewMode={viewMode}
+            onRequestCollapse={() => {
+              setIsDesktopMenuCollapsed(true);
             }}
             selectedBody={selectedBody}
             selectedObject={selectedObject}

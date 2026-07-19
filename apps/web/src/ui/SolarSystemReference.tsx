@@ -23,7 +23,7 @@ import {
   getOrbitRenderStyle,
   type OrbitVisibility
 } from "./orbit-visibility.js";
-import type { BodyRenderMode, RegionDisplayMode } from "./scene-style.js";
+import type { BodyRenderMode, RegionDisplayMode, ViewMode } from "./scene-style.js";
 import type { SimulationClockRef } from "./simulation-clock.js";
 
 export type ReferenceBodyId =
@@ -137,6 +137,15 @@ const KUIPER_BELT_PARTICLE_COUNT = 2200;
 const OORT_PARTICLE_COUNT = 3600;
 
 const INNER_PLANET_IDS = new Set<ReferenceBodyId>(["mercury", "venus", "earth", "mars"]);
+const NORMAL_LABEL_BODY_IDS = new Set<ReferenceBodyId>([
+  "earth",
+  "mars",
+  "jupiter",
+  "saturn",
+  "asteroid-belt",
+  "kuiper-belt",
+  "oort-cloud"
+]);
 
 const getPlanetOrbitColor = (planet: PlanetDefinition): string => {
   if (planet.id === "earth") {
@@ -152,6 +161,56 @@ const getPlanetOrbitOpacity = (planet: PlanetDefinition): number => {
   }
 
   return INNER_PLANET_IDS.has(planet.id) ? 0.42 : 0.22;
+};
+
+const formatAu = (value: number): string =>
+  value >= 1000
+    ? value.toLocaleString("en-US", { maximumFractionDigits: 0 })
+    : value.toLocaleString("en-US", { maximumFractionDigits: value < 10 ? 2 : 1 });
+
+const formatPeriod = (periodDays: number): string =>
+  periodDays >= 365
+    ? `${(periodDays / 365.25).toLocaleString("en-US", { maximumFractionDigits: 1 })} yr`
+    : `${periodDays.toLocaleString("en-US", { maximumFractionDigits: 0 })} d`;
+
+const getPlanetLabelText = (planet: PlanetDefinition, viewMode: ViewMode): string => {
+  if (viewMode === "scientific") {
+    return [
+      planet.name,
+      `a: ${formatAu(planet.orbitAu)} AU`,
+      `e: ${getPlanetOrbitEccentricity(planet).toFixed(3)}`,
+      `P: ${formatPeriod(planet.orbitalPeriodDays)}`
+    ].join("\n");
+  }
+
+  if (viewMode === "educational") {
+    return [planet.name, `${formatAu(planet.orbitAu)} AU from the Sun`].join("\n");
+  }
+
+  return planet.name;
+};
+
+const getRegionLabelText = (region: RegionDefinition, viewMode: ViewMode): string => {
+  if (viewMode === "scientific") {
+    return [
+      region.name,
+      `${formatAu(region.innerAu)}-${formatAu(region.outerAu)} AU`,
+      region.id === "oort-cloud" ? "compressed spherical shell" : "compressed orbital region"
+    ].join("\n");
+  }
+
+  if (viewMode === "educational") {
+    const explanation =
+      region.id === "asteroid-belt"
+        ? "rocky disk between Mars and Jupiter"
+        : region.id === "kuiper-belt"
+          ? "icy outer belt beyond Neptune"
+          : "distant comet reservoir";
+
+    return [region.name, explanation].join("\n");
+  }
+
+  return region.name;
 };
 
 interface RegionVisualStyle {
@@ -1285,6 +1344,7 @@ interface PlanetMeshProps {
   readonly planet: PlanetDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
+  readonly viewMode: ViewMode;
 }
 
 function PlanetMesh({
@@ -1297,7 +1357,8 @@ function PlanetMesh({
   orbitVisibility,
   planet,
   scaleMode,
-  selectedBodyId
+  selectedBodyId,
+  viewMode
 }: PlanetMeshProps): JSX.Element {
   const earthTextures = useMemo(
     () => (planet.texture === "earth" ? createEarthTextures() : null),
@@ -1491,7 +1552,10 @@ function PlanetMesh({
           </mesh>
         </>
       ) : null}
-      {labelDensity === "all" || isSelected || isHovered ? (
+      {labelDensity === "all" ||
+      isSelected ||
+      isHovered ||
+      (viewMode === "normal" && NORMAL_LABEL_BODY_IDS.has(planet.id)) ? (
         <OrbitalLabel
           color={planet.displayColor}
           fadeNearDistance={planet.id === "earth" ? 1.2 : 1.6}
@@ -1500,7 +1564,7 @@ function PlanetMesh({
           position={labelPosition}
           priority={planet.id === "earth" || planet.id === "saturn" ? 8 : 6}
           size={planet.id === "earth" ? 0.12 : 0.095}
-          text={planet.name}
+          text={getPlanetLabelText(planet, viewMode)}
         />
       ) : null}
       {moons.map((moon) => (
@@ -1755,6 +1819,7 @@ interface RegionBandProps {
   readonly region: RegionDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
+  readonly viewMode: ViewMode;
 }
 
 function RegionBand({
@@ -1763,7 +1828,8 @@ function RegionBand({
   regionDisplayMode,
   region,
   scaleMode,
-  selectedBodyId
+  selectedBodyId,
+  viewMode
 }: RegionBandProps): JSX.Element {
   const innerRadius = getRegionRadius(region, "inner", scaleMode);
   const outerRadius = getRegionRadius(region, "outer", scaleMode);
@@ -1865,16 +1931,18 @@ function RegionBand({
           />
         </points>
       )}
-      {labelDensity === "all" || isHighlighted ? (
+      {labelDensity === "all" ||
+      isHighlighted ||
+      (viewMode === "normal" && NORMAL_LABEL_BODY_IDS.has(region.id)) ? (
         <OrbitalLabel
           color={regionStyle.color}
           fadeNearDistance={7}
           maxVisibleDistance={60}
           minVisibleDistance={2}
           position={[outerRadius * 0.68, 0.14, outerRadius * 0.39]}
-          priority={isHighlighted ? 8 : 5}
-          size={regionStyle.labelSize}
-          text={region.name}
+          priority={isHighlighted ? 8 : viewMode === "normal" ? 6 : 5}
+          size={isHighlighted ? regionStyle.labelSize * 1.08 : regionStyle.labelSize}
+          text={getRegionLabelText(region, viewMode)}
         />
       ) : null}
     </group>
@@ -1887,6 +1955,7 @@ interface OortCloudShellProps {
   readonly region: RegionDefinition;
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
+  readonly viewMode: ViewMode;
 }
 
 function OortCloudShell({
@@ -1894,7 +1963,8 @@ function OortCloudShell({
   regionDisplayMode,
   region,
   scaleMode,
-  selectedBodyId
+  selectedBodyId,
+  viewMode
 }: OortCloudShellProps): JSX.Element {
   const innerRadius = getRegionRadius(region, "inner", scaleMode);
   const outerRadius = getRegionRadius(region, "outer", scaleMode);
@@ -1949,16 +2019,18 @@ function OortCloudShell({
           transparent
         />
       </mesh>
-      {labelDensity === "all" || isHighlighted ? (
+      {labelDensity === "all" ||
+      isHighlighted ||
+      (viewMode === "normal" && NORMAL_LABEL_BODY_IDS.has(region.id)) ? (
         <OrbitalLabel
           color={regionStyle.color}
           fadeNearDistance={12}
           maxVisibleDistance={96}
           minVisibleDistance={4}
-          position={[outerRadius * 0.58, outerRadius * 0.13, outerRadius * 0.33]}
-          priority={isHighlighted ? 9 : 4}
-          size={regionStyle.labelSize}
-          text={region.name}
+          position={[outerRadius * 0.56, outerRadius * 0.05, outerRadius * 0.34]}
+          priority={isHighlighted ? 9 : viewMode === "normal" ? 6 : 4}
+          size={isHighlighted ? regionStyle.labelSize * 1.08 : regionStyle.labelSize}
+          text={getRegionLabelText(region, viewMode)}
         />
       ) : null}
     </group>
@@ -1975,6 +2047,7 @@ interface SolarSystemReferenceProps {
   readonly scaleMode: SolarScaleMode;
   readonly selectedBodyId: ReferenceBodyId | null;
   readonly simulationTime: string;
+  readonly viewMode: ViewMode;
 }
 
 export function SolarSystemReference({
@@ -1986,7 +2059,8 @@ export function SolarSystemReference({
   regionDisplayMode,
   scaleMode,
   selectedBodyId,
-  simulationTime
+  simulationTime,
+  viewMode
 }: SolarSystemReferenceProps): JSX.Element {
   const isSunSelected = selectedBodyId === "sun";
   const usesBlueprintMaterial = bodyRenderMode === "blueprint";
@@ -2079,6 +2153,7 @@ export function SolarSystemReference({
                 region={region}
                 scaleMode={scaleMode}
                 selectedBodyId={selectedBodyId}
+                viewMode={viewMode}
               />
             ) : (
               <RegionBand
@@ -2089,6 +2164,7 @@ export function SolarSystemReference({
                 region={region}
                 scaleMode={scaleMode}
                 selectedBodyId={selectedBodyId}
+                viewMode={viewMode}
               />
             )
           )}
@@ -2117,6 +2193,7 @@ export function SolarSystemReference({
           planet={planet}
           scaleMode={scaleMode}
           selectedBodyId={selectedBodyId}
+          viewMode={viewMode}
         />
       ))}
       {MINOR_BODIES.map((body) => (

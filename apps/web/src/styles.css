@@ -52,6 +52,10 @@ select {
     #05070c;
 }
 
+.app-shell.side-panel-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .side-panel-shell {
   min-width: 0;
 }
@@ -119,6 +123,8 @@ select {
 
 .panel-header {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 4px;
 }
 
@@ -237,6 +243,10 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.segmented-control.three-up {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .segmented-control .filter-chip {
   min-width: 0;
   padding: 7px 6px;
@@ -247,6 +257,36 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.mode-note {
+  color: #b6c6d8;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.advanced-settings {
+  display: grid;
+  gap: 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.advanced-settings summary {
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 6px;
+  color: #dbeafe;
+  background: rgba(15, 23, 42, 0.48);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.advanced-settings[open] summary {
+  margin-bottom: 10px;
+  border-color: rgba(103, 232, 249, 0.42);
 }
 
 .risk-badge {
@@ -297,6 +337,47 @@ h2 {
   color: #dbeafe;
   background: rgba(15, 23, 42, 0.62);
   cursor: pointer;
+}
+
+.panel-collapse-button,
+.desktop-panel-toggle,
+.timeline-toggle {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgba(103, 232, 249, 0.32);
+  border-radius: 6px;
+  color: #dbeafe;
+  background: rgba(8, 13, 21, 0.72);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+  cursor: pointer;
+}
+
+.desktop-panel-toggle,
+.timeline-toggle {
+  position: absolute;
+  z-index: 14;
+  backdrop-filter: blur(12px);
+}
+
+.desktop-panel-toggle {
+  top: 18px;
+  right: 18px;
+}
+
+.timeline-toggle {
+  left: 18px;
+  bottom: 72px;
+}
+
+.panel-collapse-button:hover,
+.panel-collapse-button:focus-visible,
+.desktop-panel-toggle:hover,
+.desktop-panel-toggle:focus-visible,
+.timeline-toggle:hover,
+.timeline-toggle:focus-visible {
+  border-color: rgba(103, 232, 249, 0.74);
+  outline: none;
+  background: rgba(14, 116, 144, 0.3);
 }
 
 .filter-chip {
@@ -691,6 +772,10 @@ dd {
   backdrop-filter: blur(12px);
 }
 
+.side-panel-collapsed .timeline-panel {
+  width: min(720px, calc(100% - 36px));
+}
+
 .mode-row,
 .speed-row,
 .timeline-readout {
@@ -698,6 +783,10 @@ dd {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.timeline-minimize {
+  margin-left: auto;
 }
 
 .timeline-readout {
@@ -1606,7 +1695,8 @@ dd {
 
   .segmented-control,
   .segmented-control.two-up,
-  .segmented-control.four-up {
+  .segmented-control.four-up,
+  .segmented-control.three-up {
     grid-template-columns: 1fr;
   }
 

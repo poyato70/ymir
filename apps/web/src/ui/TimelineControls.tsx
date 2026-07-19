@@ -11,6 +11,7 @@ interface TimelineControlsProps {
   readonly className?: string;
   readonly idPrefix?: string;
   readonly isPlaying: boolean;
+  readonly onMinimize?: () => void;
   readonly state: SceneState;
   readonly timeDirection: -1 | 1;
   readonly timeOffsetHours: number;
@@ -31,6 +32,7 @@ export function TimelineControls({
   className = "timeline-panel",
   idPrefix = "simulation",
   isPlaying,
+  onMinimize,
   state,
   timeDirection,
   timeOffsetHours
@@ -129,10 +131,17 @@ export function TimelineControls({
           />
           Orbits
         </label>
+        {onMinimize === undefined ? null : (
+          <button className="control-button timeline-minimize" onClick={onMinimize} type="button">
+            Minimize
+          </button>
+        )}
       </div>
 
       <div className="timeline-readout">
-        <strong ref={timeReadoutRef}>{formatSimulationTime(Date.parse(state.simulationTime))}</strong>
+        <strong ref={timeReadoutRef}>
+          {formatSimulationTime(Date.parse(state.simulationTime))}
+        </strong>
         <span ref={offsetReadoutRef}>{timeOffsetHours.toFixed(1)}h</span>
       </div>
 

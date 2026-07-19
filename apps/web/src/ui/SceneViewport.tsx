@@ -20,7 +20,7 @@ import {
 } from "./SolarSystemReference.js";
 import { getAsteroidPositionAtElapsedDays } from "./asteroid-orbit.js";
 import type { OrbitVisibility } from "./orbit-visibility.js";
-import type { BodyRenderMode, RegionDisplayMode } from "./scene-style.js";
+import type { BodyRenderMode, RegionDisplayMode, ViewMode } from "./scene-style.js";
 import { SimulationClock, type SimulationClockRef } from "./simulation-clock.js";
 
 interface SceneViewportProps {
@@ -39,6 +39,7 @@ interface SceneViewportProps {
   readonly backgroundMode: BackgroundMode;
   readonly bodyRenderMode: BodyRenderMode;
   readonly regionDisplayMode: RegionDisplayMode;
+  readonly viewMode: ViewMode;
   readonly zoomedIn: boolean;
   readonly zoomRequestId: number;
 }
@@ -350,6 +351,7 @@ export function SceneViewport({
   backgroundMode,
   bodyRenderMode,
   regionDisplayMode,
+  viewMode,
   zoomedIn,
   zoomRequestId
 }: SceneViewportProps): JSX.Element {
@@ -406,6 +408,7 @@ export function SceneViewport({
         scaleMode={scaleMode}
         selectedBodyId={selectedBodyId}
         simulationTime={simulationTime}
+        viewMode={viewMode}
       />
       {showOrbits
         ? objects.map((sceneObject) => (
@@ -425,6 +428,7 @@ export function SceneViewport({
           labelDensity={labelDensity}
           onSelect={onSelectObject}
           sceneObject={sceneObject}
+          viewMode={viewMode}
         />
       ))}
       <CameraRig

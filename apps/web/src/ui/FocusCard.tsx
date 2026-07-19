@@ -42,6 +42,9 @@ interface FocusCardProps {
 const formatNumber = (value: number | null, digits = 3): string =>
   value === null ? "n/a" : value.toLocaleString("en-US", { maximumFractionDigits: digits });
 
+const getObjectEarthDistanceAu = (object: SceneObject): number | null =>
+  object.neo.distanceAu ?? object.neo.closeApproach?.distanceAu ?? null;
+
 const truncateText = (value: string, maxLength: number): string =>
   value.length <= maxLength ? value : `${value.slice(0, maxLength - 1).trimEnd()}...`;
 
@@ -51,8 +54,8 @@ const objectCompactFacts = (object: SceneObject): readonly MetadataFact[] => [
     value: object.riskLevel
   },
   {
-    label: "Distance",
-    value: `${formatNumber(object.neo.distanceAu)} AU`
+    label: "Earth close approach distance",
+    value: `${formatNumber(getObjectEarthDistanceAu(object))} AU`
   },
   {
     label: "Velocity",
@@ -237,7 +240,11 @@ export function FocusCard({
           "Density"
         ]);
   const orbitFacts = isObject
-    ? filterFactsByLabel(expandedFacts, ["Distance", "Velocity", "Close approach"])
+    ? filterFactsByLabel(expandedFacts, [
+        "Earth close approach distance",
+        "Velocity",
+        "Close approach"
+      ])
     : bodyMetadata?.type === "region"
       ? filterFactsByLabel(encyclopediaFacts, ["Range", "Orbital context", "Scale note"])
       : filterFactsByLabel(encyclopediaFacts, [

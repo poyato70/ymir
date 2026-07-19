@@ -1,9 +1,10 @@
+import { useGLTF } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { SceneObject } from "@ymir/domain";
 import type { JSX, MutableRefObject } from "react";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
-import { AdditiveBlending, Color, IcosahedronGeometry } from "three";
+import { AdditiveBlending, Box3, Color, IcosahedronGeometry, Vector3 } from "three";
 
 import { OrbitalLabel } from "./OrbitalLabel.js";
 import type { LabelDensity } from "./SolarSystemReference.js";
@@ -13,6 +14,7 @@ import {
   getOrbitalSpeed,
   propagateAsteroidOrbit
 } from "./asteroid-orbit.js";
+import type { ViewMode } from "./scene-style.js";
 import type { SimulationClockRef } from "./simulation-clock.js";
 
 interface AsteroidMeshProps {
@@ -21,6 +23,7 @@ interface AsteroidMeshProps {
   readonly labelDensity: LabelDensity;
   readonly onSelect: (objectId: string) => void;
   readonly sceneObject: SceneObject;
+  readonly viewMode: ViewMode;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -33,6 +36,48 @@ const formatDistanceAu = (distanceAu: number | null): string =>
         maximumFractionDigits: distanceAu < 0.1 ? 4 : 3,
         minimumFractionDigits: distanceAu < 0.1 ? 4 : 2
       })} AU`;
+
+const formatVelocity = (velocityKmPerSecond: number | null): string =>
+  velocityKmPerSecond === null
+    ? "velocity n/a"
+    : `${velocityKmPerSecond.toLocaleString("en-US", { maximumFractionDigits: 2 })} km/s`;
+
+const formatDiameter = (sceneObject: SceneObject): string => {
+  const diameter = sceneObject.neo.diameter;
+
+  if (diameter === null) {
+    return "diameter n/a";
+  }
+
+  return `${diameter.minKm.toLocaleString("en-US", {
+    maximumFractionDigits: 4
+  })}-${diameter.maxKm.toLocaleString("en-US", { maximumFractionDigits: 4 })} km`;
+};
+
+const getAsteroidLabelText = (
+  sceneObject: SceneObject,
+  distanceAu: number | null,
+  viewMode: ViewMode
+): string => {
+  if (viewMode === "scientific") {
+    return [
+      sceneObject.label,
+      `Earth close approach distance: ${formatDistanceAu(distanceAu)}`,
+      `v: ${formatVelocity(sceneObject.neo.velocityKmPerSecond)}`,
+      `diameter: ${formatDiameter(sceneObject)}`
+    ].join("\n");
+  }
+
+  if (viewMode === "educational") {
+    return [
+      `NEO: ${sceneObject.label}`,
+      `Earth close approach distance: ${formatDistanceAu(distanceAu)}`,
+      `Risk: ${sceneObject.riskLevel}`
+    ].join("\n");
+  }
+
+  return sceneObject.label;
+};
 
 const hashId = (id: string): number => {
   let hash = 0;
@@ -123,9 +168,12 @@ export function AsteroidMesh({
   isSelected,
   labelDensity,
   onSelect,
-  sceneObject
+  sceneObject,
+  viewMode
 }: AsteroidMeshProps): JSX.Element {
+  const asteroidAsset = useGLTF("/assets/asteroid_1.glb");
   const geometry = useMemo(() => createAsteroidGeometry(sceneObject.id), [sceneObject.id]);
+  const modelScene = useMemo(() => asteroidAsset.scene.clone(true), [asteroidAsset.scene]);
   const orbitalElements = useMemo(() => createAsteroidOrbitalElements(sceneObject), [sceneObject]);
   const orbitalSpeed = getOrbitalSpeed(orbitalElements);
   const groupRef = useRef<Group | null>(null);
@@ -135,12 +183,20 @@ export function AsteroidMesh({
   const labelPosition = [0, radius + 0.16, 0] as const;
   const distanceAu =
     sceneObject.neo.distanceAu ?? sceneObject.neo.closeApproach?.distanceAu ?? null;
-  const labelText = `${sceneObject.label}\n${formatDistanceAu(distanceAu)}`;
+  const labelText = getAsteroidLabelText(sceneObject, distanceAu, viewMode);
+  const modelScale = useMemo(() => {
+    const bounds = new Box3().setFromObject(asteroidAsset.scene);
+    const size = bounds.getSize(new Vector3());
+    const largestAxis = Math.max(size.x, size.y, size.z);
+
+    return largestAxis > 0 ? (radius * 2) / largestAxis : radius;
+  }, [asteroidAsset.scene, radius]);
   const shouldShowLabel =
-    labelDensity === "all" ||
-    isSelected ||
-    sceneObject.riskLevel === "high" ||
-    (distanceAu !== null && distanceAu <= 0.08);
+    viewMode !== "normal" &&
+    (labelDensity === "all" ||
+      isSelected ||
+      sceneObject.riskLevel === "high" ||
+      (distanceAu !== null && distanceAu <= 0.08));
   const initialPosition = getAsteroidPositionAtElapsedDays(
     sceneObject,
     clockRef.current.orbitalElapsedSeconds
@@ -167,10 +223,14 @@ export function AsteroidMesh({
   });
 
   return (
-    <group ref={groupRef} position={[initialPosition.x, initialPosition.y, initialPosition.z]}>
+    <group
+      ref={groupRef}
+      onClick={handleClick}
+      position={[initialPosition.x, initialPosition.y, initialPosition.z]}
+    >
       <mesh
-        onClick={handleClick}
         scale={[radius * asteroidScale[0], radius * asteroidScale[1], radius * asteroidScale[2]]}
+        visible={false}
       >
         <primitive attach="geometry" object={geometry} />
         <meshStandardMaterial
@@ -187,6 +247,15 @@ export function AsteroidMesh({
           transparent
         />
       </mesh>
+      <primitive
+        object={modelScene}
+        rotation={[0.26, 0.42, -0.18]}
+        scale={[
+          modelScale * asteroidScale[0],
+          modelScale * asteroidScale[1],
+          modelScale * asteroidScale[2]
+        ]}
+      />
       {craterOffsets.map(([x, y, z, size], index) => (
         <mesh
           key={`${sceneObject.id}-crater-${index}`}
@@ -234,3 +303,5 @@ export function AsteroidMesh({
     </group>
   );
 }
+
+useGLTF.preload("/assets/asteroid_1.glb");
